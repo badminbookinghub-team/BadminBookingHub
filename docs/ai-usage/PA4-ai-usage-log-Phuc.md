@@ -10,11 +10,11 @@
 
 ## TÓM TẮT (dùng cho bảng AI Usage Log trong PA4)
 
-| # | Member | Tool | Task / purpose |
-|---|---|---|---|
-| 1 | Phuc | Claude Code (Google Drive and Google Docs connectors) | Read PA1, PA2, PA3 and the PA4 template, then drafted a complete PA4 as a new Google Doc with the same fonts and format as the original: Member Contribution, §2.2 Test Levels, §2.4 – §2.7, §3.2 decision tables and state transition table, §4 test case list and specifications, §5 traceability |
-| 2 | Phuc | Claude Code (Google Docs connector, read-only; GitHub CLI) | Reviewed Khang's §2.3 Test Types against the NFR-01 – NFR-16 in PA2 and posted the review on issue #152, then rewrote it in my own voice |
-| 3 | Phuc | Claude Code (Google Docs connector; GitHub CLI) | Wrote the 10 Test Case Specifications of F01 (TC-F01-01 – TC-F01-10, §4.2.1 – §4.2.10) in the team's PA4 Google Doc, consistent with PA1 – PA3 and the existing specifications |
+| # | Member | Tool | Task / purpose | How the output was verified and changed |
+|---|---|---|---|---|
+| 1 | Phuc | Claude Code (Google Drive and Google Docs connectors) | Read PA1, PA2, PA3 and the PA4 template, then drafted a complete PA4 as a new Google Doc with the same fonts and format as the original: Member Contribution, §2.2 Test Levels, §2.4 – §2.7, §3.2 decision tables and state transition table, §4 test case list and specifications, §5 traceability | Checked the traceability with a script (no FR, NFR or BR left without a test case) and exported a PDF to look at the layout. I have not yet opened the imported Google Doc to compare its format with the original. Open points for the team: Contribution (20% each is a placeholder), the table of contents is outdated, one extra copy on Drive to delete, and each decision-table rule violates only one condition because PA2 does not define messages for several violations at once. |
+| 2 | Phuc | Claude Code (Google Docs connector, read-only; GitHub CLI) | Reviewed Khang's §2.3 Test Types against the NFR-01 – NFR-16 in PA2 and posted the review on issue #152, then rewrote it in my own voice | Compared each row of Table 2.3-B with NFR-01 – NFR-16 in PA2. The first comment sounded AI-generated, so I asked for it to be rewritten in my own voice; the points stayed the same. I chose issue #152 because no PR contains §2.3. |
+| 3 | Phuc | Claude Code (Google Docs connector; GitHub CLI) | Wrote the 10 Test Case Specifications of F01 (TC-F01-01 – TC-F01-10, §4.2.1 – §4.2.10) in the team's PA4 Google Doc, consistent with PA1 – PA3 and the existing specifications | Re-read the doc after the edit: §4.2 has 20 headings in the right order and no empty cell. Checked that the format is the same as TC-F02-01. Renumbered the 10 existing specs to §4.2.11 – §4.2.20 without changing their content. Still to be confirmed by the team: the HTTP code of the 10th failed login (401 or 429), and the messages marked "(proposed)", which come from PA3 only. |
 
 ---
 
