@@ -1,0 +1,231 @@
+# SDD Progress Tracker
+
+This file holds SDD state outside the chat, so work survives context compaction; CLAUDE.md §4 requires it. Modules are listed in dependency order.
+
+**Per-module workflow:**
+1. Branch from the previous module's branch, named `sdd/NN-<module>`.
+2. Write the spec: `docs/sdd/specs/NN-<module>.md`.
+3. Write the tests.
+4. Write the code.
+5. Pass the quality gate: `npm run typecheck && npm run lint && npm test && npm run test:integration`.
+6. Mark the module `[x]` here, with notes, and commit.
+
+**Scope** (D-09, D-12): F01 – F07 plus FR-04. F08 – F12 are deferred (see the bottom table).
+
+**Legend:**
+- `[ ]` todo
+- `[~]` in progress
+- `[x]` done
+- **AC** = PA2 §5.4 acceptance criteria
+- **TC** = PA4 §4 test cases
+- **EP** = PA4 §3.1 equivalence partitions
+- **DT** = PA4 §3.2 decision tables
+
+---
+
+## Modules
+
+- [x] **00 — Scaffold & tooling** (branch `sdd/00-phase0-blueprint`)
+  - Covers:
+    - NFR-13 setup: Vitest coverage config for the service layer
+    - NFR-14 setup: CI workflow (lint, typecheck, test, build)
+    - ADR-002 repository shape
+    - D-01 source copies
+  - Deliverables:
+    - blueprint, DECISIONS, this file
+    - `source/*.md` and the docx converter
+    - npm workspaces (`@bbh/api`, `@bbh/web`): strict TS, ESLint + Prettier, Vitest + Supertest + RTL
+    - dev Postgres compose, `.env.example`, `.github/workflows/ci.yml`
+  - Tests: API `GET /api/v1/health` (Supertest); web smoke render (RTL).
+  - Notes: see "Phase 0 results" below. Coverage gate: `npm run test:coverage -w @bbh/api` enforces ≥ 70 % statements on `src/application/**`. It is vacuous until module 02 adds code there.
+
+- [ ] **01 — Database schema & migrations**
+  - Covers: PA3 §5.2 and §5.3.4. BR-03, BR-04 (exclusion constraint), BR-36 (phone CHECK), BR-38 (lower-case email CHECK and unique), D-04, D-16.
+  - Deliverables:
+    - migration runner
+    - `001_initial.sql`: all Must tables, CHECKs, `excl_bookings_no_overlap`, indexes
+    - seed for `booking_settings` with the defaults
+    - test-data seed per PA4 Table 2.5-B/C (dev and test only)
+  - Tests (integration): every CHECK rejects invalid rows; the exclusion constraint rejects overlap but accepts `[)` adjacency (AC-03.4); CANCELLED and NO_SHOW rows do not block (BR-31).
+
+- [ ] **02 — Domain core**
+  - Covers:
+    - BR-02, BR-25, BR-26, BR-36
+    - FR-31 (transition rules)
+    - BR-08 – BR-10, BR-29, BR-30 (time guards inside `Booking`)
+    - PA3 C1 Booking, C2 TimeRange, C3 Court/OpeningHours, C4 UserAccount, Money, Email, PhoneNumber, BookingPolicy, WalkInCustomer, Cancellation, PublicHoliday, Session
+    - DomainError and its 7 subclasses
+  - AC (unit level): AC-07.2, AC-07.10b, AC-07.13, AC-05.8 – AC-05.10. TC: TC-F07-02, TC-F07-10 (domain part). EP-18, EP-23. DT-2, DT-3.
+
+- [ ] **03 — Platform adapters & HTTP shell**
+  - Covers:
+    - PgUnitOfWork (AsyncLocalStorage), SystemClock + FixedClock for tests, UuidGenerator, BcryptPasswordHasher (cost from env, ≥ 10)
+    - ErrorMapper (domain error → HTTP + Vietnamese message), CSRF guard (D-07)
+    - composition root, StatusScheduler shell
+  - Requirements: NFR-06, D-07, D-13, G8.
+  - Tests: hash uniqueness and verification (NFR-06); ErrorMapper mapping table; CSRF accept/reject; UoW commit and rollback (integration).
+
+- [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
+  - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
+  - AC: AC-01.1 – AC-01.11. TC: TC-F01-01, TC-F01-09. EP-01 – EP-06.
+
+- [ ] **05 — Settings / booking policies** (UC-23)
+  - Covers: FR-25, BR-13 (new values apply only to later requests).
+  - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
+
+- [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
+  - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
+  - AC: AC-02.1, AC-06.1 – AC-06.5, AC-06.12, AC-06.13. TC: TC-F02-01, TC-F06-03. DT-5.
+
+- [ ] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21)
+  - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
+  - AC: AC-02.2, AC-03.2, AC-06.6, AC-06.7. TC: TC-F03-02. EP-24 – EP-27. DT-4.
+
+- [ ] **08 — Availability grid** (UC-05, UC-09 read side)
+  - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
+  - AC: AC-04.1, AC-04.2. TC: TC-F04-01.
+
+- [ ] **09 — Online booking** (UC-06, UC-08, UC-09)
+  - Covers:
+    - BookingRulesService + ONLINE rules; quote; createOnline with the quota row lock
+    - FR-06, FR-08, FR-09, FR-10, FR-15, FR-16, FR-17
+    - BR-01 – BR-07, BR-18, BR-26
+    - NFR-12, local concurrency part (D-10)
+  - AC: AC-03.1 – AC-03.6, AC-03.10, AC-05.1 – AC-05.7, AC-05.11, AC-05.13, AC-06.3 (new-booking part), AC-06.10 (booking rows).
+  - TC: TC-F03-01, TC-F03-03, TC-F03-05, TC-F03-06, TC-F05-01, TC-F05-03, TC-F05-04. EP-11 – EP-16.
+
+- [ ] **10 — My Bookings & Player cancellation** (UC-10, UC-11)
+  - Covers: FR-11, FR-12, FR-18; BR-08 – BR-10, BR-28; NFR-15 (ownership → 404).
+  - AC: AC-03.7, AC-03.8, AC-03.9, AC-05.8 – AC-05.10, AC-05.12, AC-06.10 (cancel rows), AC-06.11 (listing). TC: TC-F03-08, TC-F03-09. DT-2.
+
+- [ ] **11 — Front desk** (UC-12 – UC-16)
+  - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
+  - AC: AC-07.1 – AC-07.9, AC-07.10b, AC-07.11 – AC-07.14. TC: TC-F07-02, TC-F07-04, TC-F07-10, TC-F07-11. EP-18 – EP-23. DT-3.
+
+- [ ] **12 — StatusScheduler / maintenance**
+  - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
+  - AC: AC-07.10a, AC-07.4.
+
+- [ ] **13 — Admin user accounts & account deletion** (UC-22, UC-24)
+  - Covers: FR-24, FR-03 (immediate role change), FR-04; BR-34, BR-35, BR-37 – BR-39; D-12.
+  - AC: AC-06.8, AC-06.9, AC-06.14. TC: TC-F06-07.
+  - FR-04 tests are derived from FR-04 / BR-34 / BR-35 / UC-22 A2 (D-12).
+
+- [ ] **14 — Web foundation**
+  - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.
+  - Requirements: NFR-08, NFR-09, NFR-10; BR-36; PA3 §6.1, §6.3.
+
+- [ ] **15 — Web Player screens**
+  - SCR-01 Register, SCR-02 Log in, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
+
+- [ ] **16 — Web Staff screens**
+  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
+
+- [ ] **17 — Web Admin screens**
+  - SCR-10 Courts, SCR-11 Prices & Holidays, SCR-12 Users & Deletion Requests, SCR-13 Booking Policies.
+
+- [ ] **18 — Deployment & delivery**
+  - Deliverables:
+    - Dockerfiles (api, web)
+    - `deploy/docker-compose.prod.yml`
+    - `deploy/nginx.conf` with the NFR-05 rules: HTTP pages → 301 to HTTPS; HTTP `/api` rejected
+    - `.github/workflows/deploy.yml` (ECR + SSM, OIDC)
+    - k6 scripts for NFR-01, NFR-02, NFR-12
+  - Requirements: NFR-01, NFR-02, NFR-05, NFR-12, NFR-14; ADR-004. These are environment-bound (D-10).
+
+- [ ] **19 — End-to-end suite**
+  - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
+  - All 20 PA4 test cases as E2E flows; NFR-03 observer test (30 changes, ≤ 5 s).
+  - Requirements: NFR-03, NFR-07, NFR-08, NFR-09, NFR-10.
+
+---
+
+## Requirement → module map (every PA2 ID)
+
+### Functional requirements
+| FR | Module | FR | Module | FR | Module |
+|---|---|---|---|---|---|
+| FR-01 | 04, 15 | FR-15 | 09, 11 | FR-29 | 11, 16 |
+| FR-02 | 04, 15 | FR-16 | 09 | FR-30 | 11, 16 |
+| FR-03 | 04, 13 | FR-17 | 09 | FR-31 | 02, 12 |
+| FR-04 | 13, 15, 17 | FR-18 | 10 | FR-32 | Deferred (F08) |
+| FR-05 | 06, 15 | FR-19 | 06, 17 | FR-33 | Deferred (F08) |
+| FR-06 | 09, 15 | FR-20 | 06, 17 | FR-34 | Deferred (F08) |
+| FR-07 | 07 | FR-21 | 06, 17 | FR-35 | Deferred (F08) |
+| FR-08 | 09, 15 | FR-22 | 07, 17 | FR-36 | Deferred (F09) |
+| FR-09 | 01, 09 | FR-23 | 07, 17 | FR-37 | Deferred (F09) |
+| FR-10 | 09 | FR-24 | 13, 17 | FR-38 | Deferred (F10) |
+| FR-11 | 10, 15 | FR-25 | 05, 17 | FR-39 | Deferred (F10) |
+| FR-12 | 10, 15 | FR-26 | 11, 16 | FR-40 | Deferred (F10) |
+| FR-13 | 08, 15 | FR-27 | 11, 16 | FR-41 | Deferred (F11) |
+| FR-14 | 08, 15 | FR-28 | 11, 16 | FR-42 | Deferred (F12) |
+
+### Non-functional requirements
+| NFR | Module | NFR | Module |
+|---|---|---|---|
+| NFR-01 | 18 (k6, EC2-bound, D-10) | NFR-09 | 04, 14 – 17, 19 |
+| NFR-02 | 18 (k6, EC2-bound, D-10) | NFR-10 | 14 – 17, 19 |
+| NFR-03 | 15, 16, 19 | NFR-11 | 19 (usability study protocol only; human study, D-10) |
+| NFR-04 | 04 | NFR-12 | 09 (local), 18 (k6 on EC2) |
+| NFR-05 | 18 (EC2-bound, D-10) | NFR-13 | 00 (config), every backend module |
+| NFR-06 | 03, 04 | NFR-14 | 00 (CI), 18 (deploy) |
+| NFR-07 | 19 | NFR-15 | 08, 10 |
+| NFR-08 | 14, 19 | NFR-16 | 04 |
+
+### Business rules
+| BR | Module | BR | Module | BR | Module |
+|---|---|---|---|---|---|
+| BR-01 | 06, 09, 11 | BR-14 | 06 | BR-27 | 12 |
+| BR-02 | 01, 02, 09, 11 | BR-15 | 07 | BR-28 | 10, 11 |
+| BR-03 | 01, 09 | BR-16 | 07 | BR-29 | 02, 11 |
+| BR-04 | 01, 09, 11 | BR-17 | 07 | BR-30 | 02, 11, 12 |
+| BR-05 | 09 | BR-18 | 09 | BR-31 | 01, 08, 11 |
+| BR-06 | 09 | BR-19 | Deferred (F08) | BR-32 | 04 |
+| BR-07 | 09 | BR-20 | Deferred (F08) | BR-33 | 04, 11 |
+| BR-08 | 02, 10 | BR-21 | Deferred (F08) | BR-34 | 13 |
+| BR-09 | 02 (unreachable while F08 is off, D-09) | BR-22 | Deferred (F09) | BR-35 | 13 |
+| BR-10 | 02, 10, 11 | BR-23 | Deferred (F09) | BR-36 | 01, 02, 14 |
+| BR-11 | 11 | BR-24 | Deferred (F09) | BR-37 | 04, 13 |
+| BR-12 | 11 | BR-25 | 02 | BR-38 | 01, 04, 13 |
+| BR-13 | 05, 06, 07 | BR-26 | 09, 11 | BR-39 | 13 |
+
+### Use cases
+| UC | Module | UC | Module | UC | Module |
+|---|---|---|---|---|---|
+| UC-01 | 04, 15 | UC-11 | 10, 15 | UC-21 | 07, 17 |
+| UC-02 | 04, 15 | UC-12 | 11, 16 | UC-22 | 13, 17 |
+| UC-03 | 04, 15 | UC-13 | 11, 16 | UC-23 | 05, 17 |
+| UC-04 | 06, 15 | UC-14 | 11, 16 | UC-24 | 13, 15 |
+| UC-05 | 08, 15 | UC-15 | 11, 16 | UC-25 | Deferred (F08) |
+| UC-06 | 09, 15 | UC-16 | 11, 16 | UC-26 | Deferred (F09) |
+| UC-07 | 07, 09 | UC-17 | 06, 17 | UC-27 | Deferred (F09) |
+| UC-08 | 09, 11 | UC-18 | 06, 17 | UC-28 | Deferred (F10) |
+| UC-09 | 08, 09, 11 | UC-19 | 06, 17 | UC-29 | Deferred (F10) |
+| UC-10 | 10, 15 | UC-20 | 07, 17 | UC-30 | Deferred (F10) |
+
+## Deferred (not built in this scope)
+| Feature | IDs | Why deferred |
+|---|---|---|
+| F08 Deposit payment | FR-32 – FR-35, BR-19 – BR-21, UC-25, SCR-14 | User scope decision (D-09). The e-wallet provider has not been chosen (PA3 §2.1); `DEPOSIT_ENABLED=false` |
+| F09 History & refund | FR-36, FR-37, BR-22 – BR-24, UC-26, UC-27, SCR-15 | Not fully designed (PA3 §7.5.2); refund depends on F08 |
+| F10 Email | FR-38 – FR-40, UC-28 – UC-30 | The email provider has not been chosen; the dispatch points are not designed (PA3 §7.5.2) |
+| F11 Revenue report | FR-41 | Not designed (PA3 §7.5.2) |
+| F12 Court reviews | FR-42 | Not designed (PA3 §7.5.2) |
+| F13 Food & drink | — | Won't (PA1 §2.4) |
+
+## Phase 0 results
+- Source copies were generated from the 4 docx files; tables survive the conversion, diagrams do not (D-01).
+- Decisions D-01 – D-17 were recorded. D-11 (Node version) is Open.
+- Traceability check: a script confirmed that every FR-01 – 42, NFR-01 – 16, BR-01 – 39 and UC-01 – 30 appears in this file.
+- Quality gate (10/12/2026, local Node 24, TypeScript 6.0):
+
+  | Check | Result |
+  |---|---|
+  | `npm run format:check` | ✅ |
+  | `npm run lint` | ✅ 0 warnings; the Dependency Rule `no-restricted-imports` was probe-tested |
+  | `npm run typecheck` | ✅ api and web |
+  | `npm test` | ✅ api 2/2, web 1/1 |
+  | `npm run test:integration` | ✅ no tests yet; module 01 adds them |
+  | `npm run build` | ✅ api `tsc`, web `vite build` |
+
+- Dev PostgreSQL 16: `docker compose -f docker-compose.dev.yml up -d --wait` starts `db` (port 5432) and `db-test` (port 5433, tmpfs). `CREATE EXTENSION btree_gist` succeeds.

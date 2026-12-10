@@ -1,0 +1,144 @@
+# SDD Decision Log
+
+This log records the ambiguities and conflicts found while turning the Waterfall deliverables into code. CLAUDE.md §1 requires an entry here before any code depends on an assumption.
+
+**Source keys**
+- PA1 = `pa/PA1/PA1 - 08.docx`
+- PA2 = `pa/PA2/PA2 - 08.docx`
+- PA3 = `pa/PA3/T08 - PA3.docx`
+- PA4 = `pa/PA4/T08 - PA4.docx`
+
+Readable Markdown copies are in `docs/sdd/source/`.
+
+**Precedence when documents disagree:** later approved deliverables win over earlier ones (PA3 > PA2 > PA1), unless an entry below says otherwise. PA4 is the test plan; it never changes behaviour, only how behaviour is verified.
+
+| Status | Meaning |
+|---|---|
+| Resolved | Settled by the documents themselves (one doc explicitly supersedes another) |
+| Assumed | Not settled by the documents; the decision is the implementer's and may be revisited by the team |
+| Open | Needs a team decision before the module that depends on it |
+
+---
+
+## D-01 Location of the Waterfall documents — Resolved
+- **Conflict:** CLAUDE.md expects the documents in `./docs/`. In the repo, `docs/requirements` and `docs/design` hold only `.gitkeep`, and the deliverables are the four `.docx` files in `pa/`.
+- **Decision:** the `.docx` files in `pa/` are the source of truth. `docs/sdd/tools/docx2md.py` generates read-only Markdown copies in `docs/sdd/source/`, and module specs cite PA sections from those copies.
+- **Limitation:** diagrams (ERD, C4, UML, the Penpot prototype) are images in the `.docx` and are not in the copies. Where a diagram matters, its accompanying tables and text in PA3 are authoritative.
+- **Regenerate the copies:** `python3 -I docs/sdd/tools/docx2md.py "<docx>" docs/sdd/source/PAn.md "<label>"`
+
+## D-02 Authentication mechanism — Resolved (PA3 ADR-003)
+- **Conflict:** PA1 §4.3 (WP 5.2.1) plans JWT.
+- **Decision:** follow PA3 ADR-003 and §3.1. Sessions are server-side rows in PostgreSQL. The session id is opaque and travels in a `Secure; HttpOnly; SameSite=Lax` cookie.
+- On every request, the session and the user's **current** role are reloaded. This satisfies NFR-16 and AC-06.9.
+- No JWT is used.
+
+## D-03 Booking limit — Resolved (PA2 BR-06/BR-07)
+- **Conflict:** PA1 F05 has a weekly hour limit per player.
+- **Decision:** follow PA2. The limit is a configurable quota on upcoming online bookings, 600 minutes by default.
+- Only bookings with status Booked, or Pending payment when F08 is on, and with `start_time > now` count toward it.
+- Walk-in bookings never count.
+
+## D-04 `bookings.start_time/end_time` and `sessions.expires_at` — Resolved (PA3 §5.3.2, §5.2)
+- **Conflict:** the PA3 §5.1.2 relational schema lists these columns, but §5.3.2 (BCNF decomposition) and the §5.2 data specification remove them.
+- **Decision:** follow §5.2.
+  - Bookings store only `time_range tstzrange` with `[)` bounds. Start and end are read as `lower()` / `upper()`.
+  - Session expiry is computed as `created_at + 24 h` (NFR-16).
+
+## D-05 Hourly rate validation — Resolved (PA3 §8)
+- **Conflict:** PA2 UC-20 requires a positive whole number of VND.
+- **Decision:** follow PA3 §8, approved 25/11/2026. The rate must be a **positive even** whole number of VND, so that each 30-minute block costs a whole number of VND.
+- Enforced in `PricingService.updatePriceList` and by the `price_lists.hourly_rate_vnd` CHECK.
+
+## D-06 No API contract document — Assumed
+- **Conflict:** there is no OpenAPI/Swagger document. The only concrete path in the documents is `POST /api/v1/bookings` (PA2 AC-03.5, PA4 TC-F03-05).
+- **Decision:** derive the REST contract from three sources:
+  - the PA3 §3.4 controllers and their use cases
+  - the PA3 §4.3 service operations
+  - the PA2 acceptance criteria that name HTTP codes: 400, 401, 403, 404, 429
+- The derived table is in `00-SYSTEM-BLUEPRINT.md` §6. Each module spec copies and refines its own rows (request and response JSON). That module spec is the contract for its endpoints.
+- **Conventions:**
+  - JSON bodies; base path `/api/v1`.
+  - Times are sent as ISO-8601 with offset `+07:00`; money as an integer number of VND.
+  - Error body: `{ "error": { "code": "<DomainErrorCode>", "message": "<Vietnamese text>", "fields"?: { "<field>": "<message>" } } }`.
+
+## D-07 CSRF protection — Assumed
+- **Gap:** PA3 ADR-003 says state-changing requests "need CSRF protection besides SameSite=Lax" but does not name a mechanism.
+- **Decision:** two checks, both enforced for every non-GET/HEAD/OPTIONS request under `/api`:
+  - **Origin check.** The `Origin` header, or else `Referer`, must match the configured `APP_ORIGIN`. A request that has neither header is rejected with 403.
+  - **Content-type check.** The request must have `Content-Type: application/json`, unless it has no body.
+- These two checks need no token round-trip and work with the SPA on the same origin behind NGINX.
+- Implemented in module 03, with tests.
+
+## D-08 Use cases UC-24 – UC-30 — Resolved
+- **Finding:** PA2 §6.3 lists UC-01 – UC-30, but §7 gives full specifications only for UC-01 – UC-23. UC-24 – UC-30 are Should-have and have no specification.
+- **Decision:**
+  - UC-24 (Request Account Deletion) is in scope with FR-04 (see D-12). Its behaviour comes from FR-04, BR-34/35, PA3 §3.4 (UserAdminService), §5.2 (`users.deletion_requested_at`) and SCR-07/SCR-12.
+  - UC-25 – UC-30 are deferred with F08 – F10.
+
+## D-09 Deferred requirements — Resolved (user scope decision, 10/12/2026)
+- **Scope:** F01 – F07 plus FR-04.
+- **Deferred, with nothing built:**
+  - F08 (FR-32 – FR-35; BR-19 – BR-21; UC-25; SCR-14; tables `deposit_payments` and `deposit_refunds`)
+  - F09 (FR-36, FR-37; BR-22 – BR-24; UC-26, UC-27; SCR-15)
+  - F10 (FR-38 – FR-40; UC-28 – UC-30)
+  - F11 (FR-41)
+  - F12 (FR-42)
+- **Why this fits the design:**
+  - PA3 G9 already provides for this. The deployment flag `depositEnabled` is false, so online bookings start as Booked (BR-26), and the PaymentGateway and NotificationSender ports stay unbound.
+  - PA3 §7.5.2 confirms that FR-36 – FR-42 are not fully designed. FR-41 and FR-42 are not in the PA2 RTM at all.
+- **What still applies with F08 off:**
+  - The `bookings.hold_expires_at` column and the `PENDING_PAYMENT` status value are kept in the schema, because PA3 §5.2 defines them.
+  - BR-09 (cancelling a Pending payment booking) is unreachable while F08 is off.
+
+## D-10 NFRs that can only be verified outside the local environment — Resolved (PA4 §2.5)
+- **Code and config are delivered for:**
+  - NFR-01 / NFR-02: k6 scripts.
+  - NFR-05: NGINX config.
+  - NFR-12: k6 script. In addition, NFR-12 is checked locally by a Supertest concurrency integration test against real PostgreSQL.
+  - NFR-14: GitHub Actions workflows.
+- **What cannot be measured locally:**
+  - The k6 runs on EC2 (NFR-01, NFR-02, NFR-12) and the TLS certificate checks (NFR-05) can only be measured on the EC2 demo (PA4 Table 2.5-A).
+  - NFR-11 needs a usability study with ≥ 5 people.
+  - NFR-14 branch protection is a GitHub setting.
+- **Reporting:** `FINAL-AUDIT-REPORT.md` reports these as "verifiable only in target environment", with the command to run. They are not reported as passed.
+
+## D-11 Node.js version — Open
+- **Conflict:** PA4 Table 2.5-A specifies Node.js 20 LTS. Node 20 reached end of life on 30/04/2026. The local machine runs Node 24.
+- **Assumption until the team decides:**
+  - `engines: ">=20"`
+  - CI and Docker images use **Node 22 LTS**, which is maintained and stays compatible with code written for Node 20.
+- **For the team:** confirm Node 22, or require Node 20 to match PA4.
+
+## D-12 FR-04 (account deletion) in scope — Resolved (user decision)
+- **Conflict:** PA4 §2.1 / Table 2.5-A list FR-04 as disabled in the PA4 test baseline.
+- **Decision:** the user included FR-04 in scope for implementation. It has no PA2 acceptance criteria (PA3 §7.5.2 #5), so module 13 derives its tests from FR-04, BR-34 and BR-35, and the PA3 §5.2 `users` columns and UserAdminService description.
+
+## D-13 Time representation — Resolved (BR-36, PA3 §4.2 conventions)
+- **Storage:** every instant is stored as `timestamptz` / `tstzrange`.
+- **Business logic** runs in `Asia/Ho_Chi_Minh` (UTC+7, no DST). This covers "today", the advance window in calendar days, opening hours, the peak period, weekends and holidays.
+- **Clock:** the current time always comes from the injectable `Clock` port, never from `Date.now()` in domain or application code (PA4 §2.5 test clock).
+- **API output:** ISO-8601 with `+07:00`. The UI shows DD/MM/YYYY and 24-hour time.
+
+## D-14 Repository layout — Assumed
+- **Gap:** the documents do not fix a folder structure.
+- **Decision:** npm workspaces under the existing `src/` folder.
+  - `src/api` — Express API, laid out in the PA3 §3.1 rings.
+  - `src/web` — React SPA.
+- Top-level folders:
+  - `e2e/` — Playwright
+  - `deploy/` — NGINX and production compose
+  - `load/` — k6
+
+## D-15 User-facing messages — Resolved (NFR-10, PA2 §5.4)
+- All UI and API error texts are Vietnamese.
+- Where a PA2 acceptance criterion quotes a message, that exact string is canonical, for example "Khung giờ này không còn trống" (AC-07.7) and "Chỉ được đặt sân trước tối đa 7 ngày" (AC-06.10). Tests assert those exact strings.
+- Messages not quoted in PA2 are taken from the PA3 §6.2 screen specifications. Where a message appears in neither, the module spec states it and marks it as assumed.
+
+## D-16 Concurrency strategy — Resolved (PA3 ADR-001)
+- **Overlaps** are prevented by the partial GiST exclusion constraint `excl_bookings_no_overlap`, which needs `btree_gist`. PostgreSQL error `23P01` is mapped to `SlotTakenError`, returned as HTTP 409 with "Khung giờ này không còn trống".
+- **Quota races:** online creation takes `SELECT … FOR UPDATE` on the Player's `users` row inside the same transaction, so a Player's concurrent requests are serialised.
+- **Tests:** in-memory fakes cannot reproduce this behaviour, so integration tests run against real PostgreSQL 16 (Docker locally, a service container in CI).
+
+## D-17 TypeScript version — Assumed
+- **Conflict:** TypeScript 7 (the native compiler) is the current release, but `typescript-eslint` 8.75 supports only `typescript >=4.8.4 <6.1.0`. PA1 §3.2 requires both TypeScript and ESLint.
+- **Decision:** pin `typescript@~6.0.3` in all workspaces. Revisit once typescript-eslint supports TypeScript 7.

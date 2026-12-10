@@ -1,0 +1,67 @@
+# NFR-14: every pull request targeting main runs lint, automated tests and production builds.
+# Integration tests run against a real PostgreSQL 16 service (PA3 ADR-001, PA4 §2.5).
+# Deployment to EC2 (merge to main) is added in module 18.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bbh
+          POSTGRES_PASSWORD: bbh
+          POSTGRES_DB: bbh_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U bbh -d bbh_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      TEST_DATABASE_URL: postgres://bbh:bbh@localhost:5433/bbh_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # DECISIONS D-11: Node 22 LTS (PA4 names Node 20, which is end-of-life).
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit tests with service-layer coverage (NFR-13)
+        run: npm run test:coverage --workspace @bbh/api --if-present && npm test --workspace @bbh/web
+
+      - name: Integration tests (PostgreSQL 16)
+        run: npm run test:integration
+
+      - name: Production build
+        run: npm run build

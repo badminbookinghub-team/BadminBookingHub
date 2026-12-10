@@ -1,0 +1,39 @@
+# Local development and integration-test databases (PA3 §3.5: PostgreSQL 16; PA4 §2.5: same engine in CI).
+# Credentials below are local-only development values, not secrets.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bbh
+      POSTGRES_PASSWORD: bbh
+      POSTGRES_DB: bbh
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - bbh-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bbh -d bbh']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bbh
+      POSTGRES_PASSWORD: bbh
+      POSTGRES_DB: bbh_test
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - '127.0.0.1:5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bbh -d bbh_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  bbh-db:
