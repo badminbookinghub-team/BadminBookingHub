@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration --passWithNoTests",
     "db:migrate": "tsx src/adapters/pg/migrate-cli.ts",
-    "db:migrate:prod": "node dist/adapters/pg/migrate-cli.js"
+    "db:migrate:prod": "node dist/adapters/pg/migrate-cli.js",
+    "db:seed": "tsx src/adapters/pg/seed-cli.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

@@ -8,6 +8,10 @@ export const MSG = {
   emailInvalid: 'Email không đúng định dạng', // PA3 SCR-01
   phoneInvalid: 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0', // PA2 AC-01.10
   fullNameRequired: 'Vui lòng nhập họ và tên', // PA3 SCR-01 (reused for walk-in, D-19)
+  passwordRequired: 'Vui lòng nhập mật khẩu', // PA3 SCR-01/SCR-02 (proposed there)
+  passwordPolicy: 'Mật khẩu phải có ít nhất 8 ký tự, gồm cả chữ và số', // AC-01.3, AC-01.4
+  playerConsentRequired: 'Bạn cần đồng ý với chính sách dữ liệu cá nhân', // AC-01.2
+  emailTaken: 'Email này đã được đăng ký', // AC-01.5
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle
