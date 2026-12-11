@@ -150,3 +150,17 @@ Readable Markdown copies are in `docs/sdd/source/`.
   - Applied files are recorded in `schema_migrations`.
 - **Why no library:** the migrations stay plain SQL, which is the language PA3 writes the exclusion constraint in.
 - Full contract: spec 01 §2.
+
+## D-19 Messages not quoted in PA2/PA3 — Assumed
+- **Gap:** D-15 makes the quoted PA2/PA3 strings canonical. These cases have specified behaviour but no quoted text:
+
+| Case | Message used | Basis |
+|---|---|---|
+| Cancellation after the start (BR-10, AC-05.10, AC-07.9 give only "rejected" / HTTP 400) | "Đặt sân đã bắt đầu, không thể hủy" | BR-10 wording |
+| A non-terminal transition not in `ALLOWED`, e.g. check-in of a `CHECKED_IN` booking (BR-25) | "Trạng thái đặt sân hiện tại không cho phép thao tác này" | BR-25 "no other change is allowed" |
+| `Booking.complete()` before the end. Internal guard; the scheduler never triggers it | "Chưa đến giờ kết thúc đặt sân" | BR-27 |
+| `NotFoundError` (PA3 maps it to 404; no text given) | "Không tìm thấy dữ liệu yêu cầu" | AC-03.9 |
+| Walk-in customer name missing (no message given for SCR-09) | "Vui lòng nhập họ và tên" | Reuses the SCR-01 full-name message |
+
+- **Where the messages live:** `src/api/src/domain/messages.ts`, which marks each assumed string with `D-19`.
+- **Follow-up:** the team can replace any of them without changing behaviour.

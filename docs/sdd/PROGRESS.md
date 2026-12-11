@@ -56,14 +56,23 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - The CLI `npm run db:migrate -w @bbh/api` was verified against the dev DB, from both src and dist.
   - Gate: format, lint, typecheck, unit (3), integration (66) and build all pass.
 
-- [ ] **02 — Domain core**
+- [x] **02 — Domain core** (branch `sdd/02-domain-core`, spec `specs/02-domain-core.md`)
   - Covers:
     - BR-02, BR-25, BR-26, BR-36
     - FR-31 (transition rules)
     - BR-08 – BR-10, BR-29, BR-30 (time guards inside `Booking`)
-    - PA3 C1 Booking, C2 TimeRange, C3 Court/OpeningHours, C4 UserAccount, Money, Email, PhoneNumber, BookingPolicy, WalkInCustomer, Cancellation, PublicHoliday, Session
+    - PA3 C1 Booking, C2 TimeRange, OpeningHours, Money, Email, PhoneNumber, BookingPolicy, WalkInCustomer, Cancellation, venue-time helpers, message catalog
+    - Moved (spec 02 §1): C3 Court → 06; C4 UserAccount and Session → 04; PriceList and PublicHoliday → 07
     - DomainError and its 7 subclasses
   - AC (unit level): AC-07.2, AC-07.10b, AC-07.13, AC-05.8 – AC-05.10. TC: TC-F07-02, TC-F07-10 (domain part). EP-18, EP-23. DT-2, DT-3.
+  - Done: 87 unit tests in `tests/unit/domain/` cover S02-1 – S02-17:
+    - EP-18 check-in boundaries (17:44 / 17:45 / 18:25 / 18:26)
+    - AC-07.13 no-show at 18:25 / 18:26
+    - DT-2 R1 – R4, incl. the AC-06.10 M = 12 h rows
+    - AC-07.10b, every terminal status × every operation
+    - venue-time conversion, value objects, all 7 DomainErrors
+  - Messages: the catalog is in `domain/messages.ts`; assumed strings are in D-19.
+  - Gate: format, lint (incl. Dependency Rule), typecheck, unit (89 api + 1 web), integration (66) and build all pass.
 
 - [ ] **03 — Platform adapters & HTTP shell**
   - Covers:
