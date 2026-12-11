@@ -229,5 +229,14 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Price confirmation | UC-06 step 10 compares with the price shown | `POST /bookings` requires `expectedPriceVnd`. A mismatch → 409 `PRICE_CHANGED` |
 | Total above INTEGER | Not addressed | 400 "Tổng tiền vượt quá giới hạn cho phép" (proposed) |
 
+## D-26 My Bookings details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Upcoming vs past (SCR-06 row 3) | "Sắp tới" / "Đã qua"; no rule given | Split by time only: upcoming = end > now, ascending by start; past = end ≤ now, descending. A Cancelled future booking stays in upcoming with its status badge, so the Player sees the result of a cancellation where it happened (SCR-06 mockup "after a cancellation") |
+| Cancel-button state | SCR-06 rows 7 and 9 | Each item carries `onlineCancel`: `ALLOWED`, `CONTACT_VENUE` (Booked inside the deadline; show the AC-05.9 text) or `NONE`. It is computed with the policy in effect at the request (BR-13) |
+| Not owned vs unknown | AC-03.9 allows 403 or 404 | 404 "Không tìm thấy dữ liệu yêu cầu" for both, also for a malformed id, so a Player cannot tell another Player's booking ids from unknown ones (PA3 C5 #4) |
+| Who uses `/me/bookings` | UC-10, UC-11: Player | PLAYER role only; Staff and Admin get 403 and cancel through the front desk (module 11) |
+| Concurrent cancel / check-in | UC-11 step 5 "latest booking status" | The booking row is locked `FOR UPDATE` while it is cancelled |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

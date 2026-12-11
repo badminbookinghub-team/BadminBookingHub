@@ -36,6 +36,9 @@ export interface BookingSnapshot {
   readonly createdAt: Date;
 }
 
+/** What a Player can do online with a booking (SCR-06 rows 7, 9; DT-2; D-26). */
+export type OnlineCancelOption = 'ALLOWED' | 'CONTACT_VENUE' | 'NONE';
+
 export interface CreateOnlineInput {
   readonly id: string;
   readonly courtId: string;
@@ -201,6 +204,19 @@ export class Booking {
     }
     this.cancellation = { cancelledBy: by, reason, cancelledAt: now };
     this.status = 'CANCELLED';
+  }
+
+  /**
+   * The outcome `cancel(…, 'PLAYER_ONLINE', now, policy)` would have, without changing anything
+   * (DT-2): R3 → ALLOWED, R4 → CONTACT_VENUE, R1 and non-cancellable statuses → NONE.
+   */
+  onlineCancelOption(now: Date, policy: BookingPolicy): OnlineCancelOption {
+    if (this.status !== 'BOOKED' && this.status !== 'PENDING_PAYMENT') return 'NONE';
+    if (this.hasStarted(now)) return 'NONE';
+    if (this.status === 'BOOKED' && now > policy.cancellationDeadline(this.range.start)) {
+      return 'CONTACT_VENUE';
+    }
+    return 'ALLOWED';
   }
 
   /** Checked-in → Completed once the end time is reached (BR-27; called by the scheduler). */

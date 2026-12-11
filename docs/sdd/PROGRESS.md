@@ -162,9 +162,15 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Found by the tests: the exclusion-check deadlock (40P01) under 20 concurrent inserts. Fixed by locking the court row `FOR UPDATE` on creation (D-16 addendum, D-22 updated).
   - Gate: format, lint, typecheck, unit (261 api + 1 web), integration (143), coverage (98.7 % lines) and build all pass.
 
-- [ ] **10 — My Bookings & Player cancellation** (UC-10, UC-11)
+- [x] **10 — My Bookings & Player cancellation** (UC-10, UC-11) (spec `specs/10-my-bookings.md`)
   - Covers: FR-11, FR-12, FR-18; BR-08 – BR-10, BR-28; NFR-15 (ownership → 404).
   - AC: AC-03.7, AC-03.8, AC-03.9, AC-05.8 – AC-05.10, AC-05.12, AC-06.10 (cancel rows), AC-06.11 (listing). TC: TC-F03-08, TC-F03-09. DT-2.
+  - Done:
+    - `Booking.onlineCancelOption` (DT-2 as `ALLOWED` / `CONTACT_VENUE` / `NONE`, for the SCR-06 button)
+    - `BookingQueryService.listMine` (upcoming / past by end time, quota usage) and `getMine`; `BookingService.cancelByPlayer` (booking row `FOR UPDATE`, `PLAYER_ONLINE` record)
+    - Player-only `GET /me/bookings`, `GET /me/bookings/:id`, `POST /me/bookings/:id/cancel`; decisions in D-26
+  - Tests: 24 unit + 12 integration tests (S10-1 – S10-12), covering DT-2 R1/R3/R4 boundaries, M = 12 h, quota release, A4 statuses, no PII in the list, 404 for another Player's id, and two simultaneous cancels of one booking.
+  - Gate: format, lint, typecheck, unit (285 api + 1 web), integration (155), coverage (99.1 % lines) and build all pass.
 
 - [ ] **11 — Front desk** (UC-12 – UC-16)
   - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
