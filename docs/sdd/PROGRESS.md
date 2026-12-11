@@ -3,7 +3,7 @@
 This file holds SDD state outside the chat, so work survives context compaction; CLAUDE.md §4 requires it. Modules are listed in dependency order.
 
 **Per-module workflow:**
-1. Branch from the previous module's branch, named `sdd/NN-<module>`.
+1. Branch from the previous module's branch, named `feat/<module>`.
 2. Write the spec: `docs/sdd/specs/NN-<module>.md`.
 3. Write the tests.
 4. Write the code.
@@ -25,7 +25,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
 
 ## Modules
 
-- [x] **00 — Scaffold & tooling** (branch `sdd/00-phase0-blueprint`)
+- [x] **00 — Scaffold & tooling** (branch `feat/project-setup`)
   - Covers:
     - NFR-13 setup: Vitest coverage config for the service layer
     - NFR-14 setup: CI workflow (lint, typecheck, test, build)
@@ -39,7 +39,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Tests: API `GET /api/v1/health` (Supertest); web smoke render (RTL).
   - Notes: see "Phase 0 results" below. Coverage gate: `npm run test:coverage -w @bbh/api` enforces ≥ 70 % statements on `src/application/**`. It is vacuous until module 02 adds code there.
 
-- [x] **01 — Database schema & migrations** (branch `sdd/01-db-schema`, spec `specs/01-db-schema.md`)
+- [x] **01 — Database schema & migrations** (branch `feat/db-schema`, spec `specs/01-db-schema.md`)
   - Covers: PA3 §5.2 and §5.3.4. BR-03, BR-04 (exclusion constraint), BR-36 (phone CHECK), BR-38 (lower-case email CHECK and unique), D-04, D-16.
   - Deliverables:
     - migration runner
@@ -56,7 +56,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - The CLI `npm run db:migrate -w @bbh/api` was verified against the dev DB, from both src and dist.
   - Gate: format, lint, typecheck, unit (3), integration (66) and build all pass.
 
-- [x] **02 — Domain core** (branch `sdd/02-domain-core`, spec `specs/02-domain-core.md`)
+- [x] **02 — Domain core** (branch `feat/domain-core`, spec `specs/02-domain-core.md`)
   - Covers:
     - BR-02, BR-25, BR-26, BR-36
     - FR-31 (transition rules)
@@ -74,7 +74,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Messages: the catalog is in `domain/messages.ts`; assumed strings are in D-19.
   - Gate: format, lint (incl. Dependency Rule), typecheck, unit (89 api + 1 web), integration (66) and build all pass.
 
-- [x] **03 — Platform adapters & HTTP shell** (branch `sdd/03-platform`, spec `specs/03-platform.md`)
+- [x] **03 — Platform adapters & HTTP shell** (branch `feat/platform`, spec `specs/03-platform.md`)
   - Covers:
     - PgUnitOfWork (AsyncLocalStorage), SystemClock + FixedClock for tests, UuidGenerator, BcryptPasswordHasher (cost from env, ≥ 10)
     - ErrorMapper (domain error → HTTP + Vietnamese message), CSRF guard (D-07)
@@ -90,7 +90,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
   - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
-- [x] **04 — Auth & RBAC** (UC-01 – UC-03) (branch `sdd/04-auth`, spec `specs/04-auth.md`)
+- [x] **04 — Auth & RBAC** (UC-01 – UC-03) (branch `feat/auth`, spec `specs/04-auth.md`)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
   - AC: AC-01.1 – AC-01.11. TC: TC-F01-01, TC-F01-09. EP-01 – EP-06.
   - Done: domain `UserAccount` (NFR-04 rolling window), `Session` (24 h), password policy (BR-37); `AuthService`; PG user/session repositories; `/auth/register|login|logout|me`; `requireAuth` / `requireRole`; `npm run db:seed` (PA4 Table 2.5-B, refused in production).
@@ -98,7 +98,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Found by the tests: the PA3 key (user_id, attempted_at) collapsed failures that share a timestamp. Fixed by storing each failure at max(now, last + 1 µs) under the row lock (D-20).
   - Gate: format, lint, typecheck, unit (159 api + 1 web), integration (95), coverage (96 % lines) and build all pass.
 
-- [x] **05 — Settings / booking policies** (UC-23) (branch `sdd/05-settings`, spec `specs/05-settings.md`)
+- [x] **05 — Settings / booking policies** (UC-23) (branch `feat/settings`, spec `specs/05-settings.md`)
   - Covers: FR-25, BR-13 (new values apply only to later requests).
   - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
   - Done: `SettingsService` (reads the row on every request, so BR-13 applies at once), `PgSettingsRepository`, Admin-only GET/PUT `/admin/settings`, EP-29 validation with all fields reported together (D-21).
@@ -106,7 +106,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Still open: the booking outcomes of AC-06.10 and AC-06.11 are verified in modules 09 and 10.
   - Gate: format, lint, typecheck, unit (175 api + 1 web), integration (99), coverage (97 % lines) and build all pass.
 
-- [x] **06 — Courts & catalog** (UC-04, UC-17 – UC-19) (branch `sdd/06-courts`, spec `specs/06-courts.md`)
+- [x] **06 — Courts & catalog** (UC-04, UC-17 – UC-19) (branch `feat/courts`, spec `specs/06-courts.md`)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
   - AC: AC-02.1, AC-06.1 – AC-06.5, AC-06.12, AC-06.13. TC: TC-F02-01, TC-F06-03. DT-5.
   - Done:
@@ -120,7 +120,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
     - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.
   - Gate: format, lint, typecheck, unit (195 api + 1 web), integration (109), coverage (98 % lines) and build all pass.
 
-- [x] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21) (branch `sdd/07-pricing`, spec `specs/07-pricing.md`)
+- [x] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21) (branch `feat/pricing`, spec `specs/07-pricing.md`)
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
   - AC: AC-02.2, AC-03.2, AC-06.6, AC-06.7. TC: TC-F03-02. EP-24 – EP-27. DT-4.
   - Done:
@@ -133,7 +133,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Still open: the Player price preview endpoint (TC-F03-02 over HTTP) is built in module 09 on `PricingService.quote`.
   - Gate: format, lint, typecheck, unit (234 api + 1 web), integration (115), coverage (98.6 % lines) and build all pass.
 
-- [x] **08 — Availability grid** (UC-05, UC-09 read side) (branch `sdd/08-availability`, spec `specs/08-availability.md`)
+- [x] **08 — Availability grid** (UC-05, UC-09 read side) (branch `feat/availability`, spec `specs/08-availability.md`)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
   - AC: AC-04.1, AC-04.2. TC: TC-F04-01.
   - Done: `AvailabilityService` (shared 30-minute span, Closed / Booked / Available per UC-05 step 5, D-24), a PG occupancy query with no PII, and public `GET /availability` (no-store, for ADR-005 polling).
@@ -141,7 +141,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Still open: the end-to-end ≤ 5 s NFR-03 / AC-04.3 measurement is module 19.
   - Gate: format, lint, typecheck, unit (243 api + 1 web), integration (125), coverage (98.8 % lines) and build all pass.
 
-- [x] **09 — Online booking** (UC-06, UC-08, UC-09) (branch `sdd/09-booking`, spec `specs/09-booking.md`)
+- [x] **09 — Online booking** (UC-06, UC-08, UC-09) (branch `feat/booking`, spec `specs/09-booking.md`)
   - Covers:
     - BookingRulesService + ONLINE rules; quote; createOnline with the quota row lock
     - FR-06, FR-08, FR-09, FR-10, FR-15, FR-16, FR-17
@@ -162,7 +162,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Found by the tests: the exclusion-check deadlock (40P01) under 20 concurrent inserts. Fixed by locking the court row `FOR UPDATE` on creation (D-16 addendum, D-22 updated).
   - Gate: format, lint, typecheck, unit (261 api + 1 web), integration (143), coverage (98.7 % lines) and build all pass.
 
-- [x] **10 — My Bookings & Player cancellation** (UC-10, UC-11) (spec `specs/10-my-bookings.md`)
+- [x] **10 — My Bookings & Player cancellation** (UC-10, UC-11) (branch `feat/my-bookings`, spec `specs/10-my-bookings.md`)
   - Covers: FR-11, FR-12, FR-18; BR-08 – BR-10, BR-28; NFR-15 (ownership → 404).
   - AC: AC-03.7, AC-03.8, AC-03.9, AC-05.8 – AC-05.10, AC-05.12, AC-06.10 (cancel rows), AC-06.11 (listing). TC: TC-F03-08, TC-F03-09. DT-2.
   - Done:
