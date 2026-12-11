@@ -39,14 +39,22 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Tests: API `GET /api/v1/health` (Supertest); web smoke render (RTL).
   - Notes: see "Phase 0 results" below. Coverage gate: `npm run test:coverage -w @bbh/api` enforces ≥ 70 % statements on `src/application/**`. It is vacuous until module 02 adds code there.
 
-- [ ] **01 — Database schema & migrations**
+- [x] **01 — Database schema & migrations** (branch `sdd/01-db-schema`, spec `specs/01-db-schema.md`)
   - Covers: PA3 §5.2 and §5.3.4. BR-03, BR-04 (exclusion constraint), BR-36 (phone CHECK), BR-38 (lower-case email CHECK and unique), D-04, D-16.
   - Deliverables:
     - migration runner
     - `001_initial.sql`: all Must tables, CHECKs, `excl_bookings_no_overlap`, indexes
     - seed for `booking_settings` with the defaults
-    - test-data seed per PA4 Table 2.5-B/C (dev and test only)
+    - the PA4 Table 2.5-B/C test-data seed is added in modules 04 (accounts) and 06 (courts), because it needs password hashing and the court defaults
   - Tests (integration): every CHECK rejects invalid rows; the exclusion constraint rejects overlap but accepts `[)` adjacency (AC-03.4); CANCELLED and NO_SHOW rows do not block (BR-31).
+  - Done: 66 integration tests against PostgreSQL 16 (`tests/integration/schema.test.ts`, `migrate.test.ts`) cover S01-1 – S01-15:
+    - all 9 tables, `btree_gist`, `excl_bookings_no_overlap` and the 7 indexes
+    - overlap (partial, identical, contained) → `23P01`; `[)` adjacency and a different court are accepted
+    - `CANCELLED` / `NO_SHOW` / `COMPLETED` release the slot; `PENDING_PAYMENT` / `CHECKED_IN` block it
+    - cross-channel overlap is rejected; every CHECK has a negative case
+    - runner: idempotent, concurrency-safe, atomic on failure
+  - The CLI `npm run db:migrate -w @bbh/api` was verified against the dev DB, from both src and dist.
+  - Gate: format, lint, typecheck, unit (3), integration (66) and build all pass.
 
 - [ ] **02 — Domain core**
   - Covers:

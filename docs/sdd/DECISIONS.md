@@ -142,3 +142,11 @@ Readable Markdown copies are in `docs/sdd/source/`.
 ## D-17 TypeScript version — Assumed
 - **Conflict:** TypeScript 7 (the native compiler) is the current release, but `typescript-eslint` 8.75 supports only `typescript >=4.8.4 <6.1.0`. PA1 §3.2 requires both TypeScript and ESLint.
 - **Decision:** pin `typescript@~6.0.3` in all workspaces. Revisit once typescript-eslint supports TypeScript 7.
+
+## D-18 Migration tool — Assumed
+- **Gap:** PA3 §3.5 asks for "versioned SQL migrations stored in Git" without naming a tool.
+- **Decision:** a small in-house runner (`src/api/src/adapters/pg/migrate.ts`) applies plain `.sql` files in lexical order.
+  - Each file runs in its own transaction, under a PostgreSQL advisory lock.
+  - Applied files are recorded in `schema_migrations`.
+- **Why no library:** the migrations stay plain SQL, which is the language PA3 writes the exclusion constraint in.
+- Full contract: spec 01 §2.
