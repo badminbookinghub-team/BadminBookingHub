@@ -1,11 +1,14 @@
 /** In-memory test doubles for the platform ports (tests only). */
 import { BookingPolicy } from '../../src/domain/booking-policy.js';
+import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
 import { RuleViolationError } from '../../src/domain/errors.js';
 import { MSG } from '../../src/domain/messages.js';
 import { Session } from '../../src/domain/session.js';
 import { UserAccount } from '../../src/domain/user-account.js';
 import type { Clock } from '../../src/ports/clock.js';
+import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-bookings-query.js';
+import type { CourtRepository } from '../../src/ports/court-repository.js';
 import type { IdGenerator } from '../../src/ports/id-generator.js';
 import type { PasswordHasher } from '../../src/ports/password-hasher.js';
 import type {
@@ -161,5 +164,59 @@ export class MemorySettings implements SettingsRepository {
     this.saves += 1;
     this.stored = { policy: this.stored.policy.with(values), updatedAt: now };
     return Promise.resolve(this.stored);
+  }
+}
+
+export class MemoryCourts implements CourtRepository {
+  readonly courts = new Map<string, Court>();
+
+  private copy(c: Court): Court {
+    return Court.reconstitute(c.toSnapshot());
+  }
+
+  findById(id: string): Promise<Court | null> {
+    const c = this.courts.get(id);
+    return Promise.resolve(c === undefined ? null : this.copy(c));
+  }
+
+  findByIdForUpdate(id: string): Promise<Court | null> {
+    return this.findById(id);
+  }
+
+  listAll(): Promise<Court[]> {
+    return Promise.resolve(
+      [...this.courts.values()]
+        .map((c) => this.copy(c))
+        .sort((a, b) => a.getDetails().name.localeCompare(b.getDetails().name)),
+    );
+  }
+
+  async listActive(): Promise<Court[]> {
+    return (await this.listAll()).filter((c) => c.isBookable());
+  }
+
+  insert(court: Court): Promise<void> {
+    if ([...this.courts.values()].some((c) => c.getDetails().name === court.getDetails().name)) {
+      throw RuleViolationError.single('COURT_NAME_TAKEN', MSG.courtNameTaken, 'name');
+    }
+    this.courts.set(court.id, this.copy(court));
+    return Promise.resolve();
+  }
+
+  save(court: Court): Promise<void> {
+    this.courts.set(court.id, this.copy(court));
+    return Promise.resolve();
+  }
+}
+
+export class MemoryCourtBookings implements CourtBookingsQuery {
+  readonly bookings: (CourtBooking & { courtId: string })[] = [];
+
+  activeNotEnded(courtId: string, now: Date): Promise<CourtBooking[]> {
+    return Promise.resolve(this.bookings.filter((b) => b.courtId === courtId && b.end > now));
+  }
+
+  activeStartingFrom(courtId: string, from: Date): Promise<CourtBooking[]> {
+    return Promise.resolve(this.bookings.filter((b) => b.courtId === courtId && b.start >= from));
   }
 }

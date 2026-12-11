@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { BcryptPasswordHasher } from '../system/bcrypt-password-hasher.js';
-import { seedAccounts } from './seed.js';
+import { seedAccounts, seedCourts } from './seed.js';
 
 /** `npm run db:seed`: loads the PA4 test accounts into a development or test database. */
 async function main(): Promise<void> {
@@ -14,8 +14,12 @@ async function main(): Promise<void> {
   const pool = new pg.Pool({ connectionString: url });
   try {
     const cost = Number(process.env.BCRYPT_COST ?? '12');
-    const { inserted } = await seedAccounts(pool, new BcryptPasswordHasher(cost), new Date());
-    console.log(`Seed: ${String(inserted)} account(s) inserted`);
+    const now = new Date();
+    const accounts = await seedAccounts(pool, new BcryptPasswordHasher(cost), now);
+    const courts = await seedCourts(pool, now);
+    console.log(
+      `Seed: ${String(accounts.inserted)} account(s), ${String(courts.inserted)} court(s) inserted`,
+    );
   } finally {
     await pool.end();
   }

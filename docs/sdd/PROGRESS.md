@@ -106,9 +106,19 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Still open: the booking outcomes of AC-06.10 and AC-06.11 are verified in modules 09 and 10.
   - Gate: format, lint, typecheck, unit (175 api + 1 web), integration (99), coverage (97 % lines) and build all pass.
 
-- [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
+- [x] **06 — Courts & catalog** (UC-04, UC-17 – UC-19) (branch `sdd/06-courts`, spec `specs/06-courts.md`)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
   - AC: AC-02.1, AC-06.1 – AC-06.5, AC-06.12, AC-06.13. TC: TC-F02-01, TC-F06-03. DT-5.
+  - Done:
+    - `Court` entity (C3), `CourtService`, PG court repository and booking query
+    - public `GET /courts`; Admin create, PATCH, opening hours with an impact preview, activate and deactivate (409 with the blocking bookings)
+    - seed courts from PA4 Table 2.5-C
+    - the decisions are recorded in D-22
+  - Tests: 20 unit + 10 integration tests (S06-1 – S06-10), covering DT-5 R1 – R3, both TC-F06-03 variants, and a booking ending exactly now not blocking.
+  - Still open:
+    - The catalog's Normal / Peak / Weekend rates (rest of AC-02.1) are added in module 07.
+    - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.
+  - Gate: format, lint, typecheck, unit (195 api + 1 web), integration (109), coverage (98 % lines) and build all pass.
 
 - [ ] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21)
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.

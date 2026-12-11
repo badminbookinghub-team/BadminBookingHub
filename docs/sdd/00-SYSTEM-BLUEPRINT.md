@@ -164,6 +164,7 @@ Module specs fix the request and response schemas.
 | GET / POST `/admin/courts` | A | List all courts / create a court | UC-17, FR-19 | 06 |
 | PATCH `/admin/courts/:id` | A | Update court information | UC-17 | 06 |
 | PUT `/admin/courts/:id/opening-hours` | A | Configure opening hours | UC-18, FR-20 | 06 |
+| GET `/admin/courts/:id/opening-hours/impact?openTime=&closeTime=` | A | Active bookings outside proposed hours (preview, D-22) | UC-18 | 06 |
 | POST `/admin/courts/:id/activate` \| `/deactivate` | A | Change court status (deactivate refused while active bookings exist) | UC-19, FR-21 | 06 |
 | GET / PUT `/admin/courts/:id/price-list` | A | Normal / Peak / Weekend rates | UC-20, FR-22 | 07 |
 | GET / POST `/admin/public-holidays`, DELETE `/admin/public-holidays/:date` | A | Public holidays | UC-21, FR-23 | 07 |

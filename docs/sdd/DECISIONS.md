@@ -188,3 +188,13 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Messages | SCR-13 is only an image | Proposed: "Vui lòng nhập một số", "Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày", "Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút", "Thời hạn hủy phải là số phút nguyên, không âm" |
 | Partial update | "changes one or more values and submits" | The form submits all three values, and PUT requires all three |
 | Other policy values | Changed only at the owner's request (PA2 §5.3) | Not editable through the API |
+
+## D-22 Court management details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Validation messages | Only the BR-14 refusal text is given | Proposed: "Vui lòng nhập tên sân / vị trí / mặt sân", "… tối đa N ký tự", "Sức chứa phải là số nguyên lớn hơn 0", "Tên sân đã tồn tại", "Giờ không hợp lệ", "Giờ đóng cửa phải sau giờ mở cửa" |
+| Opening-hours preview | UC-18 steps 5 – 6 list the affected bookings before the Admin confirms; blueprint §6 had no endpoint for that | Added `GET /admin/courts/:id/opening-hours/impact` (read-only) to the derived contract |
+| Deactivation refusal | AC-06.4 asks for the message and a list of bookings; the error body (D-06) has no list | HTTP 409 with code `COURT_HAS_ACTIVE_BOOKINGS`, the AC-06.4 message and `bookings`. No new DomainError subclass: the service returns the refusal and the controller maps it |
+| UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation locks the court row `FOR UPDATE`, and booking creation (module 09) takes `FOR SHARE` on the court, so the two serialise |
+| PATCH semantics | Blueprint `PATCH /admin/courts/:id` | Fields that are not given keep their values; given fields are fully validated |
+| Opening-hours grid | Not specified | Any `HH:MM` value is accepted. Booking rules (module 09) still require bookings to lie inside the hours on the 30-minute grid |

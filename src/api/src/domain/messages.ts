@@ -16,6 +16,17 @@ export const MSG = {
   advanceWindowInvalid: 'Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày', // D-21 (proposed)
   quotaInvalid: 'Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút', // D-21 (proposed)
   cancellationDeadlineInvalid: 'Thời hạn hủy phải là số phút nguyên, không âm', // D-21 (proposed)
+  courtNameRequired: 'Vui lòng nhập tên sân', // D-22 (proposed)
+  courtNameTooLong: 'Tên sân tối đa 100 ký tự', // D-22 (proposed)
+  courtNameTaken: 'Tên sân đã tồn tại', // D-22 (proposed)
+  courtLocationRequired: 'Vui lòng nhập vị trí', // D-22 (proposed)
+  courtLocationTooLong: 'Vị trí tối đa 150 ký tự', // D-22 (proposed)
+  courtCapacityInvalid: 'Sức chứa phải là số nguyên lớn hơn 0', // D-22 (proposed)
+  courtSurfaceRequired: 'Vui lòng nhập mặt sân', // D-22 (proposed)
+  courtSurfaceTooLong: 'Mặt sân tối đa 80 ký tự', // D-22 (proposed)
+  timeInvalid: 'Giờ không hợp lệ', // D-22 (proposed)
+  closeBeforeOpen: 'Giờ đóng cửa phải sau giờ mở cửa', // UC-18 A1 (text proposed, D-22)
+  courtHasActiveBookings: 'Không thể ngừng hoạt động sân còn lịch đặt', // AC-06.4
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle
