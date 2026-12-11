@@ -1,0 +1,30 @@
+/**
+ * Vietnamese user-facing messages of the domain (NFR-10). Quoted PA2/PA3 strings are canonical
+ * (DECISIONS D-15); strings marked D-19 are assumed because the documents give no text.
+ */
+export const MSG = {
+  // Value objects
+  emailRequired: 'Vui lòng nhập email', // PA3 SCR-01
+  emailInvalid: 'Email không đúng định dạng', // PA3 SCR-01
+  phoneInvalid: 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0', // PA2 AC-01.10
+  fullNameRequired: 'Vui lòng nhập họ và tên', // PA3 SCR-01 (reused for walk-in, D-19)
+  walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
+
+  // Booking lifecycle
+  bookingFinished: 'Đặt sân đã kết thúc, không thể thay đổi trạng thái', // AC-07.10b
+  transitionNotAllowed: 'Trạng thái đặt sân hiện tại không cho phép thao tác này', // D-19
+  checkInNotOpen: (opensAt: string, minutesBefore: number) =>
+    `Check-in chỉ mở từ ${opensAt} (trước ${String(minutesBefore)} phút)`, // AC-07.2
+  checkInClosed: 'Đã hết thời gian check-in', // AC-07.2
+  noShowTooEarly: (after: string) => `Chỉ có thể đánh dấu vắng mặt sau ${after}`, // AC-07.13
+  bookingStarted: 'Đặt sân đã bắt đầu, không thể hủy', // D-19 (BR-10)
+  cancellationDeadlinePassed: 'Đã quá hạn hủy trực tuyến, vui lòng liên hệ sân', // AC-05.9
+  notYetEnded: 'Chưa đến giờ kết thúc đặt sân', // D-19 (internal guard, BR-27)
+
+  // Errors
+  slotTaken: 'Khung giờ này không còn trống', // AC-07.7
+  priceChanged: 'Giá đã thay đổi, vui lòng xác nhận lại', // PA3 SCR-05
+  notFound: 'Không tìm thấy dữ liệu yêu cầu', // D-19
+  invalidCredentials: 'Email hoặc mật khẩu không đúng', // AC-01.7
+  loginLocked: 'Tài khoản tạm khóa đăng nhập 15 phút', // PA3 SCR-02
+} as const;
