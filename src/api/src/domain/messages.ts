@@ -31,6 +31,7 @@ export const MSG = {
   holidayDateInvalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 (proposed; UC-21 A2)
   holidayDuplicate: 'Ngày này đã có trong danh sách', // D-23 (proposed; UC-21 A3)
   holidayNameTooLong: 'Tên ngày lễ tối đa 120 ký tự', // D-23 (proposed; §5.2 VARCHAR(120))
+  dateInvalid: 'Ngày không hợp lệ', // D-24 (proposed)
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle

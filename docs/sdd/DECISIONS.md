@@ -208,3 +208,10 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Peak period source | BR-15 says 17:00 – 21:00; `booking_settings.peak_start/peak_end` | Read from `booking_settings` (owner-managed, PA2 §5.3) |
 | Price-list update shape | "changes one or more hourly rates" | PUT carries all three rates (the form shows all three) |
 | Total price overflow | `total_price_vnd` is INTEGER | Module 09 rejects a booking whose total exceeds the INTEGER range instead of failing with a 500 |
+
+## D-24 Availability grid span and date validation — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Grid span | UC-05 says "divides the day into 30-minute slots". AC-04.1 shows Court A (06:00 – 22:00) with 05:00 – 06:00 and 22:00 – 23:00 Closed next to Court B (05:00 – 23:00) | All courts share one span: the earliest opening time to the latest closing time of the active courts, rounded outward to the 30-minute grid. Slots outside a court's own hours, or only partly inside them, are Closed |
+| Past slots on today's date | Not distinguished by UC-05 | Shown by occupancy (Available or Booked). The 30-minute lead time is enforced by the booking rules (module 09) and greyed out by the UI (SCR-04 row 2) |
+| Invalid date | Not specified | HTTP 400 with field `date`: "Ngày không hợp lệ" (proposed) |

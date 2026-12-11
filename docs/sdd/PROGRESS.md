@@ -133,9 +133,13 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Still open: the Player price preview endpoint (TC-F03-02 over HTTP) is built in module 09 on `PricingService.quote`.
   - Gate: format, lint, typecheck, unit (234 api + 1 web), integration (115), coverage (98.6 % lines) and build all pass.
 
-- [ ] **08 — Availability grid** (UC-05, UC-09 read side)
+- [x] **08 — Availability grid** (UC-05, UC-09 read side) (branch `sdd/08-availability`, spec `specs/08-availability.md`)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
   - AC: AC-04.1, AC-04.2. TC: TC-F04-01.
+  - Done: `AvailabilityService` (shared 30-minute span, Closed / Booked / Available per UC-05 step 5, D-24), a PG occupancy query with no PII, and public `GET /availability` (no-store, for ADR-005 polling).
+  - Tests: 9 unit + 10 integration tests (S08-1 – S08-8), covering TC-F04-01, every booking status (BR-31), the NFR-15 leak check for a Guest and another Player, and off-grid hours.
+  - Still open: the end-to-end ≤ 5 s NFR-03 / AC-04.3 measurement is module 19.
+  - Gate: format, lint, typecheck, unit (243 api + 1 web), integration (125), coverage (98.8 % lines) and build all pass.
 
 - [ ] **09 — Online booking** (UC-06, UC-08, UC-09)
   - Covers:
