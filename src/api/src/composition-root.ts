@@ -2,9 +2,12 @@ import type { Express } from 'express';
 import pg from 'pg';
 import { authRouter } from './adapters/http/auth-controller.js';
 import { adminCourtsRouter, catalogRouter } from './adapters/http/court-controller.js';
+import { pricingRouter } from './adapters/http/pricing-controller.js';
 import { settingsRouter } from './adapters/http/settings-controller.js';
 import { PgCourtBookingsQuery } from './adapters/pg/pg-court-bookings-query.js';
 import { PgCourtRepository } from './adapters/pg/pg-court-repository.js';
+import { PgHolidayRepository } from './adapters/pg/pg-holiday-repository.js';
+import { PgPriceListRepository } from './adapters/pg/pg-price-list-repository.js';
 import { PgSettingsRepository } from './adapters/pg/pg-settings-repository.js';
 import { PgSessionRepository } from './adapters/pg/pg-session-repository.js';
 import { PgUnitOfWork } from './adapters/pg/pg-unit-of-work.js';
@@ -15,6 +18,7 @@ import { UuidGenerator } from './adapters/system/uuid-generator.js';
 import { createApp } from './app.js';
 import { AuthService } from './application/accounts/auth-service.js';
 import { CourtService } from './application/courts/court-service.js';
+import { PricingService } from './application/pricing/pricing-service.js';
 import { SettingsService } from './application/settings/settings-service.js';
 import type { AppConfig } from './config.js';
 import type { Clock } from './ports/clock.js';
@@ -25,6 +29,7 @@ export interface Runtime {
   readonly auth: AuthService;
   readonly settings: SettingsService;
   readonly courts: CourtService;
+  readonly pricing: PricingService;
   close(): Promise<void>;
 }
 
@@ -56,12 +61,22 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
 
   const settings = new SettingsService(new PgSettingsRepository(uow), clock);
 
+  const courtRepo = new PgCourtRepository(uow);
+  const priceLists = new PgPriceListRepository(uow);
   const courts = new CourtService(
     uow,
-    new PgCourtRepository(uow),
+    courtRepo,
     new PgCourtBookingsQuery(uow),
+    priceLists,
     clock,
     ids,
+  );
+  const pricing = new PricingService(
+    priceLists,
+    new PgHolidayRepository(uow),
+    courtRepo,
+    settings,
+    clock,
   );
 
   const app = createApp({
@@ -71,8 +86,9 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
       settingsRouter(auth, settings),
       catalogRouter(courts),
       adminCourtsRouter(auth, courts),
+      pricingRouter(auth, pricing),
     ],
     ...(overrides.logError === undefined ? {} : { logError: overrides.logError }),
   });
-  return { app, auth, settings, courts, close: () => pool.end() };
+  return { app, auth, settings, courts, pricing, close: () => pool.end() };
 }

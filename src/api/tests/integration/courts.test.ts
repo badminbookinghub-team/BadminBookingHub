@@ -98,6 +98,7 @@ describe('S06-1 catalog (AC-02.1, TC-F02-01)', () => {
       surfaceType: 'Gỗ thảm',
       openTime: '05:00',
       closeTime: '23:00',
+      rates: { normal: 80_000, peak: 120_000, weekend: 120_000 },
     });
     expect(JSON.stringify(guest)).not.toContain('Sân Bảo Trì');
     expect(await catalog(cookies.player1)).toEqual(guest);

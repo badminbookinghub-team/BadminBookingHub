@@ -40,7 +40,7 @@ export interface SeedCourt {
   readonly status: 'ACTIVE' | 'INACTIVE';
 }
 
-/** PA4 Table 2.5-C baseline courts: 3 active and 1 inactive, capacity 4, open 05:00 – 23:00. */
+/** PA4 Table 2.5-C baseline courts: 3 active and 1 inactive, capacity 4, open 05:00 – 23:00, default rates. */
 export const SEED_COURTS: readonly SeedCourt[] = [
   { name: 'Sân 01', location: 'Khu A', surfaceType: 'Thảm PVC', status: 'ACTIVE' },
   { name: 'Sân 02', location: 'Khu A', surfaceType: 'Thảm PVC', status: 'ACTIVE' },
@@ -60,6 +60,15 @@ export async function seedCourts(db: Queryable, now: Date): Promise<{ inserted: 
     );
     inserted += result.rowCount ?? 0;
   }
+  // BR-16 default rates for every seed court that has none yet (UC-17 step 7).
+  await db.query(
+    `INSERT INTO price_lists (court_id, price_band, hourly_rate_vnd, updated_at)
+     SELECT c.court_id, d.band, d.rate, $2
+       FROM courts c CROSS JOIN (VALUES ('NORMAL', 80000), ('PEAK', 120000), ('WEEKEND', 120000)) AS d (band, rate)
+      WHERE c.name = ANY($1::text[])
+     ON CONFLICT (court_id, price_band) DO NOTHING`,
+    [SEED_COURTS.map((c) => c.name), now],
+  );
   return { inserted };
 }
 

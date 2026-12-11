@@ -198,3 +198,13 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation locks the court row `FOR UPDATE`, and booking creation (module 09) takes `FOR SHARE` on the court, so the two serialise |
 | PATCH semantics | Blueprint `PATCH /admin/courts/:id` | Fields that are not given keep their values; given fields are fully validated |
 | Opening-hours grid | Not specified | Any `HH:MM` value is accepted. Booking rules (module 09) still require bookings to lie inside the hours on the 30-minute grid |
+
+## D-23 Pricing and holiday details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Rate bounds | Positive (UC-20) and even (PA3 §8). INTEGER column | 2 ≤ rate ≤ 2 147 483 646, and even |
+| Messages | UC-20 A1 and UC-21 A2/A3 give the meaning only | Proposed: "Giá phải là số nguyên dương, chẵn (VND)", "Ngày phải hợp lệ theo định dạng DD/MM/YYYY", "Ngày này đã có trong danh sách" |
+| Date format on the API | UC-21 shows DD/MM/YYYY | The API uses ISO `YYYY-MM-DD` (venue dates). The web form shows and accepts DD/MM/YYYY |
+| Peak period source | BR-15 says 17:00 – 21:00; `booking_settings.peak_start/peak_end` | Read from `booking_settings` (owner-managed, PA2 §5.3) |
+| Price-list update shape | "changes one or more hourly rates" | PUT carries all three rates (the form shows all three) |
+| Total price overflow | `total_price_vnd` is INTEGER | Module 09 rejects a booking whose total exceeds the INTEGER range instead of failing with a 500 |

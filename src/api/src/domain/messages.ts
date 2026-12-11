@@ -27,6 +27,10 @@ export const MSG = {
   timeInvalid: 'Giờ không hợp lệ', // D-22 (proposed)
   closeBeforeOpen: 'Giờ đóng cửa phải sau giờ mở cửa', // UC-18 A1 (text proposed, D-22)
   courtHasActiveBookings: 'Không thể ngừng hoạt động sân còn lịch đặt', // AC-06.4
+  rateInvalid: 'Giá phải là số nguyên dương, chẵn (VND)', // D-23 (proposed; UC-20 A1, PA3 §8)
+  holidayDateInvalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 (proposed; UC-21 A2)
+  holidayDuplicate: 'Ngày này đã có trong danh sách', // D-23 (proposed; UC-21 A3)
+  holidayNameTooLong: 'Tên ngày lễ tối đa 120 ký tự', // D-23 (proposed; §5.2 VARCHAR(120))
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle

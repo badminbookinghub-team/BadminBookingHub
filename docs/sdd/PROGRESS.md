@@ -120,9 +120,18 @@ This file holds SDD state outside the chat, so work survives context compaction;
     - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.
   - Gate: format, lint, typecheck, unit (195 api + 1 web), integration (109), coverage (98 % lines) and build all pass.
 
-- [ ] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21)
+- [x] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21) (branch `sdd/07-pricing`, spec `specs/07-pricing.md`)
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
   - AC: AC-02.2, AC-03.2, AC-06.6, AC-06.7. TC: TC-F03-02. EP-24 – EP-27. DT-4.
+  - Done:
+    - domain pricing: band classification (DT-4), 30-minute block pricing (BR-17), rate validation (EP-28, even rates per D-05)
+    - `PricingService` with quote, price list and holidays; PG price-list and holiday repositories
+    - Admin price-list and holiday endpoints
+    - default rates on court creation, in the same transaction; rates in the catalog (rest of AC-02.1)
+    - seed rates; the decisions are recorded in D-23
+  - Tests: 38 unit + 6 integration tests (S07-1 – S07-8), covering every AC-03.2 / EP-25 total, AC-06.6, AC-06.7, and AC-02.2 + AC-03.6 (the existing booking keeps 120 000).
+  - Still open: the Player price preview endpoint (TC-F03-02 over HTTP) is built in module 09 on `PricingService.quote`.
+  - Gate: format, lint, typecheck, unit (234 api + 1 web), integration (115), coverage (98.6 % lines) and build all pass.
 
 - [ ] **08 — Availability grid** (UC-05, UC-09 read side)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).

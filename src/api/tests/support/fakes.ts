@@ -4,11 +4,13 @@ import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
 import { RuleViolationError } from '../../src/domain/errors.js';
 import { MSG } from '../../src/domain/messages.js';
+import type { PriceList } from '../../src/domain/pricing.js';
 import { Session } from '../../src/domain/session.js';
 import { UserAccount } from '../../src/domain/user-account.js';
 import type { Clock } from '../../src/ports/clock.js';
 import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-bookings-query.js';
 import type { CourtRepository } from '../../src/ports/court-repository.js';
+import type { HolidayRepository, PublicHoliday } from '../../src/ports/holiday-repository.js';
 import type { IdGenerator } from '../../src/ports/id-generator.js';
 import type { PasswordHasher } from '../../src/ports/password-hasher.js';
 import type {
@@ -16,6 +18,7 @@ import type {
   SettingsRepository,
   StoredSettings,
 } from '../../src/ports/settings-repository.js';
+import type { PriceListRepository } from '../../src/ports/price-list-repository.js';
 import type { SessionRepository } from '../../src/ports/session-repository.js';
 import type { UnitOfWork } from '../../src/ports/unit-of-work.js';
 import type { UserRepository } from '../../src/ports/user-repository.js';
@@ -218,5 +221,59 @@ export class MemoryCourtBookings implements CourtBookingsQuery {
 
   activeStartingFrom(courtId: string, from: Date): Promise<CourtBooking[]> {
     return Promise.resolve(this.bookings.filter((b) => b.courtId === courtId && b.start >= from));
+  }
+}
+
+export class MemoryPriceLists implements PriceListRepository {
+  readonly lists = new Map<string, PriceList>();
+
+  find(courtId: string): Promise<PriceList | null> {
+    return Promise.resolve(this.lists.get(courtId) ?? null);
+  }
+
+  findMany(courtIds: readonly string[]): Promise<Map<string, PriceList>> {
+    const found = new Map<string, PriceList>();
+    for (const id of courtIds) {
+      const list = this.lists.get(id);
+      if (list !== undefined) found.set(id, list);
+    }
+    return Promise.resolve(found);
+  }
+
+  insert(priceList: PriceList): Promise<void> {
+    this.lists.set(priceList.courtId, priceList);
+    return Promise.resolve();
+  }
+
+  save(priceList: PriceList): Promise<void> {
+    return this.insert(priceList);
+  }
+}
+
+export class MemoryHolidays implements HolidayRepository {
+  readonly holidays = new Map<string, string | null>();
+
+  list(): Promise<PublicHoliday[]> {
+    return Promise.resolve(
+      [...this.holidays.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, name]) => ({ date, name })),
+    );
+  }
+
+  datesBetween(from: string, to: string): Promise<Set<string>> {
+    return Promise.resolve(new Set([...this.holidays.keys()].filter((d) => d >= from && d <= to)));
+  }
+
+  add(holiday: PublicHoliday): Promise<void> {
+    if (this.holidays.has(holiday.date)) {
+      throw RuleViolationError.single('HOLIDAY_DUPLICATE', MSG.holidayDuplicate, 'date');
+    }
+    this.holidays.set(holiday.date, holiday.name);
+    return Promise.resolve();
+  }
+
+  remove(date: string): Promise<boolean> {
+    return Promise.resolve(this.holidays.delete(date));
   }
 }
