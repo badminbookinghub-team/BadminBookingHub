@@ -195,7 +195,7 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Validation messages | Only the BR-14 refusal text is given | Proposed: "Vui lòng nhập tên sân / vị trí / mặt sân", "… tối đa N ký tự", "Sức chứa phải là số nguyên lớn hơn 0", "Tên sân đã tồn tại", "Giờ không hợp lệ", "Giờ đóng cửa phải sau giờ mở cửa" |
 | Opening-hours preview | UC-18 steps 5 – 6 list the affected bookings before the Admin confirms; blueprint §6 had no endpoint for that | Added `GET /admin/courts/:id/opening-hours/impact` (read-only) to the derived contract |
 | Deactivation refusal | AC-06.4 asks for the message and a list of bookings; the error body (D-06) has no list | HTTP 409 with code `COURT_HAS_ACTIVE_BOOKINGS`, the AC-06.4 message and `bookings`. No new DomainError subclass: the service returns the refusal and the controller maps it |
-| UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation locks the court row `FOR UPDATE`, and booking creation (module 09) takes `FOR SHARE` on the court, so the two serialise |
+| UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation and booking creation (module 09) both lock the court row `FOR UPDATE`, so they serialise. Module 09 originally planned `FOR SHARE`; see D-16 for why it was changed |
 | PATCH semantics | Blueprint `PATCH /admin/courts/:id` | Fields that are not given keep their values; given fields are fully validated |
 | Opening-hours grid | Not specified | Any `HH:MM` value is accepted. Booking rules (module 09) still require bookings to lie inside the hours on the 30-minute grid |
 
@@ -215,3 +215,19 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Grid span | UC-05 says "divides the day into 30-minute slots". AC-04.1 shows Court A (06:00 – 22:00) with 05:00 – 06:00 and 22:00 – 23:00 Closed next to Court B (05:00 – 23:00) | All courts share one span: the earliest opening time to the latest closing time of the active courts, rounded outward to the 30-minute grid. Slots outside a court's own hours, or only partly inside them, are Closed |
 | Past slots on today's date | Not distinguished by UC-05 | Shown by occupancy (Available or Booked). The 30-minute lead time is enforced by the booking rules (module 09) and greyed out by the UI (SCR-04 row 2) |
 | Invalid date | Not specified | HTTP 400 with field `date`: "Ngày không hợp lệ" (proposed) |
+
+## D-25 Online booking details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Rule order and reporting | UC-08 lists the checks in order; the ACs show one message each | Checked in UC-08 order. The first violated rule is reported |
+| Earliest start (UC-08 A5, SCR-05 row 7) | "together with the earliest start" | The AC-05.4 message is returned unchanged, plus `error.details.earliestStart` (local `YYYY-MM-DDTHH:MM`) for the UI |
+| Quota hours text | "{r} giờ" | Whole hours are printed as integers. Half hours use the Vietnamese decimal comma, e.g. "1,5 giờ" |
+| Pending payment in the quota | BR-07 counts Pending; FR-17 counts it only with F08 | F08 is off (D-09), so only `BOOKED` counts |
+| Inactive or unknown court | UC-06 step 2 offers only active courts | 404 "Không tìm thấy dữ liệu yêu cầu" |
+| Who may book online | FR-06 "a Player" | Only the PLAYER role. Staff and Admin create walk-in bookings |
+| Booking code (SCR-05 row 9 "BK-xxxx") | No column | Derived for display: "BK-" + the first 8 hex digits of the booking UUID, upper-case. Actions use the id |
+| Price confirmation | UC-06 step 10 compares with the price shown | `POST /bookings` requires `expectedPriceVnd`. A mismatch → 409 `PRICE_CHANGED` |
+| Total above INTEGER | Not addressed | 400 "Tổng tiền vượt quá giới hạn cho phép" (proposed) |
+
+### D-16 addendum (module 09): exclusion-constraint deadlock
+Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

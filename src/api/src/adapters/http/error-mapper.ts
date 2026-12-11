@@ -24,6 +24,7 @@ export interface ErrorBody {
     readonly currentPriceVnd?: number;
     readonly lockedUntil?: string;
     readonly bookings?: readonly unknown[];
+    readonly details?: Readonly<Record<string, string>>;
   };
 }
 
@@ -54,10 +55,15 @@ export function toHttpError(error: unknown): HttpError {
         fields[v.field] = v.message;
       }
     }
-    const body: ErrorBody =
-      Object.keys(fields).length > 0
-        ? { error: { code: error.code, message: error.message, fields } }
-        : { error: { code: error.code, message: error.message } };
+    const details = error.violations[0]?.details;
+    const body: ErrorBody = {
+      error: {
+        code: error.code,
+        message: error.message,
+        ...(Object.keys(fields).length > 0 ? { fields } : {}),
+        ...(details === undefined ? {} : { details }),
+      },
+    };
     return { status: 400, body, unexpected: false };
   }
   if (error instanceof InvalidTransitionError) return expected(400, error.code, error.message);

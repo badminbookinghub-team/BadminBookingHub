@@ -141,7 +141,7 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Still open: the end-to-end ≤ 5 s NFR-03 / AC-04.3 measurement is module 19.
   - Gate: format, lint, typecheck, unit (243 api + 1 web), integration (125), coverage (98.8 % lines) and build all pass.
 
-- [ ] **09 — Online booking** (UC-06, UC-08, UC-09)
+- [x] **09 — Online booking** (UC-06, UC-08, UC-09) (branch `sdd/09-booking`, spec `specs/09-booking.md`)
   - Covers:
     - BookingRulesService + ONLINE rules; quote; createOnline with the quota row lock
     - FR-06, FR-08, FR-09, FR-10, FR-15, FR-16, FR-17
@@ -149,6 +149,18 @@ This file holds SDD state outside the chat, so work survives context compaction;
     - NFR-12, local concurrency part (D-10)
   - AC: AC-03.1 – AC-03.6, AC-03.10, AC-05.1 – AC-05.7, AC-05.11, AC-05.13, AC-06.3 (new-booking part), AC-06.10 (booking rows).
   - TC: TC-F03-01, TC-F03-03, TC-F03-05, TC-F03-06, TC-F05-01, TC-F05-03, TC-F05-04. EP-11 – EP-16.
+  - Done:
+    - ONLINE rule set in UC-08 order (D-25), with `earliestStart` details for the lead-time rule
+    - `BookingService.quote` (grouped breakdown) and `createOnline`: player lock → court lock → rules → price check (`PRICE_CHANGED`) → insert (23P01 → 409)
+    - Player-only `POST /bookings/quote` and `POST /bookings`
+  - Tests: 18 unit + 18 integration tests (S09-1 – S09-14), covering:
+    - every AC-05.1 row over both endpoints
+    - lead-time and window boundaries, quota incl. AC-05.7 (simultaneous requests), AC-06.10 rows
+    - overlap, adjacent and Cancelled cases
+    - 20 Players × 3 intervals simultaneously → exactly one booking each, with no overlaps in the database
+    - price lock (AC-03.6)
+  - Found by the tests: the exclusion-check deadlock (40P01) under 20 concurrent inserts. Fixed by locking the court row `FOR UPDATE` on creation (D-16 addendum, D-22 updated).
+  - Gate: format, lint, typecheck, unit (261 api + 1 web), integration (143), coverage (98.7 % lines) and build all pass.
 
 - [ ] **10 — My Bookings & Player cancellation** (UC-10, UC-11)
   - Covers: FR-11, FR-12, FR-18; BR-08 – BR-10, BR-28; NFR-15 (ownership → 404).

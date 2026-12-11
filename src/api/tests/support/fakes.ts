@@ -1,12 +1,15 @@
 /** In-memory test doubles for the platform ports (tests only). */
+import type { Booking } from '../../src/domain/booking.js';
 import { BookingPolicy } from '../../src/domain/booking-policy.js';
 import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
-import { RuleViolationError } from '../../src/domain/errors.js';
+import { RuleViolationError, SlotTakenError } from '../../src/domain/errors.js';
 import { MSG } from '../../src/domain/messages.js';
 import type { PriceList } from '../../src/domain/pricing.js';
 import { Session } from '../../src/domain/session.js';
+import type { TimeRange } from '../../src/domain/time-range.js';
 import { UserAccount } from '../../src/domain/user-account.js';
+import type { BookingRepository } from '../../src/ports/booking-repository.js';
 import type { Clock } from '../../src/ports/clock.js';
 import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-bookings-query.js';
 import type { CourtRepository } from '../../src/ports/court-repository.js';
@@ -275,5 +278,52 @@ export class MemoryHolidays implements HolidayRepository {
 
   remove(date: string): Promise<boolean> {
     return Promise.resolve(this.holidays.delete(date));
+  }
+}
+
+export class MemoryBookings implements BookingRepository {
+  readonly bookings: Booking[] = [];
+  readonly locked: string[] = [];
+
+  insert(booking: Booking): Promise<void> {
+    const s = booking.toSnapshot();
+    const clash = this.bookings.some((b) => {
+      const o = b.toSnapshot();
+      return o.courtId === s.courtId && b.isActive() && o.range.overlaps(s.range);
+    });
+    if (clash) throw new SlotTakenError();
+    this.bookings.push(booking);
+    return Promise.resolve();
+  }
+
+  lockPlayer(playerId: string): Promise<void> {
+    this.locked.push(playerId);
+    return Promise.resolve();
+  }
+
+  upcomingOnlineMinutes(playerId: string, now: Date): Promise<number> {
+    return Promise.resolve(
+      this.bookings
+        .map((b) => b.toSnapshot())
+        .filter(
+          (s) =>
+            s.playerId === playerId &&
+            s.channel === 'ONLINE' &&
+            s.status === 'BOOKED' &&
+            s.range.start > now,
+        )
+        .reduce((sum, s) => sum + s.range.durationMinutes(), 0),
+    );
+  }
+
+  isFree(courtId: string, range: TimeRange): Promise<boolean> {
+    return Promise.resolve(
+      !this.bookings.some(
+        (b) =>
+          b.toSnapshot().courtId === courtId &&
+          b.isActive() &&
+          b.toSnapshot().range.overlaps(range),
+      ),
+    );
   }
 }
