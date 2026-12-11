@@ -179,3 +179,12 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Failures at the same instant | The key of `login_attempts` is (user_id, attempted_at) (§5.2), so two failures with the same timestamp would collapse into one row and be undercounted | While the account row is locked, each failure is stored at max(now, last failure + 1 µs). Every failure is counted, and the stored time differs from the clock by microseconds at most |
 | Test accounts | Listed in PA4 Table 2.5-B | Created by `npm run db:seed`, which is refused when `NODE_ENV=production` |
 | First Admin in production | Not specified | BR-39 assumes an Admin already exists. Handled in module 13 with an operator CLI |
+
+## D-21 Booking-policy settings API — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Units on the API | UC-23 shows N in days and the quota and M in hours. The table and EP-29 store and bound them in minutes | The API carries `quotaMinutes` and `cancellationDeadlineMinutes`, so the EP-29 boundaries (60, 61, 90; −1, 0) are exact. The web form converts hours to minutes |
+| Upper bounds | None given | The column type's maximum (SMALLINT 32767), so a large value is a validation error, not a 500 |
+| Messages | SCR-13 is only an image | Proposed: "Vui lòng nhập một số", "Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày", "Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút", "Thời hạn hủy phải là số phút nguyên, không âm" |
+| Partial update | "changes one or more values and submits" | The form submits all three values, and PUT requires all three |
+| Other policy values | Changed only at the owner's request (PA2 §5.3) | Not editable through the API |

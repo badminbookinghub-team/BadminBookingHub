@@ -98,9 +98,13 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Found by the tests: the PA3 key (user_id, attempted_at) collapsed failures that share a timestamp. Fixed by storing each failure at max(now, last + 1 µs) under the row lock (D-20).
   - Gate: format, lint, typecheck, unit (159 api + 1 web), integration (95), coverage (96 % lines) and build all pass.
 
-- [ ] **05 — Settings / booking policies** (UC-23)
+- [x] **05 — Settings / booking policies** (UC-23) (branch `sdd/05-settings`, spec `specs/05-settings.md`)
   - Covers: FR-25, BR-13 (new values apply only to later requests).
   - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
+  - Done: `SettingsService` (reads the row on every request, so BR-13 applies at once), `PgSettingsRepository`, Admin-only GET/PUT `/admin/settings`, EP-29 validation with all fields reported together (D-21).
+  - Tests: 16 unit + 4 integration tests (S05-1 – S05-6), covering the EP-29 boundaries, 403/401 for non-Admins, and no change to the owner-managed columns.
+  - Still open: the booking outcomes of AC-06.10 and AC-06.11 are verified in modules 09 and 10.
+  - Gate: format, lint, typecheck, unit (175 api + 1 web), integration (99), coverage (97 % lines) and build all pass.
 
 - [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
