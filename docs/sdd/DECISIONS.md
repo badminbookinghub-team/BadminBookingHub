@@ -161,6 +161,9 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | `Booking.complete()` before the end. Internal guard; the scheduler never triggers it | "Chưa đến giờ kết thúc đặt sân" | BR-27 |
 | `NotFoundError` (PA3 maps it to 404; no text given) | "Không tìm thấy dữ liệu yêu cầu" | AC-03.9 |
 | Walk-in customer name missing (no message given for SCR-09) | "Vui lòng nhập họ và tên" | Reuses the SCR-01 full-name message |
+| 401 for a missing or expired session (UC-02 A1 only says "redirect to login") | "Vui lòng đăng nhập để tiếp tục" | NFR-16 |
+| Malformed JSON, or a request body that is not JSON (spec 03) | "Yêu cầu không hợp lệ" | D-07 |
+| Unexpected server error, 500 (PA3 gives screen-specific "… lúc này, vui lòng thử lại sau" texts only) | "Hệ thống đang gặp sự cố, vui lòng thử lại sau" | PA3 SCR-01/02 wording pattern |
 
 - **Where the messages live:** `src/api/src/domain/messages.ts`, which marks each assumed string with `D-19`.
 - **Follow-up:** the team can replace any of them without changing behaviour.

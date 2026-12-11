@@ -74,13 +74,21 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Messages: the catalog is in `domain/messages.ts`; assumed strings are in D-19.
   - Gate: format, lint (incl. Dependency Rule), typecheck, unit (89 api + 1 web), integration (66) and build all pass.
 
-- [ ] **03 — Platform adapters & HTTP shell**
+- [x] **03 — Platform adapters & HTTP shell** (branch `sdd/03-platform`, spec `specs/03-platform.md`)
   - Covers:
     - PgUnitOfWork (AsyncLocalStorage), SystemClock + FixedClock for tests, UuidGenerator, BcryptPasswordHasher (cost from env, ≥ 10)
     - ErrorMapper (domain error → HTTP + Vietnamese message), CSRF guard (D-07)
-    - composition root, StatusScheduler shell
+    - composition root and validated config. The StatusScheduler moves to module 12 (spec 03 §1)
   - Requirements: NFR-06, D-07, D-13, G8.
   - Tests: hash uniqueness and verification (NFR-06); ErrorMapper mapping table; CSRF accept/reject; UoW commit and rollback (integration).
+  - Done: 44 new unit tests (`tests/unit/platform/`) and 8 integration tests (`pg-unit-of-work.test.ts`) cover S03-1 – S03-9:
+    - bcrypt cost 12, `$2b$`, salt, verify; cost < 10 refused
+    - every ErrorMapper row; CSRF Origin/Referer/415/400
+    - JSON 404; no leak on 500
+    - UoW commit, rollback, nested and concurrent runs; 23P01 → SlotTakenError
+    - config validation, incl. refusing `DEPOSIT_ENABLED=true`
+  - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
+  - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
 - [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
