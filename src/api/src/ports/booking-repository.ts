@@ -1,6 +1,13 @@
 import type { Booking } from '../domain/booking.js';
 import type { TimeRange } from '../domain/time-range.js';
 
+/** A booking with the customer's contact for the front desk (UC-12; never shown to Players). */
+export interface ScheduledBooking {
+  readonly booking: Booking;
+  readonly customerName: string | null;
+  readonly customerPhone: string | null;
+}
+
 /** Persistence of bookings (PA3 BookingRepository); the write side of UC-06. */
 export interface BookingRepository {
   /** Inserts the booking; an overlap with an active booking raises SlotTakenError (ADR-001). */
@@ -17,6 +24,10 @@ export interface BookingRepository {
   listByPlayer(playerId: string): Promise<Booking[]>;
   /** Stores a cancellation made by `Booking.cancel`: the new status and the BR-28 record. */
   saveCancellation(booking: Booking): Promise<void>;
+  /** Stores a status change made by check-in or No-show (UC-13, UC-14). */
+  saveStatus(booking: Booking, at: Date): Promise<void>;
+  /** Bookings of any status overlapping the range, with the customer's contact (UC-12). */
+  listOverlapping(range: TimeRange): Promise<ScheduledBooking[]>;
   /** UC-09: true when no active booking of the court overlaps the range. */
   isFree(courtId: string, range: TimeRange): Promise<boolean>;
 }

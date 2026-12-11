@@ -3,6 +3,7 @@ import pg from 'pg';
 import { availabilityRouter } from './adapters/http/availability-controller.js';
 import { authRouter } from './adapters/http/auth-controller.js';
 import { bookingRouter } from './adapters/http/booking-controller.js';
+import { frontDeskRouter } from './adapters/http/front-desk-controller.js';
 import { myBookingsRouter } from './adapters/http/my-bookings-controller.js';
 import { adminCourtsRouter, catalogRouter } from './adapters/http/court-controller.js';
 import { pricingRouter } from './adapters/http/pricing-controller.js';
@@ -106,6 +107,7 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
       pricingRouter(auth, pricing),
       bookingRouter(auth, bookings),
       myBookingsRouter(auth, bookingQueries, bookings),
+      frontDeskRouter(auth, bookingQueries, bookings),
     ],
     ...(overrides.logError === undefined ? {} : { logError: overrides.logError }),
   });

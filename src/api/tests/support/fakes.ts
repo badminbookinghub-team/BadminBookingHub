@@ -9,7 +9,7 @@ import type { PriceList } from '../../src/domain/pricing.js';
 import { Session } from '../../src/domain/session.js';
 import type { TimeRange } from '../../src/domain/time-range.js';
 import { UserAccount } from '../../src/domain/user-account.js';
-import type { BookingRepository } from '../../src/ports/booking-repository.js';
+import type { BookingRepository, ScheduledBooking } from '../../src/ports/booking-repository.js';
 import type { Clock } from '../../src/ports/clock.js';
 import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-bookings-query.js';
 import type { CourtRepository } from '../../src/ports/court-repository.js';
@@ -284,6 +284,8 @@ export class MemoryHolidays implements HolidayRepository {
 export class MemoryBookings implements BookingRepository {
   readonly bookings: Booking[] = [];
   readonly locked: string[] = [];
+  /** Account contact of Players, keyed by player id (UC-12). */
+  readonly contacts = new Map<string, { name: string; phone: string }>();
 
   insert(booking: Booking): Promise<void> {
     const s = booking.toSnapshot();
@@ -318,6 +320,26 @@ export class MemoryBookings implements BookingRepository {
     const i = this.bookings.findIndex((b) => b.id === booking.id);
     if (i >= 0) this.bookings[i] = Booking.reconstitute(booking.toSnapshot());
     return Promise.resolve();
+  }
+
+  saveStatus(booking: Booking): Promise<void> {
+    return this.saveCancellation(booking);
+  }
+
+  listOverlapping(range: TimeRange): Promise<ScheduledBooking[]> {
+    return Promise.resolve(
+      this.bookings
+        .filter((b) => b.range.overlaps(range))
+        .sort((a, b) => a.range.start.getTime() - b.range.start.getTime())
+        .map((b) => {
+          const contact = b.playerId === null ? undefined : this.contacts.get(b.playerId);
+          return {
+            booking: Booking.reconstitute(b.toSnapshot()),
+            customerName: b.walkInCustomer?.fullName ?? contact?.name ?? null,
+            customerPhone: b.walkInCustomer?.phone.value ?? contact?.phone ?? null,
+          };
+        }),
+    );
   }
 
   lockPlayer(playerId: string): Promise<void> {

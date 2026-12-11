@@ -238,5 +238,15 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Who uses `/me/bookings` | UC-10, UC-11: Player | PLAYER role only; Staff and Admin get 403 and cancel through the front desk (module 11) |
 | Concurrent cancel / check-in | UC-11 step 5 "latest booking status" | The booking row is locked `FOR UPDATE` while it is cancelled |
 
+## D-27 Front-desk details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Missing cancellation reason (UC-16 A1, AC-07.11) | "asks the user to select a reason"; no text | 400 field `reason` "Vui lòng chọn lý do hủy" (proposed). Only `CUSTOMER_REQUEST` and `VENUE_PROBLEM` are accepted from Staff/Admin |
+| Walk-in validation report | NFR-09 field-level; UC-15 A1 / A3 / A4 | Customer field errors and the first violated time rule are returned together in one 400; the customer errors come first, so a missing consent alone gives the AC-07.6a message |
+| Walk-in date in the request | AC-07.6b sends a date to the API | The request carries `date`; any date other than today fails BR-11 |
+| Row actions on SCR-08 | Buttons enabled only when allowed (AC-07.10b) | Each schedule row carries `actions.checkIn / noShow / cancel`, computed by the same domain rules as the commands |
+| Courts on the schedule | "courts whose status is Active" | Active courts only, ordered by name; a court with no booking is listed empty |
+| Success texts | AC-07.2 "Check-in thành công" | Shown by the web screen (module 16); the API returns the updated row |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

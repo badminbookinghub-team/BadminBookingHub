@@ -3,7 +3,7 @@ import { Money } from '../../domain/money.js';
 import { TimeRange } from '../../domain/time-range.js';
 import type { BookingChannel, BookingStatus, CancellationReason } from '../../domain/types.js';
 import { WalkInCustomer } from '../../domain/walk-in-customer.js';
-import type { BookingRepository } from '../../ports/booking-repository.js';
+import type { BookingRepository, ScheduledBooking } from '../../ports/booking-repository.js';
 import type { PgUnitOfWork } from './pg-unit-of-work.js';
 
 interface BookingRow {
@@ -125,6 +125,34 @@ export class PgBookingRepository implements BookingRepository {
        VALUES ($1, $2, $3, $4)`,
       [booking.id, c.cancelledBy, c.reason, c.cancelledAt],
     );
+  }
+
+  async saveStatus(booking: Booking, at: Date): Promise<void> {
+    await this.uow
+      .db()
+      .query('UPDATE bookings SET status = $2, updated_at = $3 WHERE booking_id = $1', [
+        booking.id,
+        booking.getStatus(),
+        at,
+      ]);
+  }
+
+  async listOverlapping(range: TimeRange): Promise<ScheduledBooking[]> {
+    const { rows } = await this.uow
+      .db()
+      .query<BookingRow & { customer_name: string | null; customer_phone: string | null }>(
+        `SELECT q.*, COALESCE(u.full_name, q.walk_in_full_name) AS customer_name,
+              COALESCE(u.phone_number, q.walk_in_phone) AS customer_phone
+         FROM (${SELECT_BOOKING} WHERE b.time_range && tstzrange($1, $2, '[)')) q
+         LEFT JOIN users u ON u.user_id = q.player_id
+        ORDER BY q.start_at`,
+        [range.start, range.end],
+      );
+    return rows.map((r) => ({
+      booking: toBooking(r),
+      customerName: r.customer_name,
+      customerPhone: r.customer_phone,
+    }));
   }
 
   async lockPlayer(playerId: string): Promise<void> {

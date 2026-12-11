@@ -172,9 +172,16 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Tests: 24 unit + 12 integration tests (S10-1 – S10-12), covering DT-2 R1/R3/R4 boundaries, M = 12 h, quota release, A4 statuses, no PII in the list, 404 for another Player's id, and two simultaneous cancels of one booking.
   - Gate: format, lint, typecheck, unit (285 api + 1 web), integration (155), coverage (99.1 % lines) and build all pass.
 
-- [ ] **11 — Front desk** (UC-12 – UC-16)
+- [x] **11 — Front desk** (UC-12 – UC-16) (branch `feat/front-desk`, spec `specs/11-front-desk.md`)
   - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
   - AC: AC-07.1 – AC-07.9, AC-07.10b, AC-07.11 – AC-07.14. TC: TC-F07-02, TC-F07-04, TC-F07-10, TC-F07-11. EP-18 – EP-23. DT-3.
+  - Done:
+    - domain: WALK_IN rule set (`walkInToday`, `startNotBeforeNow`), `Booking.staffActions` (DT-3 flags for SCR-08)
+    - `BookingQueryService.schedule` (active courts, every status, customer contact, `IN_USE` / `FREE` only for today)
+    - `BookingService.quoteWalkIn` / `createWalkIn` (court lock, customer + rule report, price check), `checkIn`, `markNoShow`, `cancelByStaff` (booking row `FOR UPDATE`)
+    - Staff/Admin-only `/front-desk/*` endpoints; decisions in D-27
+  - Tests: 27 unit + 19 integration tests (S11-1 – S11-12), covering the AC-07.2 check-in table, No-show at 18:25 / 18:26 with slots released and reused by a walk-in, no automatic No-show, AC-07.5 quota unchanged, AC-07.6a/b, AC-07.12/14 messages, Staff and Admin reasons, terminal statuses, and Player 403 with no data.
+  - Gate: format, lint, typecheck, unit (312 api + 1 web), integration (174), coverage (99.2 % lines) and build all pass.
 
 - [ ] **12 — StatusScheduler / maintenance**
   - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
