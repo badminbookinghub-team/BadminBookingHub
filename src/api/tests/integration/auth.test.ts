@@ -217,6 +217,7 @@ describe('login, me, logout (UC-02, UC-03)', () => {
         id: expect.any(String) as string,
         fullName: 'Người Chơi Một',
         email: 'player1@example.com',
+        phone: '0900000001',
         role: 'PLAYER',
       },
     });

@@ -5,10 +5,12 @@ import { authOf, requireAuth } from './auth-middleware.js';
 import { clearSessionCookie, readCookie, SESSION_COOKIE, setSessionCookie } from './cookies.js';
 import { bodyOf, flag, text } from './request-body.js';
 
+/** The caller's own account data (SCR-07 row 2 shows the phone, D-30). */
 const loginView = (u: UserProfile) => ({
   id: u.id,
   fullName: u.fullName,
   email: u.email,
+  phone: u.phone,
   role: u.role,
 });
 

@@ -7,6 +7,11 @@ import { bodyOf } from './request-body.js';
 /** UC-23 booking policies (PA3 AdminController; spec 05 §3). Admin only. */
 export function settingsRouter(auth: AuthService, settings: SettingsService): Router {
   const router = Router();
+  // Public: the values every booking screen shows (D-30); never cached, it carries the venue clock.
+  router.get('/booking-policy', async (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ policy: await settings.publicView() });
+  });
+
   router.use('/admin/settings', requireAuth(auth), requireRole('ADMIN'));
 
   router.get('/admin/settings', async (_req, res) => {

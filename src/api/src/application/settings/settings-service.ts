@@ -1,6 +1,7 @@
 import type { BookingPolicy } from '../../domain/booking-policy.js';
 import { RuleViolationError, type RuleViolation } from '../../domain/errors.js';
 import { MSG } from '../../domain/messages.js';
+import { formatLocalTime, localDateOf } from '../../domain/time.js';
 import type { Clock } from '../../ports/clock.js';
 import type {
   AdminPolicyValues,
@@ -59,11 +60,45 @@ const view = (s: StoredSettings): AdminSettingsView => ({
 });
 
 /** Reads and updates the configurable policy thresholds (PA3 SettingsService; UC-23). */
+/** Policy values the booking screens show or pre-check, plus the venue clock (D-30). */
+export interface PublicPolicyView {
+  readonly now: string;
+  readonly today: string;
+  readonly currentTime: string;
+  readonly advanceWindowDays: number;
+  readonly quotaMinutes: number;
+  readonly cancellationDeadlineMinutes: number;
+  readonly leadTimeMinutes: number;
+  readonly minDurationMinutes: number;
+  readonly slotMinutes: number;
+  readonly checkInOpensBeforeMinutes: number;
+  readonly checkInClosesAfterMinutes: number;
+}
+
 export class SettingsService {
   constructor(
     private readonly settings: SettingsRepository,
     private readonly clock: Clock,
   ) {}
+
+  /** SCR-04 / SCR-05 / SCR-09: values shown to users; the server still enforces them (D-30). */
+  async publicView(): Promise<PublicPolicyView> {
+    const p = await this.currentPolicy();
+    const now = this.clock.now();
+    return {
+      now: now.toISOString(),
+      today: localDateOf(now),
+      currentTime: formatLocalTime(now),
+      advanceWindowDays: p.advanceWindowDays,
+      quotaMinutes: p.quotaMinutes,
+      cancellationDeadlineMinutes: p.cancellationDeadlineMinutes,
+      leadTimeMinutes: p.leadTimeMinutes,
+      minDurationMinutes: p.minDurationMinutes,
+      slotMinutes: p.slotMinutes,
+      checkInOpensBeforeMinutes: p.checkInOpensBeforeMinutes,
+      checkInClosesAfterMinutes: p.checkInClosesAfterMinutes,
+    };
+  }
 
   /** The policy in effect for this request; read every time so changes apply at once (BR-13). */
   async currentPolicy(): Promise<BookingPolicy> {

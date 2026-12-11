@@ -7,6 +7,7 @@ export interface SessionUser {
   readonly id: string;
   readonly fullName: string | null;
   readonly email: string | null;
+  readonly phone?: string | null;
   readonly role: Role;
 }
 

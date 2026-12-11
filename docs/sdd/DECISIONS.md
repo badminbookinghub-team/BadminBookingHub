@@ -271,5 +271,15 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Styling | Design tokens in §6.3 row 1 | Plain CSS with custom properties in `src/styles.css`; no UI library |
 | Session expiry in the SPA | NFR-16, AC-01.8 | Any 401 outside login and `/auth/me` turns the client into a Guest, so guarded screens redirect to SCR-02 |
 
+## D-30 Player screen details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Policy values on the screens | SCR-04 row 2 (window N, lead time), SCR-05 row 5 (current deadline M) need them; only `/admin/settings` existed | Added public `GET /booking-policy` (no-store) with the Player-visible values and the venue clock (`now`, `today`, `currentTime`). Policy values are not personal data. The server keeps enforcing every rule |
+| Phone on SCR-07 | Row 2 shows the phone; `/auth/me` had none | `/auth/me` and `/auth/login` return the caller's own `phone` |
+| Estimated price for a Guest | SCR-04 row 8 shows "Tạm tính"; the quote API is Player-only (spec 09) and holiday prices are server data | Players see the server quote; a Guest sees "Đăng nhập để xem giá và đặt sân". No client-side price formula |
+| Selection carried to SCR-05 | Not specified | URL query `?court=&date=&start=&end=`, so a reload keeps it; SCR-05 asks for a fresh quote |
+| Browsing beyond the window | SCR-04 row 2: browsing is not limited, selection is | Dates outside today … today + N are shown with "Ngoài thời gian đặt" and their slots are not selectable |
+| Messages | Not quoted in PA2 | Proposed: "Không thể đăng ký lúc này, vui lòng thử lại sau", "Không thể tải danh sách sân lúc này", "Khung giờ đã chọn có ô không trống", "Đăng nhập để xem giá và đặt sân", "Đã hủy đặt sân", "Bạn chưa có lịch đặt nào", "Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu." |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.
