@@ -248,5 +248,17 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Courts on the schedule | "courts whose status is Active" | Active courts only, ordered by name; a court with no booking is listed empty |
 | Success texts | AC-07.2 "Check-in thành công" | Shown by the web screen (module 16); the API returns the updated row |
 
+## D-28 Account administration details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Messages | Only AC-06.14 is quoted | Proposed: "Vui lòng chọn vai trò"; "Cần xác nhận người dùng đã đồng ý với chính sách dữ liệu cá nhân" (UC-22 A5, Admin form); "Bạn còn lịch đặt chưa hoàn thành nên chưa thể yêu cầu xóa tài khoản" (SCR-07 row 6); "Người chơi vẫn còn lịch đặt chưa hoàn thành, không thể xóa tài khoản" (UC-22 A6) |
+| Active bookings for FR-04 | "Pending payment, Booked or Checked-in" | Counted by status only, whatever the time, like UC-22 A2.2 |
+| Player request when active bookings exist | SCR-07 row 3 "refused according to the account-deletion rule" | Refused at request time too, so the Admin list holds only requests that can be processed; the Admin re-checks on approval (A2.5) |
+| Closing the request | UC-22 A2.7 "closes the deletion request" | `deletion_requested_at` is set to null when the account is anonymised; there is no reject operation (blueprint §6) |
+| Approve / role change on an unknown, deleted or not-requested account | Not addressed | 404 "Không tìm thấy dữ liệu yêu cầu" |
+| Account list | UC-22 step 2 | Accounts not deleted, ordered by email; anonymised accounts have no data to show |
+| First Admin | D-20 follow-up | `npm run admin:create` with `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME`, `ADMIN_PHONE`; refused when an Admin already exists |
+| Serialising BR-39 | Not addressed | The role change locks every Admin row `FOR UPDATE` before counting |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

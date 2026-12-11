@@ -1,4 +1,6 @@
 import type { Email } from './email.js';
+import { RuleViolationError } from './errors.js';
+import { MSG } from './messages.js';
 import type { PhoneNumber } from './phone-number.js';
 import type { Role } from './types.js';
 
@@ -30,8 +32,9 @@ export interface UserProfile {
   readonly role: Role;
 }
 
-export interface RegisterPlayerInput {
+export interface CreateAccountInput {
   readonly id: string;
+  readonly role: Role;
   readonly fullName: string;
   readonly phone: PhoneNumber;
   readonly email: Email;
@@ -43,16 +46,16 @@ export interface RegisterPlayerInput {
 export class UserAccount {
   private constructor(private state: UserAccountSnapshot) {}
 
-  /** UC-01: a Player account with recorded consent (BR-33). */
-  static registerPlayer(input: RegisterPlayerInput): UserAccount {
+  /** UC-01 / UC-22: a new account; a Player's consent is recorded (BR-33). */
+  static create(input: CreateAccountInput): UserAccount {
     return new UserAccount({
       id: input.id,
       fullName: input.fullName,
       phone: input.phone.value,
       email: input.email.value,
       passwordHash: input.passwordHash,
-      role: 'PLAYER',
-      consentAt: input.now,
+      role: input.role,
+      consentAt: input.role === 'PLAYER' ? input.now : null,
       lockedUntil: null,
       deletionRequestedAt: null,
       deletedAt: null,
@@ -123,6 +126,42 @@ export class UserAccount {
 
   resetFailedLogins(): void {
     this.state = { ...this.state, failedLogins: [], lockedUntil: null };
+  }
+
+  getDeletionRequestedAt(): Date | null {
+    return this.state.deletionRequestedAt;
+  }
+
+  /** UC-22 A1: refuses to leave the system without an Admin (BR-39, AC-06.14). */
+  changeRole(role: Role, adminCount: number): void {
+    if (this.state.role === 'ADMIN' && role !== 'ADMIN' && adminCount <= 1) {
+      throw RuleViolationError.single('LAST_ADMIN', MSG.lastAdmin, 'role');
+    }
+    this.state = { ...this.state, role };
+  }
+
+  /** UC-24: a Player asks for deletion; refused while bookings are active (BR-34). */
+  requestDeletion(now: Date, activeBookings: number): void {
+    if (activeBookings > 0) {
+      throw RuleViolationError.single('HAS_ACTIVE_BOOKINGS', MSG.deletionRequestRefused);
+    }
+    if (this.state.deletionRequestedAt === null) {
+      this.state = { ...this.state, deletionRequestedAt: now };
+    }
+  }
+
+  /** UC-22 A2.6 – A2.7: removes the personal data and closes the request (BR-35). */
+  anonymize(now: Date): void {
+    this.state = {
+      ...this.state,
+      fullName: null,
+      phone: null,
+      email: null,
+      deletedAt: now,
+      deletionRequestedAt: null,
+      lockedUntil: null,
+      failedLogins: [],
+    };
   }
 
   toSnapshot(): UserAccountSnapshot {

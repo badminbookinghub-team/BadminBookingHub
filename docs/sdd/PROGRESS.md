@@ -190,10 +190,17 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Tests: 4 unit + 3 integration tests (S12-1 – S12-4): Completed at exactly 19:00 and not at 18:59, Booked never changed, walk-ins and several due rows in one tick, interval/overlap/error handling with fake timers. Smoke test: the built server ticked every second against the dev database without errors.
   - Gate: format, lint, typecheck, unit (316 api + 1 web), integration (177), coverage (99.2 % lines) and build all pass.
 
-- [ ] **13 — Admin user accounts & account deletion** (UC-22, UC-24)
+- [x] **13 — Admin user accounts & account deletion** (UC-22, UC-24) (branch `feat/user-admin`, spec `specs/13-user-admin.md`)
   - Covers: FR-24, FR-03 (immediate role change), FR-04; BR-34, BR-35, BR-37 – BR-39; D-12.
   - AC: AC-06.8, AC-06.9, AC-06.14. TC: TC-F06-07.
   - FR-04 tests are derived from FR-04 / BR-34 / BR-35 / UC-22 A2 (D-12).
+  - Done:
+    - domain `UserAccount.create` (any role), `changeRole` (BR-39), `requestDeletion` (BR-34), `anonymize` (BR-35)
+    - shared `createAccount` validation for UC-01 and UC-22 (register refactored onto it)
+    - `UserAdminService`: list, create, changeRole (all Admin rows locked before counting), deletion requests, approveDeletion (re-check under the Player row lock, anonymise, end sessions, close request), requestDeletion, bootstrapAdmin
+    - `/admin/users*`, `/admin/deletion-requests*`, `/me/deletion-request`; operator CLI `npm run admin:create` (D-20 follow-up); decisions in D-28
+  - Tests: 10 unit + 8 integration tests (S13-1 – S13-10): TC-F06-07 steps 1 – 9, AC-06.9 in an open session, two Admins demoting each other at once, the full deletion flow incl. a booking made after the request, old session → 401, email reusable after deletion.
+  - Gate: format, lint, typecheck, unit (326 api + 1 web), integration (185), coverage (99.3 % lines) and build all pass.
 
 - [ ] **14 — Web foundation**
   - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.

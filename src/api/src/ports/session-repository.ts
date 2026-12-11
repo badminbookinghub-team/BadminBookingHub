@@ -6,4 +6,6 @@ export interface SessionRepository {
   findById(id: string): Promise<Session | null>;
   /** Sets ended_at if the session is still open. */
   end(id: string, at: Date): Promise<void>;
+  /** Ends every open session of the user (UC-22 A2.6). */
+  endAllForUser(userId: string, at: Date): Promise<void>;
 }

@@ -164,6 +164,15 @@ export class PgBookingRepository implements BookingRepository {
     return rows.map(toBooking);
   }
 
+  async countActiveOfPlayer(playerId: string): Promise<number> {
+    const { rows } = await this.uow.db().query<{ n: string }>(
+      `SELECT count(*) AS n FROM bookings
+        WHERE player_id = $1 AND status IN ('PENDING_PAYMENT', 'BOOKED', 'CHECKED_IN')`,
+      [playerId],
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
+
   async lockPlayer(playerId: string): Promise<void> {
     await this.uow.db().query('SELECT 1 FROM users WHERE user_id = $1 FOR UPDATE', [playerId]);
   }

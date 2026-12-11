@@ -3,6 +3,7 @@ import pg from 'pg';
 import { availabilityRouter } from './adapters/http/availability-controller.js';
 import { authRouter } from './adapters/http/auth-controller.js';
 import { bookingRouter } from './adapters/http/booking-controller.js';
+import { deletionRequestRouter, userAdminRouter } from './adapters/http/user-admin-controller.js';
 import { frontDeskRouter } from './adapters/http/front-desk-controller.js';
 import { myBookingsRouter } from './adapters/http/my-bookings-controller.js';
 import { adminCourtsRouter, catalogRouter } from './adapters/http/court-controller.js';
@@ -25,6 +26,7 @@ import { UuidGenerator } from './adapters/system/uuid-generator.js';
 import { createApp } from './app.js';
 import { AvailabilityService } from './application/availability/availability-service.js';
 import { AuthService } from './application/accounts/auth-service.js';
+import { UserAdminService } from './application/accounts/user-admin-service.js';
 import { BookingMaintenanceService } from './application/booking/booking-maintenance-service.js';
 import { BookingQueryService } from './application/booking/booking-query-service.js';
 import { BookingService } from './application/booking/booking-service.js';
@@ -47,6 +49,7 @@ export interface Runtime {
   readonly maintenance: BookingMaintenanceService;
   /** Time-driven changes (G10); started by server.ts only. */
   readonly scheduler: StatusScheduler;
+  readonly userAdmin: UserAdminService;
   close(): Promise<void>;
 }
 
@@ -67,14 +70,9 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
   const ids = new UuidGenerator();
   const hasher = new BcryptPasswordHasher(config.bcryptCost);
 
-  const auth = new AuthService(
-    uow,
-    new PgUserRepository(uow),
-    new PgSessionRepository(uow),
-    hasher,
-    clock,
-    ids,
-  );
+  const userRepo = new PgUserRepository(uow);
+  const sessionRepo = new PgSessionRepository(uow);
+  const auth = new AuthService(uow, userRepo, sessionRepo, hasher, clock, ids);
 
   const settings = new SettingsService(new PgSettingsRepository(uow), clock);
 
@@ -101,6 +99,15 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
   const bookings = new BookingService(uow, bookingRepo, courtRepo, pricing, settings, clock, ids);
   const bookingQueries = new BookingQueryService(bookingRepo, courtRepo, settings, clock);
   const maintenance = new BookingMaintenanceService(uow, bookingRepo, clock);
+  const userAdmin = new UserAdminService(
+    uow,
+    userRepo,
+    sessionRepo,
+    bookingRepo,
+    hasher,
+    clock,
+    ids,
+  );
   const logError = overrides.logError ?? ((error: unknown) => console.error(error));
   const scheduler = new StatusScheduler(
     [() => maintenance.completeDue()],
@@ -120,6 +127,8 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
       bookingRouter(auth, bookings),
       myBookingsRouter(auth, bookingQueries, bookings),
       frontDeskRouter(auth, bookingQueries, bookings),
+      userAdminRouter(auth, userAdmin),
+      deletionRequestRouter(auth, userAdmin),
     ],
     logError,
   });
@@ -134,6 +143,7 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
     bookingQueries,
     maintenance,
     scheduler,
+    userAdmin,
     close: async () => {
       await scheduler.stop();
       await pool.end();

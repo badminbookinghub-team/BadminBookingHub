@@ -6,21 +6,16 @@ import {
   type RuleViolation,
 } from '../../domain/errors.js';
 import { MSG } from '../../domain/messages.js';
-import { assertPasswordPolicy } from '../../domain/password-policy.js';
-import { PhoneNumber } from '../../domain/phone-number.js';
 import { Session } from '../../domain/session.js';
 import type { Role } from '../../domain/types.js';
-import {
-  LOGIN_FAILURE_WINDOW_MS,
-  UserAccount,
-  type UserProfile,
-} from '../../domain/user-account.js';
+import { LOGIN_FAILURE_WINDOW_MS, type UserProfile } from '../../domain/user-account.js';
 import type { Clock } from '../../ports/clock.js';
 import type { IdGenerator } from '../../ports/id-generator.js';
 import type { PasswordHasher } from '../../ports/password-hasher.js';
 import type { SessionRepository } from '../../ports/session-repository.js';
 import type { UnitOfWork } from '../../ports/unit-of-work.js';
 import type { UserRepository } from '../../ports/user-repository.js';
+import { createAccount } from './new-account.js';
 
 export interface RegistrationInput {
   readonly fullName: string;
@@ -73,52 +68,12 @@ export class AuthService {
 
   /** UC-01: validates every field (NFR-09), checks uniqueness (BR-38) and creates a Player. */
   async register(input: RegistrationInput): Promise<UserProfile> {
-    const violations: RuleViolation[] = [];
-    const collect = <T>(fn: () => T): T | null => {
-      try {
-        return fn();
-      } catch (error) {
-        if (!(error instanceof RuleViolationError)) throw error;
-        violations.push(...error.violations);
-        return null;
-      }
-    };
-    const fullName = input.fullName.trim();
-    if (fullName === '') {
-      violations.push({
-        code: 'FULL_NAME_REQUIRED',
-        message: MSG.fullNameRequired,
-        field: 'fullName',
-      });
-    }
-    const phone = collect(() => PhoneNumber.of(input.phone));
-    const email = collect(() => Email.of(input.email));
-    collect(() => {
-      assertPasswordPolicy(input.password);
+    const account = await createAccount({ ...input, role: 'PLAYER' }, 'self', {
+      users: this.users,
+      hasher: this.hasher,
+      clock: this.clock,
+      ids: this.ids,
     });
-    if (!input.consent) {
-      violations.push({
-        code: 'CONSENT_REQUIRED',
-        message: MSG.playerConsentRequired,
-        field: 'consent',
-      });
-    }
-    if (email !== null && (await this.users.emailExists(email))) {
-      violations.push({ code: 'EMAIL_TAKEN', message: MSG.emailTaken, field: 'email' });
-    }
-    if (violations.length > 0 || phone === null || email === null) {
-      throw new RuleViolationError(violations);
-    }
-
-    const account = UserAccount.registerPlayer({
-      id: this.ids.next(),
-      fullName,
-      phone,
-      email,
-      passwordHash: await this.hasher.hash(input.password),
-      now: this.clock.now(),
-    });
-    await this.users.insert(account, this.clock.now());
     return account.getProfile();
   }
 
