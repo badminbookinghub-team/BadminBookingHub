@@ -1,0 +1,458 @@
+/* Design tokens from PA3 §6.3 row 1 (contrast measured there); sizes in rem (§6.3 row 4). */
+:root {
+  --color-primary: #1d4ed8;
+  --color-primary-dark: #1e40af;
+  --color-text: #111827;
+  --color-secondary: #6b7280;
+  --color-border: #6b7280;
+  --color-surface: #ffffff;
+  --color-muted: #f3f4f6;
+  --color-error: #b91c1c;
+  --color-error-bg: #fee2e2;
+  --color-warning: #92400e;
+  --color-warning-bg: #fef3c7;
+  --color-info: #1e3a8a;
+  --color-info-bg: #dbeafe;
+  --color-success: #166534;
+  --color-success-bg: #dcfce7;
+  --radius: 0.5rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --control-height: 2.5rem;
+  --sidebar-width: 15rem;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  color: var(--color-text);
+  background: var(--color-surface);
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 var(--space-4);
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 var(--space-3);
+}
+
+/* Visible focus: 3 px ring with a 2 px gap, never removed (§6.3 row 2). */
+:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -10rem;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-text);
+  color: #fff;
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+main {
+  padding: var(--space-6) var(--space-4);
+}
+
+main:focus {
+  outline: none;
+}
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.page.narrow {
+  max-width: 28rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Navigation */
+.brand {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.public-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-muted);
+}
+
+.top-nav ul,
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.top-nav ul {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.top-nav a,
+.sidebar a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.top-nav a.active,
+.sidebar a.active {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  font-weight: 600;
+}
+
+.layout-backoffice {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.backoffice-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-muted);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-muted);
+}
+
+.menu-button {
+  display: none;
+}
+
+/* Controls */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+input[aria-invalid='true'],
+input.input-invalid,
+.input-invalid input {
+  border: 2px solid var(--color-error);
+}
+
+.button-primary,
+.button-secondary,
+.button-danger,
+.button-ghost,
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: var(--color-primary-dark);
+}
+
+.button-secondary,
+.menu-button {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.button-danger {
+  background: var(--color-error);
+  color: #fff;
+}
+
+.button-ghost {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field-checkbox {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.field-checkbox input {
+  min-height: auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+}
+
+.field-checkbox label {
+  flex: 1;
+  font-weight: 400;
+}
+
+.field-checkbox .field-error {
+  flex-basis: 100%;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.9375rem;
+}
+
+/* The show/hide toggle sits inside the field, so the field keeps the full width (SCR-01, SCR-02). */
+.password-row {
+  position: relative;
+}
+
+.password-row input {
+  width: 100%;
+  padding-right: 9rem;
+}
+
+.password-row .button-ghost {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  transform: translateY(-50%);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+/* Banners: icon + title, never colour alone (§6.3 row 1). */
+.banner {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius);
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner-title {
+  font-weight: 700;
+}
+
+.banner-error {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.banner-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.banner-info {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+.banner-success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+/* Status badges as text (§6.3 row 1). */
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.badge-booked,
+.badge-pending_payment {
+  color: var(--color-info);
+  background: var(--color-info-bg);
+}
+
+.badge-checked_in,
+.badge-completed {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.badge-cancelled,
+.badge-no_show {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.dialog {
+  max-width: min(32rem, calc(100vw - 2rem));
+  border: none;
+  border-radius: var(--radius);
+  padding: var(--space-6);
+}
+
+.dialog::backdrop {
+  background: rgb(17 24 39 / 50%);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Player mobile: bottom navigation below 768 px (D-29). */
+@media (max-width: 767px) {
+  :root {
+    --control-height: 2.75rem;
+  }
+
+  .layout-public {
+    padding-bottom: 4.5rem;
+  }
+
+  .top-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-muted);
+  }
+
+  .top-nav ul {
+    justify-content: space-around;
+    gap: 0;
+  }
+
+  .top-nav li {
+    flex: 1;
+  }
+
+  .top-nav a {
+    padding: var(--space-2) var(--space-1);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+}
+
+/* Staff / Admin: the sidebar collapses behind the menu button below 1024 px (§6.3 row 4). */
+@media (max-width: 1023px) {
+  :root {
+    --control-height: 2.75rem;
+  }
+
+  .layout-backoffice {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .menu-open .sidebar {
+    display: flex;
+  }
+}

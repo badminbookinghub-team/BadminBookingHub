@@ -202,12 +202,19 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Tests: 10 unit + 8 integration tests (S13-1 – S13-10): TC-F06-07 steps 1 – 9, AC-06.9 in an open session, two Admins demoting each other at once, the full deletion flow incl. a booking made after the request, old session → 401, email reusable after deletion.
   - Gate: format, lint, typecheck, unit (326 api + 1 web), integration (185), coverage (99.3 % lines) and build all pass.
 
-- [ ] **14 — Web foundation**
+- [x] **14 — Web foundation** (branch `feat/web-foundation`, spec `specs/14-web-foundation.md`)
   - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.
   - Requirements: NFR-08, NFR-09, NFR-10; BR-36; PA3 §6.1, §6.3.
+  - Done:
+    - `api/client.ts` (`ApiError`, network errors, 401 → Guest), `api/auth.ts`; `app/session.tsx` (`/auth/me`, login, logout, role homes); `RequireRole`, `GuestOnly`, `HomeRedirect`; route table in `app/AppRoutes.tsx` (`react-router`)
+    - `AppLayout` (skip link, Guest/Player top nav → bottom nav below 768 px, Staff/Admin sidebar → menu button below 1024 px), `TextField` / `PasswordField` / `CheckboxField` with `aria-describedby`, `focusFirstInvalid`, `Banner`, `Dialog` (native, Esc, focus return), `StatusBadge`, `usePageTitle`, `usePolling` (ADR-005), formatters, `i18n/vi.ts`, design tokens in `styles.css`
+    - **SCR-02 Log in moved here from module 15** (the guards need it; D-29), plus the 403 and 404 pages
+  - Tests: 27 web tests (S14-1 – S14-9) with a scripted fetch: client, formatting, guards for all three roles, SCR-02 A2 / A3 / A4 / E1 and success, shell navigation per role, field/dialog accessibility, polling with fake timers.
+  - Visual check: the built SPA served by `vite preview` against the real API, screenshots of SCR-02 at 1440 and 390 px; the password toggle was moved inside the field after the first screenshots showed misaligned widths, and the invalid-password outline selector was fixed.
+  - Gate: format, lint, typecheck, unit (326 api + 27 web), integration (185) and build all pass.
 
 - [ ] **15 — Web Player screens**
-  - SCR-01 Register, SCR-02 Log in, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
+  - SCR-01 Register, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
 
 - [ ] **16 — Web Staff screens**
   - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
