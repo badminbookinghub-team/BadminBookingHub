@@ -8,6 +8,8 @@ const runtime = buildRuntime(config);
 const server = runtime.app.listen(config.port, config.host, () => {
   console.log(`BadminBookingHub API listening on http://${config.host}:${String(config.port)}`);
 });
+// G10: Checked-in bookings become Completed at their end time (BR-27).
+runtime.scheduler.start();
 
 function shutdown(): void {
   server.close(() => {

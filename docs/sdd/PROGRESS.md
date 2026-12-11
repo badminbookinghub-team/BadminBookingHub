@@ -183,9 +183,12 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Tests: 27 unit + 19 integration tests (S11-1 – S11-12), covering the AC-07.2 check-in table, No-show at 18:25 / 18:26 with slots released and reused by a walk-in, no automatic No-show, AC-07.5 quota unchanged, AC-07.6a/b, AC-07.12/14 messages, Staff and Admin reasons, terminal statuses, and Player 403 with no data.
   - Gate: format, lint, typecheck, unit (312 api + 1 web), integration (174), coverage (99.2 % lines) and build all pass.
 
-- [ ] **12 — StatusScheduler / maintenance**
+- [x] **12 — StatusScheduler / maintenance** (branch `feat/status-scheduler`, spec `specs/12-status-scheduler.md`)
   - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
   - AC: AC-07.10a, AC-07.4.
+  - Done: `BookingMaintenanceService.completeDue` (due Checked-in rows locked `FOR UPDATE`, `Booking.complete`); `StatusScheduler` in `adapters/scheduler/` (catch-up tick at start, `SCHEDULER_INTERVAL_MS`, no overlap, errors logged); started by `server.ts` only and stopped by `Runtime.close()`.
+  - Tests: 4 unit + 3 integration tests (S12-1 – S12-4): Completed at exactly 19:00 and not at 18:59, Booked never changed, walk-ins and several due rows in one tick, interval/overlap/error handling with fake timers. Smoke test: the built server ticked every second against the dev database without errors.
+  - Gate: format, lint, typecheck, unit (316 api + 1 web), integration (177), coverage (99.2 % lines) and build all pass.
 
 - [ ] **13 — Admin user accounts & account deletion** (UC-22, UC-24)
   - Covers: FR-24, FR-03 (immediate role change), FR-04; BR-34, BR-35, BR-37 – BR-39; D-12.
