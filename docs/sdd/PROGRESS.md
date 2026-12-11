@@ -221,8 +221,14 @@ This file holds SDD state outside the chat, so work survives context compaction;
   - Visual check: Playwright (temporary, outside the repo) drove the built SPA against the real API at 1440 and 390 px through catalog → calendar → confirm → success → My Bookings → cancel → account. Fixed after review: calendar rows scrolled separately (now one shared scroll with sticky court names), "Đang chọn" wrapping, catalog summary separator, banner list indent. Test bookings were removed from the dev database afterwards.
   - Gate: format, lint, typecheck, unit (326 api + 43 web), integration (187), coverage (98.7 % lines) and build all pass.
 
-- [ ] **16 — Web Staff screens**
-  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
+- [x] **16 — Web Staff screens** (branch `feat/web-staff`, spec `specs/16-web-staff.md`)
+  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking. Staff and Admin (the Admin sidebar opens both).
+  - Done: `api/staff.ts`; `ScheduleScreen` (court status only for today, table → stacked cards below 1024 px, Check-in / No-show / Cancel enabled from the API `actions`, cancel dialog with a required reason radio group); `WalkInScreen` following UC-15 steps 5 – 12 ("Xem giá" validates customer + rules and shows the summary, then "Tạo booking tại quầy"; price-change reconfirmation; back to SCR-08 with a banner); new `DateField` (DD/MM/YYYY whatever the browser locale, BR-36), `SelectField`, `RadioGroup`; decisions in D-31.
+  - Fixed on the way (module 14 code): `usePolling` waited up to 2 s after its loader changed (e.g. a new date) — it now restarts at once; the "Mở menu" button showed on desktop because a later button rule overrode `display: none`.
+  - Re-check of the documents at the user's request: PA1 – PA4 name no CSS framework (PA3 G7 "standard HTML/CSS/TypeScript"); "Tailwind" appears only in AI chat logs. Plain CSS kept (D-29).
+  - Tests: 11 web tests (S16-1 – S16-8) plus a polling restart test.
+  - Visual check: Playwright as staff01 against the real API at 1440 and 390 px (walk-in errors, summary, schedule with rows); the native date input showed MM/DD under an English browser locale, replaced by `DateField`; card cells fixed. Test walk-ins were removed from the dev database.
+  - Gate: format, lint, typecheck, unit (326 api + 54 web), integration (187) and build all pass.
 
 - [ ] **17 — Web Admin screens**
   - SCR-10 Courts, SCR-11 Prices & Holidays, SCR-12 Users & Deletion Requests, SCR-13 Booking Policies.

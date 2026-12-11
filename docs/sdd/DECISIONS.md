@@ -268,7 +268,7 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Money format | BR-36 "VND without decimals"; ACs write "80,000 VND" (English text) | Shown as "80.000 VND": Vietnamese dot grouping, the "VND" code as in the ACs |
 | Messages not quoted | SCR-02 rows 2, 3, 8, 9 marked "proposed" | Used as written there. Also proposed: "Không thể kết nối tới máy chủ, vui lòng thử lại sau" (network), "Không tìm thấy trang" (unknown path) |
 | Breakpoints | §6.3 row 4: Player mobile 390 / desktop 1440; Staff/Admin collapse below 1024 px | Player bottom navigation below 768 px; Staff/Admin sidebar becomes a menu button below 1024 px |
-| Styling | Design tokens in §6.3 row 1 | Plain CSS with custom properties in `src/styles.css`; no UI library |
+| Styling | PA3 G7: "standard HTML/CSS/TypeScript"; design tokens in §6.3 row 1. PA1 – PA4 (all parts of the submitted .docx files) name no CSS framework. "Tailwind" appears only in AI chat logs (`docs/ai-usage/`: a draft WBS for PA1 and an AI suggestion in PA2), not in the submitted documents | Plain CSS with custom properties in `src/styles.css`; no UI library. Re-checked on 11/12/2026 at the user's request |
 | Session expiry in the SPA | NFR-16, AC-01.8 | Any 401 outside login and `/auth/me` turns the client into a Guest, so guarded screens redirect to SCR-02 |
 
 ## D-30 Player screen details — Assumed
@@ -280,6 +280,13 @@ Readable Markdown copies are in `docs/sdd/source/`.
 | Selection carried to SCR-05 | Not specified | URL query `?court=&date=&start=&end=`, so a reload keeps it; SCR-05 asks for a fresh quote |
 | Browsing beyond the window | SCR-04 row 2: browsing is not limited, selection is | Dates outside today … today + N are shown with "Ngoài thời gian đặt" and their slots are not selectable |
 | Messages | Not quoted in PA2 | Proposed: "Không thể đăng ký lúc này, vui lòng thử lại sau", "Không thể tải danh sách sân lúc này", "Khung giờ đã chọn có ô không trống", "Đăng nhập để xem giá và đặt sân", "Đã hủy đặt sân", "Bạn chưa có lịch đặt nào", "Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu." |
+
+## D-31 Staff screen details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Court status wording | SCR-08 row 2 "Đang sử dụng / Còn trống"; AC-07.1 "Đang sử dụng" / "Trống" | The AC wording "Trống" (acceptance criteria are the tested baseline) |
+| Start-time options on SCR-09 | BR-12, AC-07.14 | From max(opening time, now rounded up to :00/:30) to closing − 60 min, using the venue clock of `/booking-policy` |
+| Messages | Not quoted | Proposed: "Đã đánh dấu vắng mặt", "Đã hủy đặt sân", "Đã tạo booking tại quầy", "Không có lịch đặt nào trong ngày này", "Không thể tải lịch trong ngày lúc này", "Tại quầy" (walk-in label), and the SCR-09 consent sentence |
 
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.
