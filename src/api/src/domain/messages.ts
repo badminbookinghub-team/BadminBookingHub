@@ -8,6 +8,21 @@ export const MSG = {
   emailInvalid: 'Email không đúng định dạng', // PA3 SCR-01
   phoneInvalid: 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0', // PA2 AC-01.10
   fullNameRequired: 'Vui lòng nhập họ và tên', // PA3 SCR-01 (reused for walk-in, D-19)
+  passwordRequired: 'Vui lòng nhập mật khẩu', // PA3 SCR-01/SCR-02 (proposed there)
+  passwordPolicy: 'Mật khẩu phải có ít nhất 8 ký tự, gồm cả chữ và số', // AC-01.3, AC-01.4
+  playerConsentRequired: 'Bạn cần đồng ý với chính sách dữ liệu cá nhân', // AC-01.2
+  emailTaken: 'Email này đã được đăng ký', // AC-01.5
+  courtNameRequired: 'Vui lòng nhập tên sân', // D-22 (proposed)
+  courtNameTooLong: 'Tên sân tối đa 100 ký tự', // D-22 (proposed)
+  courtNameTaken: 'Tên sân đã tồn tại', // D-22 (proposed)
+  courtLocationRequired: 'Vui lòng nhập vị trí', // D-22 (proposed)
+  courtLocationTooLong: 'Vị trí tối đa 150 ký tự', // D-22 (proposed)
+  courtCapacityInvalid: 'Sức chứa phải là số nguyên lớn hơn 0', // D-22 (proposed)
+  courtSurfaceRequired: 'Vui lòng nhập mặt sân', // D-22 (proposed)
+  courtSurfaceTooLong: 'Mặt sân tối đa 80 ký tự', // D-22 (proposed)
+  timeInvalid: 'Giờ không hợp lệ', // D-22 (proposed)
+  closeBeforeOpen: 'Giờ đóng cửa phải sau giờ mở cửa', // UC-18 A1 (text proposed, D-22)
+  courtHasActiveBookings: 'Không thể ngừng hoạt động sân còn lịch đặt', // AC-06.4
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle
