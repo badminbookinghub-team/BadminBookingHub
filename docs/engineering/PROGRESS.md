@@ -90,17 +90,31 @@ This file holds project state outside the chat, so work survives context compact
   - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
   - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
-- [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
+- [x] **04 — Auth & RBAC** (UC-01 – UC-03) (branch `feat/F01-BE-auth`, spec `specs/04-auth.md`)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
   - AC: AC-01.1 – AC-01.11. TC: TC-F01-01, TC-F01-09. EP-01 – EP-06.
+  - Done: domain `UserAccount` (NFR-04 rolling window), `Session` (24 h), password policy (BR-37); `AuthService`; PG user/session repositories; `/auth/register|login|logout|me`; `requireAuth` / `requireRole`; `npm run db:seed` (PA4 Table 2.5-B, refused in production).
+  - Tests: 26 unit tests (`tests/unit/accounts/`) and 21 integration tests (`auth.test.ts`) cover S04-1 – S04-15, including TC-F01-09 steps 1 – 7, concurrent failures, a concurrent duplicate registration, 24 h expiry and an immediate role downgrade (AC-06.9).
+  - Found by the tests: the PA3 key (user_id, attempted_at) collapsed failures that share a timestamp. Fixed by storing each failure at max(now, last + 1 µs) under the row lock (D-20).
+  - Gate: format, lint, typecheck, unit (159 api + 1 web), integration (95), coverage (96 % lines) and build all pass.
 
 - [ ] **05 — Settings / booking policies** (UC-23)
   - Covers: FR-25, BR-13 (new values apply only to later requests).
   - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
 
-- [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
+- [x] **06 — Courts & catalog** (UC-04, UC-17 – UC-19) (branch `feat/F02-BE-courts`, spec `specs/06-courts.md`)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
   - AC: AC-02.1, AC-06.1 – AC-06.5, AC-06.12, AC-06.13. TC: TC-F02-01, TC-F06-03. DT-5.
+  - Done:
+    - `Court` entity (C3), `CourtService`, PG court repository and booking query
+    - public `GET /courts`; Admin create, PATCH, opening hours with an impact preview, activate and deactivate (409 with the blocking bookings)
+    - seed courts from PA4 Table 2.5-C
+    - the decisions are recorded in D-22
+  - Tests: 20 unit + 10 integration tests (S06-1 – S06-10), covering DT-5 R1 – R3, both TC-F06-03 variants, and a booking ending exactly now not blocking.
+  - Still open:
+    - The catalog's Normal / Peak / Weekend rates (rest of AC-02.1) are added in module 07.
+    - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.
+  - Gate: format, lint, typecheck, unit (195 api + 1 web), integration (109), coverage (98 % lines) and build all pass.
 
 - [ ] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21)
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
