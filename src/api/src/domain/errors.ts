@@ -17,6 +17,8 @@ export interface RuleViolation {
   readonly code: string;
   readonly message: string;
   readonly field?: string;
+  /** Extra values the UI needs, e.g. the earliest valid start (UC-08 A5). */
+  readonly details?: Readonly<Record<string, string>>;
 }
 
 /** One or more violated business or validation rules (HTTP 400). */
