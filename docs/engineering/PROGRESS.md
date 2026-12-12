@@ -90,13 +90,21 @@ This file holds project state outside the chat, so work survives context compact
   - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
   - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
-- [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
+- [x] **04 — Auth & RBAC** (UC-01 – UC-03) (branch `feat/F01-BE-auth`, spec `specs/04-auth.md`)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
   - AC: AC-01.1 – AC-01.11. TC: TC-F01-01, TC-F01-09. EP-01 – EP-06.
+  - Done: domain `UserAccount` (NFR-04 rolling window), `Session` (24 h), password policy (BR-37); `AuthService`; PG user/session repositories; `/auth/register|login|logout|me`; `requireAuth` / `requireRole`; `npm run db:seed` (PA4 Table 2.5-B, refused in production).
+  - Tests: 26 unit tests (`tests/unit/accounts/`) and 21 integration tests (`auth.test.ts`) cover S04-1 – S04-15, including TC-F01-09 steps 1 – 7, concurrent failures, a concurrent duplicate registration, 24 h expiry and an immediate role downgrade (AC-06.9).
+  - Found by the tests: the PA3 key (user_id, attempted_at) collapsed failures that share a timestamp. Fixed by storing each failure at max(now, last + 1 µs) under the row lock (D-20).
+  - Gate: format, lint, typecheck, unit (159 api + 1 web), integration (95), coverage (96 % lines) and build all pass.
 
-- [ ] **05 — Settings / booking policies** (UC-23)
+- [x] **05 — Settings / booking policies** (UC-23) (branch `feat/F05-BE-booking-policy`, spec `specs/05-settings.md`)
   - Covers: FR-25, BR-13 (new values apply only to later requests).
   - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
+  - Done: `SettingsService` (reads the row on every request, so BR-13 applies at once), `PgSettingsRepository`, Admin-only GET/PUT `/admin/settings`, EP-29 validation with all fields reported together (D-21).
+  - Tests: 16 unit + 4 integration tests (S05-1 – S05-6), covering the EP-29 boundaries, 403/401 for non-Admins, and no change to the owner-managed columns.
+  - Still open: the booking outcomes of AC-06.10 and AC-06.11 are verified in modules 09 and 10.
+  - Gate: format, lint, typecheck, unit (175 api + 1 web), integration (99), coverage (97 % lines) and build all pass.
 
 - [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.

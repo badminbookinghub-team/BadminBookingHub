@@ -167,3 +167,24 @@ Readable Markdown copies are in `docs/engineering/source/`.
 
 - **Where the messages live:** `src/api/src/domain/messages.ts`, which marks each assumed string with `D-19`.
 - **Follow-up:** the team can replace any of them without changing behaviour.
+
+## D-20 Authentication details not fixed by PA3 — Assumed
+| Item | PA3 says | Decision |
+|---|---|---|
+| Session cookie name | Not named (ADR-003) | `bbh_sid` |
+| Session id | An opaque random value of type UUID (§5.2) | `crypto.randomUUID()`, which has 122 random bits |
+| Unknown email on login | Not addressed | Run one bcrypt comparison against a fixed dummy hash, so response timing does not reveal which emails are registered. UC-02 A4 already requires the same message for both cases |
+| Failure counting for unknown emails | "counted for the account" (UC-02 A4.2) | Only existing accounts have failures counted. `login_attempts` references `users` |
+| Serialising concurrent logins | Not addressed | The account row is locked (`FOR UPDATE`) during login, so concurrent failures are counted exactly, as the NFR-04 10th-attempt boundary requires |
+| Failures at the same instant | The key of `login_attempts` is (user_id, attempted_at) (§5.2), so two failures with the same timestamp would collapse into one row and be undercounted | While the account row is locked, each failure is stored at max(now, last failure + 1 µs). Every failure is counted, and the stored time differs from the clock by microseconds at most |
+| Test accounts | Listed in PA4 Table 2.5-B | Created by `npm run db:seed`, which is refused when `NODE_ENV=production` |
+| First Admin in production | Not specified | BR-39 assumes an Admin already exists. Handled in module 13 with an operator CLI |
+
+## D-21 Booking-policy settings API — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Units on the API | UC-23 shows N in days and the quota and M in hours. The table and EP-29 store and bound them in minutes | The API carries `quotaMinutes` and `cancellationDeadlineMinutes`, so the EP-29 boundaries (60, 61, 90; −1, 0) are exact. The web form converts hours to minutes |
+| Upper bounds | None given | The column type's maximum (SMALLINT 32767), so a large value is a validation error, not a 500 |
+| Messages | SCR-13 is only an image | Proposed: "Vui lòng nhập một số", "Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày", "Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút", "Thời hạn hủy phải là số phút nguyên, không âm" |
+| Partial update | "changes one or more values and submits" | The form submits all three values, and PUT requires all three |
+| Other policy values | Changed only at the owner's request (PA2 §5.3) | Not editable through the API |
