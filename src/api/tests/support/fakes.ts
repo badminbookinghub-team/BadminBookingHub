@@ -1,12 +1,27 @@
 /** In-memory test doubles for the platform ports (tests only). */
+import type { Booking } from '../../src/domain/booking.js';
+import { BookingPolicy } from '../../src/domain/booking-policy.js';
+import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
-import { RuleViolationError } from '../../src/domain/errors.js';
+import { RuleViolationError, SlotTakenError } from '../../src/domain/errors.js';
 import { MSG } from '../../src/domain/messages.js';
+import type { PriceList } from '../../src/domain/pricing.js';
 import { Session } from '../../src/domain/session.js';
+import type { TimeRange } from '../../src/domain/time-range.js';
 import { UserAccount } from '../../src/domain/user-account.js';
+import type { BookingRepository } from '../../src/ports/booking-repository.js';
 import type { Clock } from '../../src/ports/clock.js';
+import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-bookings-query.js';
+import type { CourtRepository } from '../../src/ports/court-repository.js';
+import type { HolidayRepository, PublicHoliday } from '../../src/ports/holiday-repository.js';
 import type { IdGenerator } from '../../src/ports/id-generator.js';
 import type { PasswordHasher } from '../../src/ports/password-hasher.js';
+import type {
+  AdminPolicyValues,
+  SettingsRepository,
+  StoredSettings,
+} from '../../src/ports/settings-repository.js';
+import type { PriceListRepository } from '../../src/ports/price-list-repository.js';
 import type { SessionRepository } from '../../src/ports/session-repository.js';
 import type { UnitOfWork } from '../../src/ports/unit-of-work.js';
 import type { UserRepository } from '../../src/ports/user-repository.js';
@@ -140,5 +155,175 @@ export class MemorySessions implements SessionRepository {
   end(id: string, at: Date): Promise<void> {
     this.sessions.get(id)?.end(at);
     return Promise.resolve();
+  }
+}
+
+export class MemorySettings implements SettingsRepository {
+  stored: StoredSettings = { policy: BookingPolicy.DEFAULT, updatedAt: new Date(0) };
+  saves = 0;
+
+  load(): Promise<StoredSettings> {
+    return Promise.resolve(this.stored);
+  }
+
+  saveAdminValues(values: AdminPolicyValues, now: Date): Promise<StoredSettings> {
+    this.saves += 1;
+    this.stored = { policy: this.stored.policy.with(values), updatedAt: now };
+    return Promise.resolve(this.stored);
+  }
+}
+
+export class MemoryCourts implements CourtRepository {
+  readonly courts = new Map<string, Court>();
+
+  private copy(c: Court): Court {
+    return Court.reconstitute(c.toSnapshot());
+  }
+
+  findById(id: string): Promise<Court | null> {
+    const c = this.courts.get(id);
+    return Promise.resolve(c === undefined ? null : this.copy(c));
+  }
+
+  findByIdForUpdate(id: string): Promise<Court | null> {
+    return this.findById(id);
+  }
+
+  listAll(): Promise<Court[]> {
+    return Promise.resolve(
+      [...this.courts.values()]
+        .map((c) => this.copy(c))
+        .sort((a, b) => a.getDetails().name.localeCompare(b.getDetails().name)),
+    );
+  }
+
+  async listActive(): Promise<Court[]> {
+    return (await this.listAll()).filter((c) => c.isBookable());
+  }
+
+  insert(court: Court): Promise<void> {
+    if ([...this.courts.values()].some((c) => c.getDetails().name === court.getDetails().name)) {
+      throw RuleViolationError.single('COURT_NAME_TAKEN', MSG.courtNameTaken, 'name');
+    }
+    this.courts.set(court.id, this.copy(court));
+    return Promise.resolve();
+  }
+
+  save(court: Court): Promise<void> {
+    this.courts.set(court.id, this.copy(court));
+    return Promise.resolve();
+  }
+}
+
+export class MemoryCourtBookings implements CourtBookingsQuery {
+  readonly bookings: (CourtBooking & { courtId: string })[] = [];
+
+  activeNotEnded(courtId: string, now: Date): Promise<CourtBooking[]> {
+    return Promise.resolve(this.bookings.filter((b) => b.courtId === courtId && b.end > now));
+  }
+
+  activeStartingFrom(courtId: string, from: Date): Promise<CourtBooking[]> {
+    return Promise.resolve(this.bookings.filter((b) => b.courtId === courtId && b.start >= from));
+  }
+}
+
+export class MemoryPriceLists implements PriceListRepository {
+  readonly lists = new Map<string, PriceList>();
+
+  find(courtId: string): Promise<PriceList | null> {
+    return Promise.resolve(this.lists.get(courtId) ?? null);
+  }
+
+  findMany(courtIds: readonly string[]): Promise<Map<string, PriceList>> {
+    const found = new Map<string, PriceList>();
+    for (const id of courtIds) {
+      const list = this.lists.get(id);
+      if (list !== undefined) found.set(id, list);
+    }
+    return Promise.resolve(found);
+  }
+
+  insert(priceList: PriceList): Promise<void> {
+    this.lists.set(priceList.courtId, priceList);
+    return Promise.resolve();
+  }
+
+  save(priceList: PriceList): Promise<void> {
+    return this.insert(priceList);
+  }
+}
+
+export class MemoryHolidays implements HolidayRepository {
+  readonly holidays = new Map<string, string | null>();
+
+  list(): Promise<PublicHoliday[]> {
+    return Promise.resolve(
+      [...this.holidays.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, name]) => ({ date, name })),
+    );
+  }
+
+  datesBetween(from: string, to: string): Promise<Set<string>> {
+    return Promise.resolve(new Set([...this.holidays.keys()].filter((d) => d >= from && d <= to)));
+  }
+
+  add(holiday: PublicHoliday): Promise<void> {
+    if (this.holidays.has(holiday.date)) {
+      throw RuleViolationError.single('HOLIDAY_DUPLICATE', MSG.holidayDuplicate, 'date');
+    }
+    this.holidays.set(holiday.date, holiday.name);
+    return Promise.resolve();
+  }
+
+  remove(date: string): Promise<boolean> {
+    return Promise.resolve(this.holidays.delete(date));
+  }
+}
+
+export class MemoryBookings implements BookingRepository {
+  readonly bookings: Booking[] = [];
+  readonly locked: string[] = [];
+
+  insert(booking: Booking): Promise<void> {
+    const s = booking.toSnapshot();
+    const clash = this.bookings.some((b) => {
+      const o = b.toSnapshot();
+      return o.courtId === s.courtId && b.isActive() && o.range.overlaps(s.range);
+    });
+    if (clash) throw new SlotTakenError();
+    this.bookings.push(booking);
+    return Promise.resolve();
+  }
+
+  lockPlayer(playerId: string): Promise<void> {
+    this.locked.push(playerId);
+    return Promise.resolve();
+  }
+
+  upcomingOnlineMinutes(playerId: string, now: Date): Promise<number> {
+    return Promise.resolve(
+      this.bookings
+        .map((b) => b.toSnapshot())
+        .filter(
+          (s) =>
+            s.playerId === playerId &&
+            s.channel === 'ONLINE' &&
+            s.status === 'BOOKED' &&
+            s.range.start > now,
+        )
+        .reduce((sum, s) => sum + s.range.durationMinutes(), 0),
+    );
+  }
+
+  isFree(courtId: string, range: TimeRange): Promise<boolean> {
+    return Promise.resolve(
+      !this.bookings.some(
+        (b) =>
+          b.toSnapshot().courtId === courtId &&
+          b.isActive() &&
+          b.toSnapshot().range.overlaps(range),
+      ),
+    );
   }
 }

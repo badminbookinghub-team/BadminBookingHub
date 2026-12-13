@@ -39,6 +39,7 @@ export const MSG = {
   beyondAdvanceWindow: (days: number) => `Chỉ được đặt sân trước tối đa ${String(days)} ngày`, // AC-05.2b, AC-06.10
   quotaRemaining: (hours: string) => `Bạn chỉ có thể đặt thêm ${hours} giờ`, // AC-05.5, AC-06.10
   quotaReached: (hours: string) => `Bạn đã đạt giới hạn ${hours} giờ đặt sân`, // AC-05.7
+  totalTooLarge: 'Tổng tiền vượt quá giới hạn cho phép', // D-25 (proposed)
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle
