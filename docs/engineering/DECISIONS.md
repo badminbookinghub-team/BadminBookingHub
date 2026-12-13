@@ -179,3 +179,39 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Failures at the same instant | The key of `login_attempts` is (user_id, attempted_at) (§5.2), so two failures with the same timestamp would collapse into one row and be undercounted | While the account row is locked, each failure is stored at max(now, last failure + 1 µs). Every failure is counted, and the stored time differs from the clock by microseconds at most |
 | Test accounts | Listed in PA4 Table 2.5-B | Created by `npm run db:seed`, which is refused when `NODE_ENV=production` |
 | First Admin in production | Not specified | BR-39 assumes an Admin already exists. Handled in module 13 with an operator CLI |
+
+## D-21 Booking-policy settings API — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Units on the API | UC-23 shows N in days and the quota and M in hours. The table and EP-29 store and bound them in minutes | The API carries `quotaMinutes` and `cancellationDeadlineMinutes`, so the EP-29 boundaries (60, 61, 90; −1, 0) are exact. The web form converts hours to minutes |
+| Upper bounds | None given | The column type's maximum (SMALLINT 32767), so a large value is a validation error, not a 500 |
+| Messages | SCR-13 is only an image | Proposed: "Vui lòng nhập một số", "Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày", "Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút", "Thời hạn hủy phải là số phút nguyên, không âm" |
+| Partial update | "changes one or more values and submits" | The form submits all three values, and PUT requires all three |
+| Other policy values | Changed only at the owner's request (PA2 §5.3) | Not editable through the API |
+
+## D-22 Court management details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Validation messages | Only the BR-14 refusal text is given | Proposed: "Vui lòng nhập tên sân / vị trí / mặt sân", "… tối đa N ký tự", "Sức chứa phải là số nguyên lớn hơn 0", "Tên sân đã tồn tại", "Giờ không hợp lệ", "Giờ đóng cửa phải sau giờ mở cửa" |
+| Opening-hours preview | UC-18 steps 5 – 6 list the affected bookings before the Admin confirms; blueprint §6 had no endpoint for that | Added `GET /admin/courts/:id/opening-hours/impact` (read-only) to the derived contract |
+| Deactivation refusal | AC-06.4 asks for the message and a list of bookings; the error body (D-06) has no list | HTTP 409 with code `COURT_HAS_ACTIVE_BOOKINGS`, the AC-06.4 message and `bookings`. No new DomainError subclass: the service returns the refusal and the controller maps it |
+| UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation locks the court row `FOR UPDATE`, and booking creation (module 09) takes `FOR SHARE` on the court, so the two serialise |
+| PATCH semantics | Blueprint `PATCH /admin/courts/:id` | Fields that are not given keep their values; given fields are fully validated |
+| Opening-hours grid | Not specified | Any `HH:MM` value is accepted. Booking rules (module 09) still require bookings to lie inside the hours on the 30-minute grid |
+
+## D-23 Pricing and holiday details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Rate bounds | Positive (UC-20) and even (PA3 §8). INTEGER column | 2 ≤ rate ≤ 2 147 483 646, and even |
+| Messages | UC-20 A1 and UC-21 A2/A3 give the meaning only | Proposed: "Giá phải là số nguyên dương, chẵn (VND)", "Ngày phải hợp lệ theo định dạng DD/MM/YYYY", "Ngày này đã có trong danh sách" |
+| Date format on the API | UC-21 shows DD/MM/YYYY | The API uses ISO `YYYY-MM-DD` (venue dates). The web form shows and accepts DD/MM/YYYY |
+| Peak period source | BR-15 says 17:00 – 21:00; `booking_settings.peak_start/peak_end` | Read from `booking_settings` (owner-managed, PA2 §5.3) |
+| Price-list update shape | "changes one or more hourly rates" | PUT carries all three rates (the form shows all three) |
+| Total price overflow | `total_price_vnd` is INTEGER | Module 09 rejects a booking whose total exceeds the INTEGER range instead of failing with a 500 |
+
+## D-24 Availability grid span and date validation — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Grid span | UC-05 says "divides the day into 30-minute slots". AC-04.1 shows Court A (06:00 – 22:00) with 05:00 – 06:00 and 22:00 – 23:00 Closed next to Court B (05:00 – 23:00) | All courts share one span: the earliest opening time to the latest closing time of the active courts, rounded outward to the 30-minute grid. Slots outside a court's own hours, or only partly inside them, are Closed |
+| Past slots on today's date | Not distinguished by UC-05 | Shown by occupancy (Available or Booked). The 30-minute lead time is enforced by the booking rules (module 09) and greyed out by the UI (SCR-04 row 2) |
+| Invalid date | Not specified | HTTP 400 with field `date`: "Ngày không hợp lệ" (proposed) |
