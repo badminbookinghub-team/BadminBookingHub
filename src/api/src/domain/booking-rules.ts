@@ -5,13 +5,13 @@ import type { OpeningHours } from './opening-hours.js';
 import { addDays, formatLocalTime, localDateOf } from './time.js';
 import type { TimeRange } from './time-range.js';
 
-/** Context of one online booking check (UC-08 step 2: values in effect at this moment). */
+/** Context of one booking check (UC-08 step 2: values in effect at this moment). */
 export interface OnlineRuleContext {
   readonly range: TimeRange;
   readonly openingHours: OpeningHours;
   readonly policy: BookingPolicy;
   readonly now: Date;
-  /** Minutes of the Player's upcoming online bookings (BR-07). */
+  /** Minutes of the Player's upcoming online bookings (BR-07); 0 for walk-in. */
   readonly upcomingMinutes: number;
 }
 
@@ -77,6 +77,25 @@ export const withinQuota: BookingRule = ({ range, policy, upcomingMinutes }) => 
     ? { code: 'QUOTA_EXCEEDED', message: MSG.quotaRemaining(formatHours(remaining)) }
     : { code: 'QUOTA_REACHED', message: MSG.quotaReached(formatHours(policy.quotaMinutes)) };
 };
+
+/** BR-11: a walk-in booking is for today only (venue date). */
+export const walkInToday: BookingRule = ({ range, now }) =>
+  localDateOf(range.start) === localDateOf(now)
+    ? null
+    : { code: 'WALK_IN_TODAY_ONLY', message: MSG.walkInTodayOnly };
+
+/** BR-12: a walk-in booking does not start before now. */
+export const startNotBeforeNow: BookingRule = ({ range, now }) =>
+  range.start >= now ? null : { code: 'START_BEFORE_NOW', message: MSG.startBeforeNow };
+
+/** The WALK_IN rule set in UC-15 A1 order; no lead time, window or quota (BR-11). */
+export const WALK_IN_RULES: readonly BookingRule[] = [
+  withinOpeningHours,
+  startOnGrid,
+  durationAllowed,
+  walkInToday,
+  startNotBeforeNow,
+];
 
 /** The ONLINE rule set in UC-08 order (steps 3 – 8). */
 export const ONLINE_RULES: readonly BookingRule[] = [

@@ -31,6 +31,7 @@ export const MSG = {
   holidayDateInvalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 (proposed; UC-21 A2)
   holidayDuplicate: 'Ngày này đã có trong danh sách', // D-23 (proposed; UC-21 A3)
   holidayNameTooLong: 'Tên ngày lễ tối đa 120 ký tự', // D-23 (proposed; §5.2 VARCHAR(120))
+  dateInvalid: 'Ngày không hợp lệ', // D-24 (proposed)
   outsideOpeningHours: 'Thời gian đặt nằm ngoài giờ mở cửa của sân', // AC-05.1
   startNotOnGrid: 'Giờ bắt đầu phải là giờ chẵn hoặc giờ rưỡi', // AC-05.1
   durationInvalid: 'Thời lượng tối thiểu 60 phút, theo bước 30 phút', // AC-05.1
@@ -38,6 +39,10 @@ export const MSG = {
   beyondAdvanceWindow: (days: number) => `Chỉ được đặt sân trước tối đa ${String(days)} ngày`, // AC-05.2b, AC-06.10
   quotaRemaining: (hours: string) => `Bạn chỉ có thể đặt thêm ${hours} giờ`, // AC-05.5, AC-06.10
   quotaReached: (hours: string) => `Bạn đã đạt giới hạn ${hours} giờ đặt sân`, // AC-05.7
+  totalTooLarge: 'Tổng tiền vượt quá giới hạn cho phép', // D-25 (proposed)
+  walkInTodayOnly: 'Chỉ được tạo đặt sân tại quầy cho ngày hôm nay', // AC-07.6b
+  startBeforeNow: 'Giờ bắt đầu không được sớm hơn thời điểm hiện tại', // AC-07.14
+  cancellationReasonRequired: 'Vui lòng chọn lý do hủy', // D-27 (proposed; UC-16 A1)
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle
