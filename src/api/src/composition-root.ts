@@ -3,6 +3,7 @@ import pg from 'pg';
 import { availabilityRouter } from './adapters/http/availability-controller.js';
 import { authRouter } from './adapters/http/auth-controller.js';
 import { bookingRouter } from './adapters/http/booking-controller.js';
+import { myBookingsRouter } from './adapters/http/my-bookings-controller.js';
 import { adminCourtsRouter, catalogRouter } from './adapters/http/court-controller.js';
 import { pricingRouter } from './adapters/http/pricing-controller.js';
 import { settingsRouter } from './adapters/http/settings-controller.js';
@@ -22,6 +23,7 @@ import { UuidGenerator } from './adapters/system/uuid-generator.js';
 import { createApp } from './app.js';
 import { AvailabilityService } from './application/availability/availability-service.js';
 import { AuthService } from './application/accounts/auth-service.js';
+import { BookingQueryService } from './application/booking/booking-query-service.js';
 import { BookingService } from './application/booking/booking-service.js';
 import { CourtService } from './application/courts/court-service.js';
 import { PricingService } from './application/pricing/pricing-service.js';
@@ -38,6 +40,7 @@ export interface Runtime {
   readonly pricing: PricingService;
   readonly availability: AvailabilityService;
   readonly bookings: BookingService;
+  readonly bookingQueries: BookingQueryService;
   close(): Promise<void>;
 }
 
@@ -88,15 +91,9 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
     clock,
   );
 
-  const bookings = new BookingService(
-    uow,
-    new PgBookingRepository(uow),
-    courtRepo,
-    pricing,
-    settings,
-    clock,
-    ids,
-  );
+  const bookingRepo = new PgBookingRepository(uow);
+  const bookings = new BookingService(uow, bookingRepo, courtRepo, pricing, settings, clock, ids);
+  const bookingQueries = new BookingQueryService(bookingRepo, courtRepo, settings, clock);
 
   const app = createApp({
     appOrigin: config.appOrigin,
@@ -108,8 +105,19 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
       adminCourtsRouter(auth, courts),
       pricingRouter(auth, pricing),
       bookingRouter(auth, bookings),
+      myBookingsRouter(auth, bookingQueries, bookings),
     ],
     ...(overrides.logError === undefined ? {} : { logError: overrides.logError }),
   });
-  return { app, auth, settings, courts, pricing, availability, bookings, close: () => pool.end() };
+  return {
+    app,
+    auth,
+    settings,
+    courts,
+    pricing,
+    availability,
+    bookings,
+    bookingQueries,
+    close: () => pool.end(),
+  };
 }
