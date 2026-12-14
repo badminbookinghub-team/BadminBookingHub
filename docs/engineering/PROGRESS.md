@@ -133,11 +133,15 @@ This file holds project state outside the chat, so work survives context compact
   - Still open: the Player price preview endpoint (TC-F03-02 over HTTP) is built in module 09 on `PricingService.quote`.
   - Gate: format, lint, typecheck, unit (234 api + 1 web), integration (115), coverage (98.6 % lines) and build all pass.
 
-- [ ] **08 — Availability grid** (UC-05, UC-09 read side)
+- [x] **08 — Availability grid** (UC-05, UC-09 read side) (branch `feat/F03-BE-booking-engine`, spec `specs/08-availability.md`)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
   - AC: AC-04.1, AC-04.2. TC: TC-F04-01.
+  - Done: `AvailabilityService` (shared 30-minute span, Closed / Booked / Available per UC-05 step 5, D-24), a PG occupancy query with no PII, and public `GET /availability` (no-store, for ADR-005 polling).
+  - Tests: 9 unit + 10 integration tests (S08-1 – S08-8), covering TC-F04-01, every booking status (BR-31), the NFR-15 leak check for a Guest and another Player, and off-grid hours.
+  - Still open: the end-to-end ≤ 5 s NFR-03 / AC-04.3 measurement is module 19.
+  - Gate: format, lint, typecheck, unit (243 api + 1 web), integration (125), coverage (98.8 % lines) and build all pass.
 
-- [ ] **09 — Online booking** (UC-06, UC-08, UC-09)
+- [x] **09 — Online booking** (UC-06, UC-08, UC-09) (branch `feat/F03-BE-booking-engine`, spec `specs/09-booking.md`)
   - Covers:
     - BookingRulesService + ONLINE rules; quote; createOnline with the quota row lock
     - FR-06, FR-08, FR-09, FR-10, FR-15, FR-16, FR-17
@@ -145,14 +149,39 @@ This file holds project state outside the chat, so work survives context compact
     - NFR-12, local concurrency part (D-10)
   - AC: AC-03.1 – AC-03.6, AC-03.10, AC-05.1 – AC-05.7, AC-05.11, AC-05.13, AC-06.3 (new-booking part), AC-06.10 (booking rows).
   - TC: TC-F03-01, TC-F03-03, TC-F03-05, TC-F03-06, TC-F05-01, TC-F05-03, TC-F05-04. EP-11 – EP-16.
+  - Done:
+    - ONLINE rule set in UC-08 order (D-25), with `earliestStart` details for the lead-time rule
+    - `BookingService.quote` (grouped breakdown) and `createOnline`: player lock → court lock → rules → price check (`PRICE_CHANGED`) → insert (23P01 → 409)
+    - Player-only `POST /bookings/quote` and `POST /bookings`
+  - Tests: 18 unit + 18 integration tests (S09-1 – S09-14), covering:
+    - every AC-05.1 row over both endpoints
+    - lead-time and window boundaries, quota incl. AC-05.7 (simultaneous requests), AC-06.10 rows
+    - overlap, adjacent and Cancelled cases
+    - 20 Players × 3 intervals simultaneously → exactly one booking each, with no overlaps in the database
+    - price lock (AC-03.6)
+  - Found by the tests: the exclusion-check deadlock (40P01) under 20 concurrent inserts. Fixed by locking the court row `FOR UPDATE` on creation (D-16 addendum, D-22 updated).
+  - Gate: format, lint, typecheck, unit (261 api + 1 web), integration (143), coverage (98.7 % lines) and build all pass.
 
-- [ ] **10 — My Bookings & Player cancellation** (UC-10, UC-11)
+- [x] **10 — My Bookings & Player cancellation** (UC-10, UC-11) (branch `feat/F03-BE-booking-engine`, spec `specs/10-my-bookings.md`)
   - Covers: FR-11, FR-12, FR-18; BR-08 – BR-10, BR-28; NFR-15 (ownership → 404).
   - AC: AC-03.7, AC-03.8, AC-03.9, AC-05.8 – AC-05.10, AC-05.12, AC-06.10 (cancel rows), AC-06.11 (listing). TC: TC-F03-08, TC-F03-09. DT-2.
+  - Done:
+    - `Booking.onlineCancelOption` (DT-2 as `ALLOWED` / `CONTACT_VENUE` / `NONE`, for the SCR-06 button)
+    - `BookingQueryService.listMine` (upcoming / past by end time, quota usage) and `getMine`; `BookingService.cancelByPlayer` (booking row `FOR UPDATE`, `PLAYER_ONLINE` record)
+    - Player-only `GET /me/bookings`, `GET /me/bookings/:id`, `POST /me/bookings/:id/cancel`; decisions in D-26
+  - Tests: 24 unit + 12 integration tests (S10-1 – S10-12), covering DT-2 R1/R3/R4 boundaries, M = 12 h, quota release, A4 statuses, no PII in the list, 404 for another Player's id, and two simultaneous cancels of one booking.
+  - Gate: format, lint, typecheck, unit (285 api + 1 web), integration (155), coverage (99.1 % lines) and build all pass.
 
-- [ ] **11 — Front desk** (UC-12 – UC-16)
+- [x] **11 — Front desk** (UC-12 – UC-16) (branch `feat/F07-BE-front-desk`, spec `specs/11-front-desk.md`)
   - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
   - AC: AC-07.1 – AC-07.9, AC-07.10b, AC-07.11 – AC-07.14. TC: TC-F07-02, TC-F07-04, TC-F07-10, TC-F07-11. EP-18 – EP-23. DT-3.
+  - Done:
+    - domain: WALK_IN rule set (`walkInToday`, `startNotBeforeNow`), `Booking.staffActions` (DT-3 flags for SCR-08)
+    - `BookingQueryService.schedule` (active courts, every status, customer contact, `IN_USE` / `FREE` only for today)
+    - `BookingService.quoteWalkIn` / `createWalkIn` (court lock, customer + rule report, price check), `checkIn`, `markNoShow`, `cancelByStaff` (booking row `FOR UPDATE`)
+    - Staff/Admin-only `/front-desk/*` endpoints; decisions in D-27
+  - Tests: 27 unit + 19 integration tests (S11-1 – S11-12), covering the AC-07.2 check-in table, No-show at 18:25 / 18:26 with slots released and reused by a walk-in, no automatic No-show, AC-07.5 quota unchanged, AC-07.6a/b, AC-07.12/14 messages, Staff and Admin reasons, terminal statuses, and Player 403 with no data.
+  - Gate: format, lint, typecheck, unit (312 api + 1 web), integration (174), coverage (99.2 % lines) and build all pass.
 
 - [ ] **12 — StatusScheduler / maintenance**
   - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
