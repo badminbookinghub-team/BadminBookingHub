@@ -167,44 +167,14 @@ Readable Markdown copies are in `docs/engineering/source/`.
 
 - **Where the messages live:** `src/api/src/domain/messages.ts`, which marks each assumed string with `D-19`.
 - **Follow-up:** the team can replace any of them without changing behaviour.
-
-## D-20 Authentication details not fixed by PA3 — Assumed
-| Item | PA3 says | Decision |
-|---|---|---|
-| Session cookie name | Not named (ADR-003) | `bbh_sid` |
-| Session id | An opaque random value of type UUID (§5.2) | `crypto.randomUUID()`, which has 122 random bits |
-| Unknown email on login | Not addressed | Run one bcrypt comparison against a fixed dummy hash, so response timing does not reveal which emails are registered. UC-02 A4 already requires the same message for both cases |
-| Failure counting for unknown emails | "counted for the account" (UC-02 A4.2) | Only existing accounts have failures counted. `login_attempts` references `users` |
-| Serialising concurrent logins | Not addressed | The account row is locked (`FOR UPDATE`) during login, so concurrent failures are counted exactly, as the NFR-04 10th-attempt boundary requires |
-| Failures at the same instant | The key of `login_attempts` is (user_id, attempted_at) (§5.2), so two failures with the same timestamp would collapse into one row and be undercounted | While the account row is locked, each failure is stored at max(now, last failure + 1 µs). Every failure is counted, and the stored time differs from the clock by microseconds at most |
-| Test accounts | Listed in PA4 Table 2.5-B | Created by `npm run db:seed`, which is refused when `NODE_ENV=production` |
-| First Admin in production | Not specified | BR-39 assumes an Admin already exists. Handled in module 13 with an operator CLI |
-
-## D-21 Booking-policy settings API — Assumed
+## D-29 Web foundation details — Assumed
 | Item | Docs | Decision |
 |---|---|---|
-| Units on the API | UC-23 shows N in days and the quota and M in hours. The table and EP-29 store and bound them in minutes | The API carries `quotaMinutes` and `cancellationDeadlineMinutes`, so the EP-29 boundaries (60, 61, 90; −1, 0) are exact. The web form converts hours to minutes |
-| Upper bounds | None given | The column type's maximum (SMALLINT 32767), so a large value is a validation error, not a 500 |
-| Messages | SCR-13 is only an image | Proposed: "Vui lòng nhập một số", "Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày", "Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút", "Thời hạn hủy phải là số phút nguyên, không âm" |
-| Partial update | "changes one or more values and submits" | The form submits all three values, and PUT requires all three |
-| Other policy values | Changed only at the owner's request (PA2 §5.3) | Not editable through the API |
+| Router | Not named (PA3 "React, Vite") | `react-router` (declarative `Routes`), the de facto React router |
+| SCR-02 in module 14 | PROGRESS lists SCR-02 in module 15 | Built in module 14: the guards need a real target (zero-stub rule) |
+| Money format | BR-36 "VND without decimals"; ACs write "80,000 VND" (English text) | Shown as "80.000 VND": Vietnamese dot grouping, the "VND" code as in the ACs |
+| Messages not quoted | SCR-02 rows 2, 3, 8, 9 marked "proposed" | Used as written there. Also proposed: "Không thể kết nối tới máy chủ, vui lòng thử lại sau" (network), "Không tìm thấy trang" (unknown path) |
+| Breakpoints | §6.3 row 4: Player mobile 390 / desktop 1440; Staff/Admin collapse below 1024 px | Player bottom navigation below 768 px; Staff/Admin sidebar becomes a menu button below 1024 px |
+| Styling | Design tokens in §6.3 row 1 | Plain CSS with custom properties in `src/styles.css`; no UI library |
+| Session expiry in the SPA | NFR-16, AC-01.8 | Any 401 outside login and `/auth/me` turns the client into a Guest, so guarded screens redirect to SCR-02 |
 
-## D-22 Court management details — Assumed
-| Item | Docs | Decision |
-|---|---|---|
-| Validation messages | Only the BR-14 refusal text is given | Proposed: "Vui lòng nhập tên sân / vị trí / mặt sân", "… tối đa N ký tự", "Sức chứa phải là số nguyên lớn hơn 0", "Tên sân đã tồn tại", "Giờ không hợp lệ", "Giờ đóng cửa phải sau giờ mở cửa" |
-| Opening-hours preview | UC-18 steps 5 – 6 list the affected bookings before the Admin confirms; blueprint §6 had no endpoint for that | Added `GET /admin/courts/:id/opening-hours/impact` (read-only) to the derived contract |
-| Deactivation refusal | AC-06.4 asks for the message and a list of bookings; the error body (D-06) has no list | HTTP 409 with code `COURT_HAS_ACTIVE_BOOKINGS`, the AC-06.4 message and `bookings`. No new DomainError subclass: the service returns the refusal and the controller maps it |
-| UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation locks the court row `FOR UPDATE`, and booking creation (module 09) takes `FOR SHARE` on the court, so the two serialise |
-| PATCH semantics | Blueprint `PATCH /admin/courts/:id` | Fields that are not given keep their values; given fields are fully validated |
-| Opening-hours grid | Not specified | Any `HH:MM` value is accepted. Booking rules (module 09) still require bookings to lie inside the hours on the 30-minute grid |
-
-## D-23 Pricing and holiday details — Assumed
-| Item | Docs | Decision |
-|---|---|---|
-| Rate bounds | Positive (UC-20) and even (PA3 §8). INTEGER column | 2 ≤ rate ≤ 2 147 483 646, and even |
-| Messages | UC-20 A1 and UC-21 A2/A3 give the meaning only | Proposed: "Giá phải là số nguyên dương, chẵn (VND)", "Ngày phải hợp lệ theo định dạng DD/MM/YYYY", "Ngày này đã có trong danh sách" |
-| Date format on the API | UC-21 shows DD/MM/YYYY | The API uses ISO `YYYY-MM-DD` (venue dates). The web form shows and accepts DD/MM/YYYY |
-| Peak period source | BR-15 says 17:00 – 21:00; `booking_settings.peak_start/peak_end` | Read from `booking_settings` (owner-managed, PA2 §5.3) |
-| Price-list update shape | "changes one or more hourly rates" | PUT carries all three rates (the form shows all three) |
-| Total price overflow | `total_price_vnd` is INTEGER | Module 09 rejects a booking whose total exceeds the INTEGER range instead of failing with a 500 |

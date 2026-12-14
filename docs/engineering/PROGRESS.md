@@ -90,48 +90,21 @@ This file holds project state outside the chat, so work survives context compact
   - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
   - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
-- [x] **04 — Auth & RBAC** (UC-01 – UC-03) (branch `feat/F01-BE-auth`, spec `specs/04-auth.md`)
+- [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
   - AC: AC-01.1 – AC-01.11. TC: TC-F01-01, TC-F01-09. EP-01 – EP-06.
-  - Done: domain `UserAccount` (NFR-04 rolling window), `Session` (24 h), password policy (BR-37); `AuthService`; PG user/session repositories; `/auth/register|login|logout|me`; `requireAuth` / `requireRole`; `npm run db:seed` (PA4 Table 2.5-B, refused in production).
-  - Tests: 26 unit tests (`tests/unit/accounts/`) and 21 integration tests (`auth.test.ts`) cover S04-1 – S04-15, including TC-F01-09 steps 1 – 7, concurrent failures, a concurrent duplicate registration, 24 h expiry and an immediate role downgrade (AC-06.9).
-  - Found by the tests: the PA3 key (user_id, attempted_at) collapsed failures that share a timestamp. Fixed by storing each failure at max(now, last + 1 µs) under the row lock (D-20).
-  - Gate: format, lint, typecheck, unit (159 api + 1 web), integration (95), coverage (96 % lines) and build all pass.
 
-- [x] **05 — Settings / booking policies** (UC-23) (branch `feat/F05-BE-booking-policy`, spec `specs/05-settings.md`)
+- [ ] **05 — Settings / booking policies** (UC-23)
   - Covers: FR-25, BR-13 (new values apply only to later requests).
   - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
-  - Done: `SettingsService` (reads the row on every request, so BR-13 applies at once), `PgSettingsRepository`, Admin-only GET/PUT `/admin/settings`, EP-29 validation with all fields reported together (D-21).
-  - Tests: 16 unit + 4 integration tests (S05-1 – S05-6), covering the EP-29 boundaries, 403/401 for non-Admins, and no change to the owner-managed columns.
-  - Still open: the booking outcomes of AC-06.10 and AC-06.11 are verified in modules 09 and 10.
-  - Gate: format, lint, typecheck, unit (175 api + 1 web), integration (99), coverage (97 % lines) and build all pass.
 
-- [x] **06 — Courts & catalog** (UC-04, UC-17 – UC-19) (branch `feat/F02-BE-courts`, spec `specs/06-courts.md`)
+- [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
   - AC: AC-02.1, AC-06.1 – AC-06.5, AC-06.12, AC-06.13. TC: TC-F02-01, TC-F06-03. DT-5.
-  - Done:
-    - `Court` entity (C3), `CourtService`, PG court repository and booking query
-    - public `GET /courts`; Admin create, PATCH, opening hours with an impact preview, activate and deactivate (409 with the blocking bookings)
-    - seed courts from PA4 Table 2.5-C
-    - the decisions are recorded in D-22
-  - Tests: 20 unit + 10 integration tests (S06-1 – S06-10), covering DT-5 R1 – R3, both TC-F06-03 variants, and a booking ending exactly now not blocking.
-  - Still open:
-    - The catalog's Normal / Peak / Weekend rates (rest of AC-02.1) are added in module 07.
-    - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.
-  - Gate: format, lint, typecheck, unit (195 api + 1 web), integration (109), coverage (98 % lines) and build all pass.
 
-- [x] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21) (branch `feat/F06-BE-pricing-holidays`, spec `specs/07-pricing.md`)
+- [ ] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21)
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
   - AC: AC-02.2, AC-03.2, AC-06.6, AC-06.7. TC: TC-F03-02. EP-24 – EP-27. DT-4.
-  - Done:
-    - domain pricing: band classification (DT-4), 30-minute block pricing (BR-17), rate validation (EP-28, even rates per D-05)
-    - `PricingService` with quote, price list and holidays; PG price-list and holiday repositories
-    - Admin price-list and holiday endpoints
-    - default rates on court creation, in the same transaction; rates in the catalog (rest of AC-02.1)
-    - seed rates; the decisions are recorded in D-23
-  - Tests: 38 unit + 6 integration tests (S07-1 – S07-8), covering every AC-03.2 / EP-25 total, AC-06.6, AC-06.7, and AC-02.2 + AC-03.6 (the existing booking keeps 120 000).
-  - Still open: the Player price preview endpoint (TC-F03-02 over HTTP) is built in module 09 on `PricingService.quote`.
-  - Gate: format, lint, typecheck, unit (234 api + 1 web), integration (115), coverage (98.6 % lines) and build all pass.
 
 - [ ] **08 — Availability grid** (UC-05, UC-09 read side)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
@@ -163,12 +136,19 @@ This file holds project state outside the chat, so work survives context compact
   - AC: AC-06.8, AC-06.9, AC-06.14. TC: TC-F06-07.
   - FR-04 tests are derived from FR-04 / BR-34 / BR-35 / UC-22 A2 (D-12).
 
-- [ ] **14 — Web foundation**
+- [x] **14 — Web foundation** (branch `feat/F01-FE-auth-shell`, spec `specs/14-web-foundation.md`)
   - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.
   - Requirements: NFR-08, NFR-09, NFR-10; BR-36; PA3 §6.1, §6.3.
+  - Done:
+    - `api/client.ts` (`ApiError`, network errors, 401 → Guest), `api/auth.ts`; `app/session.tsx` (`/auth/me`, login, logout, role homes); `RequireRole`, `GuestOnly`, `HomeRedirect`; route table in `app/AppRoutes.tsx` (`react-router`)
+    - `AppLayout` (skip link, Guest/Player top nav → bottom nav below 768 px, Staff/Admin sidebar → menu button below 1024 px), `TextField` / `PasswordField` / `CheckboxField` with `aria-describedby`, `focusFirstInvalid`, `Banner`, `Dialog` (native, Esc, focus return), `StatusBadge`, `usePageTitle`, `usePolling` (ADR-005), formatters, `i18n/vi.ts`, design tokens in `styles.css`
+    - **SCR-02 Log in moved here from module 15** (the guards need it; D-29), plus the 403 and 404 pages
+  - Tests: 27 web tests (S14-1 – S14-9) with a scripted fetch: client, formatting, guards for all three roles, SCR-02 A2 / A3 / A4 / E1 and success, shell navigation per role, field/dialog accessibility, polling with fake timers.
+  - Visual check: the built SPA served by `vite preview` against the real API, screenshots of SCR-02 at 1440 and 390 px; the password toggle was moved inside the field after the first screenshots showed misaligned widths, and the invalid-password outline selector was fixed.
+  - Gate: format, lint, typecheck, unit (326 api + 27 web), integration (185) and build all pass.
 
 - [ ] **15 — Web Player screens**
-  - SCR-01 Register, SCR-02 Log in, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
+  - SCR-01 Register, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
 
 - [ ] **16 — Web Staff screens**
   - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
