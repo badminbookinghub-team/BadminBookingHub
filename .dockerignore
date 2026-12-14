@@ -1,0 +1,14 @@
+# Build context for deploy/*.Dockerfile (module 18): only what the images need.
+**/node_modules
+**/dist
+**/coverage
+.git
+.github
+docs
+pa
+e2e
+load
+*.md
+.env
+.env.*
+!.env.example
