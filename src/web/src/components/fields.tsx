@@ -1,0 +1,99 @@
+import { useId, useState } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
+import { vi } from '../i18n/vi';
+
+interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'children'> {
+  readonly label: string;
+  readonly error?: string | undefined;
+}
+
+/** Labelled input whose error sits next to it (NFR-09, PA3 §6.3 row 3). */
+export function TextField({ label, error, className, ...input }: FieldProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  return (
+    <div className={`field${className === undefined ? '' : ` ${className}`}`}>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        aria-invalid={error === undefined ? undefined : true}
+        aria-describedby={error === undefined ? undefined : errorId}
+        {...input}
+      />
+      {error !== undefined && (
+        <p id={errorId} className="field-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Password field with the "Hiện mật khẩu" / "Ẩn mật khẩu" toggle (SCR-01, SCR-02). */
+export function PasswordField({ label, error, ...input }: FieldProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="password-row">
+        <input
+          id={id}
+          type={visible ? 'text' : 'password'}
+          aria-invalid={error === undefined ? undefined : true}
+          aria-describedby={error === undefined ? undefined : errorId}
+          {...input}
+        />
+        <button
+          type="button"
+          className="button-ghost"
+          aria-pressed={visible}
+          onClick={() => {
+            setVisible((v) => !v);
+          }}
+        >
+          {visible ? vi.login.hidePassword : vi.login.showPassword}
+        </button>
+      </div>
+      {error !== undefined && (
+        <p id={errorId} className="field-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> {
+  readonly label: ReactNode;
+  readonly error?: string | undefined;
+}
+
+/** Checkbox labelled by its full sentence, e.g. the consent option (PA3 §6.3 row 3). */
+export function CheckboxField({ label, error, ...input }: CheckboxProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  return (
+    <div className="field field-checkbox">
+      <input
+        id={id}
+        type="checkbox"
+        aria-invalid={error === undefined ? undefined : true}
+        aria-describedby={error === undefined ? undefined : errorId}
+        {...input}
+      />
+      <label htmlFor={id}>{label}</label>
+      {error !== undefined && (
+        <p id={errorId} className="field-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** After a failed submit, focus moves to the first invalid field (PA3 §6.3 row 3). */
+export function focusFirstInvalid(form: HTMLFormElement | null): void {
+  form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+}
