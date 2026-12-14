@@ -20,10 +20,12 @@ import { PgUnitOfWork } from './adapters/pg/pg-unit-of-work.js';
 import { PgUserRepository } from './adapters/pg/pg-user-repository.js';
 import { BcryptPasswordHasher } from './adapters/system/bcrypt-password-hasher.js';
 import { SystemClock } from './adapters/system/system-clock.js';
+import { StatusScheduler } from './adapters/scheduler/status-scheduler.js';
 import { UuidGenerator } from './adapters/system/uuid-generator.js';
 import { createApp } from './app.js';
 import { AvailabilityService } from './application/availability/availability-service.js';
 import { AuthService } from './application/accounts/auth-service.js';
+import { BookingMaintenanceService } from './application/booking/booking-maintenance-service.js';
 import { BookingQueryService } from './application/booking/booking-query-service.js';
 import { BookingService } from './application/booking/booking-service.js';
 import { CourtService } from './application/courts/court-service.js';
@@ -42,6 +44,9 @@ export interface Runtime {
   readonly availability: AvailabilityService;
   readonly bookings: BookingService;
   readonly bookingQueries: BookingQueryService;
+  readonly maintenance: BookingMaintenanceService;
+  /** Time-driven changes (G10); started by server.ts only. */
+  readonly scheduler: StatusScheduler;
   close(): Promise<void>;
 }
 
@@ -95,6 +100,13 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
   const bookingRepo = new PgBookingRepository(uow);
   const bookings = new BookingService(uow, bookingRepo, courtRepo, pricing, settings, clock, ids);
   const bookingQueries = new BookingQueryService(bookingRepo, courtRepo, settings, clock);
+  const maintenance = new BookingMaintenanceService(uow, bookingRepo, clock);
+  const logError = overrides.logError ?? ((error: unknown) => console.error(error));
+  const scheduler = new StatusScheduler(
+    [() => maintenance.completeDue()],
+    config.schedulerIntervalMs,
+    logError,
+  );
 
   const app = createApp({
     appOrigin: config.appOrigin,
@@ -109,7 +121,7 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
       myBookingsRouter(auth, bookingQueries, bookings),
       frontDeskRouter(auth, bookingQueries, bookings),
     ],
-    ...(overrides.logError === undefined ? {} : { logError: overrides.logError }),
+    logError,
   });
   return {
     app,
@@ -120,6 +132,11 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
     availability,
     bookings,
     bookingQueries,
-    close: () => pool.end(),
+    maintenance,
+    scheduler,
+    close: async () => {
+      await scheduler.stop();
+      await pool.end();
+    },
   };
 }

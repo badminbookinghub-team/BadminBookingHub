@@ -155,6 +155,15 @@ export class PgBookingRepository implements BookingRepository {
     }));
   }
 
+  async listDueForCompletionForUpdate(now: Date): Promise<Booking[]> {
+    const { rows } = await this.uow.db().query<BookingRow>(
+      `${SELECT_BOOKING} WHERE b.status = 'CHECKED_IN' AND upper(b.time_range) <= $1
+          ORDER BY b.booking_id FOR UPDATE OF b`,
+      [now],
+    );
+    return rows.map(toBooking);
+  }
+
   async lockPlayer(playerId: string): Promise<void> {
     await this.uow.db().query('SELECT 1 FROM users WHERE user_id = $1 FOR UPDATE', [playerId]);
   }

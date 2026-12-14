@@ -342,6 +342,14 @@ export class MemoryBookings implements BookingRepository {
     );
   }
 
+  listDueForCompletionForUpdate(now: Date): Promise<Booking[]> {
+    return Promise.resolve(
+      this.bookings
+        .filter((b) => b.getStatus() === 'CHECKED_IN' && b.range.end <= now)
+        .map((b) => Booking.reconstitute(b.toSnapshot())),
+    );
+  }
+
   lockPlayer(playerId: string): Promise<void> {
     this.locked.push(playerId);
     return Promise.resolve();
