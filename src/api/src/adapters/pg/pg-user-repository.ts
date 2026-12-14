@@ -77,6 +77,60 @@ export class PgUserRepository implements UserRepository {
     );
   }
 
+  async findByIdForUpdate(id: string): Promise<UserAccount | null> {
+    const { rows } = await this.uow
+      .db()
+      .query<UserRow>(`SELECT ${COLUMNS} FROM users WHERE user_id = $1 FOR UPDATE`, [id]);
+    const row = rows[0];
+    return row === undefined ? null : toAccount(row);
+  }
+
+  async listActive(): Promise<UserAccount[]> {
+    const { rows } = await this.uow
+      .db()
+      .query<UserRow>(`SELECT ${COLUMNS} FROM users WHERE deleted_at IS NULL ORDER BY email`);
+    return rows.map((r) => toAccount(r));
+  }
+
+  async listDeletionRequests(): Promise<UserAccount[]> {
+    const { rows } = await this.uow.db().query<UserRow>(
+      `SELECT ${COLUMNS} FROM users
+          WHERE deletion_requested_at IS NOT NULL AND deleted_at IS NULL
+          ORDER BY deletion_requested_at, user_id`,
+    );
+    return rows.map((r) => toAccount(r));
+  }
+
+  async lockAndCountAdmins(): Promise<number> {
+    const { rowCount } = await this.uow
+      .db()
+      .query(`SELECT 1 FROM users WHERE role = 'ADMIN' AND deleted_at IS NULL FOR UPDATE`);
+    return rowCount ?? 0;
+  }
+
+  async save(account: UserAccount, now: Date): Promise<void> {
+    const s = account.toSnapshot();
+    await this.uow.db().query(
+      `UPDATE users SET full_name = $2, phone_number = $3, email = $4, role = $5,
+                        deletion_requested_at = $6, deleted_at = $7, locked_until = $8, updated_at = $9
+        WHERE user_id = $1`,
+      [
+        s.id,
+        s.fullName,
+        s.phone,
+        s.email,
+        s.role,
+        s.deletionRequestedAt,
+        s.deletedAt,
+        s.lockedUntil,
+        now,
+      ],
+    );
+    if (s.deletedAt !== null) {
+      await this.uow.db().query('DELETE FROM login_attempts WHERE user_id = $1', [s.id]);
+    }
+  }
+
   async emailExists(email: Email): Promise<boolean> {
     const { rowCount } = await this.uow
       .db()
