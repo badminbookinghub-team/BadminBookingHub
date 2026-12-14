@@ -12,7 +12,6 @@ import type { Money } from '../../domain/money.js';
 import type { PriceBand } from '../../domain/pricing.js';
 import { formatLocalTime, localDateOf } from '../../domain/time.js';
 import type { TimeRange } from '../../domain/time-range.js';
-import type { BookingStatus } from '../../domain/types.js';
 import type { BookingRepository } from '../../ports/booking-repository.js';
 import type { Clock } from '../../ports/clock.js';
 import type { CourtRepository } from '../../ports/court-repository.js';
@@ -21,6 +20,15 @@ import type { UnitOfWork } from '../../ports/unit-of-work.js';
 import type { PricingService } from '../pricing/pricing-service.js';
 import type { SettingsService } from '../settings/settings-service.js';
 import { parseBookingRequest, type BookingRequestInput } from './booking-request.js';
+import {
+  bookingView,
+  isBookingId,
+  myBookingView,
+  type BookingView,
+  type MyBookingView,
+} from './booking-view.js';
+
+export { bookingCode, bookingView, type BookingView } from './booking-view.js';
 
 /** Largest value of bookings.total_price_vnd (INTEGER, D-23). */
 const MAX_TOTAL_VND = 2_147_483_647;
@@ -43,39 +51,6 @@ export interface QuoteView {
   readonly durationMinutes: number;
   readonly totalPriceVnd: number;
   readonly breakdown: readonly QuoteLine[];
-}
-
-export interface BookingView {
-  readonly id: string;
-  readonly code: string;
-  readonly courtId: string;
-  readonly courtName: string;
-  readonly date: string;
-  readonly startTime: string;
-  readonly endTime: string;
-  readonly durationMinutes: number;
-  readonly totalPriceVnd: number;
-  readonly status: BookingStatus;
-}
-
-/** Display code "BK-XXXXXXXX" derived from the id (SCR-05 row 9, D-25). */
-export const bookingCode = (id: string): string =>
-  `BK-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
-
-export function bookingView(booking: Booking, courtName: string): BookingView {
-  const s = booking.toSnapshot();
-  return {
-    id: s.id,
-    code: bookingCode(s.id),
-    courtId: s.courtId,
-    courtName,
-    date: localDateOf(s.range.start),
-    startTime: formatLocalTime(s.range.start),
-    endTime: formatLocalTime(s.range.end),
-    durationMinutes: s.range.durationMinutes(),
-    totalPriceVnd: s.price.vnd,
-    status: s.status,
-  };
 }
 
 /** Online booking commands (PA3 BookingService; UC-06 with UC-07, UC-08, UC-09). */
@@ -144,6 +119,25 @@ export class BookingService {
       });
       await this.bookings.insert(booking);
       return bookingView(booking, court.getDetails().name);
+    });
+  }
+
+  /**
+   * UC-11 in one transaction: the row lock gives step 5 the latest status; `Booking.cancel` applies
+   * BR-08, BR-10 and BR-25; the BR-28 record names the Player with reason Player online.
+   */
+  async cancelByPlayer(playerId: string, bookingId: string): Promise<MyBookingView> {
+    return this.uow.run(async () => {
+      const booking = isBookingId(bookingId)
+        ? await this.bookings.findByIdForUpdate(bookingId)
+        : null;
+      if (booking === null || !booking.isOwnedBy(playerId)) throw new NotFoundError();
+      const now = this.clock.now();
+      const policy = await this.settings.currentPolicy();
+      booking.cancel(playerId, 'PLAYER_ONLINE', now, policy);
+      await this.bookings.saveCancellation(booking);
+      const court = await this.courts.findById(booking.courtId);
+      return myBookingView(booking, court?.getDetails().name ?? '', now, policy);
     });
   }
 

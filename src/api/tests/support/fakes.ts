@@ -1,5 +1,5 @@
 /** In-memory test doubles for the platform ports (tests only). */
-import type { Booking } from '../../src/domain/booking.js';
+import { Booking } from '../../src/domain/booking.js';
 import { BookingPolicy } from '../../src/domain/booking-policy.js';
 import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
@@ -293,6 +293,30 @@ export class MemoryBookings implements BookingRepository {
     });
     if (clash) throw new SlotTakenError();
     this.bookings.push(booking);
+    return Promise.resolve();
+  }
+
+  findById(bookingId: string): Promise<Booking | null> {
+    const b = this.bookings.find((x) => x.id === bookingId);
+    return Promise.resolve(b === undefined ? null : Booking.reconstitute(b.toSnapshot()));
+  }
+
+  findByIdForUpdate(bookingId: string): Promise<Booking | null> {
+    this.locked.push(bookingId);
+    return this.findById(bookingId);
+  }
+
+  listByPlayer(playerId: string): Promise<Booking[]> {
+    return Promise.resolve(
+      this.bookings
+        .filter((b) => b.playerId === playerId)
+        .map((b) => Booking.reconstitute(b.toSnapshot())),
+    );
+  }
+
+  saveCancellation(booking: Booking): Promise<void> {
+    const i = this.bookings.findIndex((b) => b.id === booking.id);
+    if (i >= 0) this.bookings[i] = Booking.reconstitute(booking.toSnapshot());
     return Promise.resolve();
   }
 
