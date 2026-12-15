@@ -265,7 +265,7 @@ This file holds project state outside the chat, so work survives context compact
     - k6 scripts for NFR-01, NFR-02, NFR-12
   - Requirements: NFR-01, NFR-02, NFR-05, NFR-12, NFR-14; ADR-004. These are environment-bound (D-10).
 
-- [~] **21 — Trial starting configuration** (branch `feat/trial-config`, spec `specs/21-trial-config.md`)
+- [x] **21 — Trial starting configuration** (branch `feat/trial-config`, spec `specs/21-trial-config.md`)
   - Requested by the team on 14/12/2026; decisions in D-36 (PA4 accounts and courts in the public trial, accepted risk).
   - Done:
     - `src/tools/trial-config/` holds `config.ts` (PA4 2.5-B/C from `seed.ts`, default policy, 4 fixed-date holidays), `plan.ts` (pure, add-only, reports differences), `apply.ts` (Admin API client) and `cli.ts`.
@@ -274,7 +274,13 @@ This file holds project state outside the chat, so work survives context compact
     - 7 unit tests (S21-1 – S21-4);
     - 5 integration tests against the HTTP API on a free port with PostgreSQL (S21-5, S21-6).
   - Gate: format, lint, typecheck, unit (333 api + 70 web), integration (192) and build all pass.
-  - Open: S21-7, running it against the trial.
+  - S21-7, 14/12/2026:
+    - `--dry-run` on the trial listed 35 steps and 0 differences; the run applied the 35 steps; a second dry run listed 0 steps.
+    - Checked on the trial:
+      - the catalog lists Sân 01 – 03 at 05:00–23:00 and 80.000 / 120.000 / 120.000;
+      - `player1@example.com` signs in;
+      - 18:00–19:00 on Thursday 17/12 quotes 120.000 (PEAK) and on Saturday 19/12 120.000 (WEEKEND);
+      - the landing page shows "Từ 80.000 VND" and 05:00–23:00.
 
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
