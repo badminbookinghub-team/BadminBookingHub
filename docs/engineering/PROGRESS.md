@@ -115,6 +115,11 @@ This file holds project state outside the chat, so work survives context compact
     - seed courts from PA4 Table 2.5-C
     - the decisions are recorded in D-22
   - Tests: 20 unit + 10 integration tests (S06-1 – S06-10), covering DT-5 R1 – R3, both TC-F06-03 variants, and a booking ending exactly now not blocking.
+  - Trial environment live 14/12/2026 (D-34):
+    - `https://badminbookinghub.duckdns.org`
+    - EC2 `i-028aa6e217a2c0922` (c7i-flex.large, ap-southeast-1), Elastic IP 3.1.189.222
+    - The first `main` push deployed through CI → `deploy.yml` (OIDC, ECR, SSM)
+    - First Admin created
   - Still open:
     - The catalog's Normal / Peak / Weekend rates (rest of AC-02.1) are added in module 07.
     - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.

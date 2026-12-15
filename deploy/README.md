@@ -21,12 +21,14 @@ Region `ap-southeast-1` (D-34).
 1. **ECR:** repositories `bbh-api` and `bbh-web`, each with a lifecycle rule that keeps the last 10 images.
 2. **OIDC:** identity provider `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`).
 3. **Deploy role `bbh-github-deploy`:**
-   - Trust: `sub = repo:badminbookinghub-team/BadminBookingHub:environment:production`.
+   - Trust: the `sub` of the GitHub environment `production`.
+   - This repository uses GitHub's immutable subject: `repo:badminbookinghub-team@342774796/BadminBookingHub@1417216217:environment:production`.
+   - `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` shows the prefix.
    - Permissions: push to the two ECR repositories, `ssm:SendCommand` on the instance and on the document `AWS-RunShellScript`, and `ssm:GetCommandInvocation`.
 4. **Instance role `bbh-ec2`:** `AmazonSSMManagedInstanceCore` and `AmazonEC2ContainerRegistryReadOnly`.
 5. **Security group `bbh-web`:** inbound 80 and 443 from anywhere, nothing else.
 6. **EC2:**
-   - t3.medium, Ubuntu 24.04, 30 GiB encrypted gp3, IMDSv2 required, instance profile `bbh-ec2`.
+   - t3.medium (c7i-flex.large on an AWS Free plan account, D-34), Ubuntu 24.04, 30 GiB encrypted gp3, IMDSv2 required, instance profile `bbh-ec2`.
    - An Elastic IP, so the DNS name keeps pointing at it.
 
 ## GitHub (once)
