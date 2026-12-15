@@ -172,33 +172,86 @@ This file holds project state outside the chat, so work survives context compact
   - Tests: 24 unit + 12 integration tests (S10-1 – S10-12), covering DT-2 R1/R3/R4 boundaries, M = 12 h, quota release, A4 statuses, no PII in the list, 404 for another Player's id, and two simultaneous cancels of one booking.
   - Gate: format, lint, typecheck, unit (285 api + 1 web), integration (155), coverage (99.1 % lines) and build all pass.
 
-- [ ] **11 — Front desk** (UC-12 – UC-16)
+- [x] **11 — Front desk** (UC-12 – UC-16) (branch `feat/F07-BE-front-desk`, spec `specs/11-front-desk.md`)
   - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
   - AC: AC-07.1 – AC-07.9, AC-07.10b, AC-07.11 – AC-07.14. TC: TC-F07-02, TC-F07-04, TC-F07-10, TC-F07-11. EP-18 – EP-23. DT-3.
+  - Done:
+    - domain: WALK_IN rule set (`walkInToday`, `startNotBeforeNow`), `Booking.staffActions` (DT-3 flags for SCR-08)
+    - `BookingQueryService.schedule` (active courts, every status, customer contact, `IN_USE` / `FREE` only for today)
+    - `BookingService.quoteWalkIn` / `createWalkIn` (court lock, customer + rule report, price check), `checkIn`, `markNoShow`, `cancelByStaff` (booking row `FOR UPDATE`)
+    - Staff/Admin-only `/front-desk/*` endpoints; decisions in D-27
+  - Tests: 27 unit + 19 integration tests (S11-1 – S11-12), covering the AC-07.2 check-in table, No-show at 18:25 / 18:26 with slots released and reused by a walk-in, no automatic No-show, AC-07.5 quota unchanged, AC-07.6a/b, AC-07.12/14 messages, Staff and Admin reasons, terminal statuses, and Player 403 with no data.
+  - Gate: format, lint, typecheck, unit (312 api + 1 web), integration (174), coverage (99.2 % lines) and build all pass.
 
-- [ ] **12 — StatusScheduler / maintenance**
+- [x] **12 — StatusScheduler / maintenance** (branch `feat/F07-BE-front-desk`, spec `specs/12-status-scheduler.md`)
   - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
   - AC: AC-07.10a, AC-07.4.
+  - Done: `BookingMaintenanceService.completeDue` (due Checked-in rows locked `FOR UPDATE`, `Booking.complete`); `StatusScheduler` in `adapters/scheduler/` (catch-up tick at start, `SCHEDULER_INTERVAL_MS`, no overlap, errors logged); started by `server.ts` only and stopped by `Runtime.close()`.
+  - Tests: 4 unit + 3 integration tests (S12-1 – S12-4): Completed at exactly 19:00 and not at 18:59, Booked never changed, walk-ins and several due rows in one tick, interval/overlap/error handling with fake timers. Smoke test: the built server ticked every second against the dev database without errors.
+  - Gate: format, lint, typecheck, unit (316 api + 1 web), integration (177), coverage (99.2 % lines) and build all pass.
 
-- [ ] **13 — Admin user accounts & account deletion** (UC-22, UC-24)
+- [x] **13 — Admin user accounts & account deletion** (UC-22, UC-24) (branch `feat/F06-BE-user-accounts`, spec `specs/13-user-admin.md`)
   - Covers: FR-24, FR-03 (immediate role change), FR-04; BR-34, BR-35, BR-37 – BR-39; D-12.
   - AC: AC-06.8, AC-06.9, AC-06.14. TC: TC-F06-07.
   - FR-04 tests are derived from FR-04 / BR-34 / BR-35 / UC-22 A2 (D-12).
+  - Done:
+    - domain `UserAccount.create` (any role), `changeRole` (BR-39), `requestDeletion` (BR-34), `anonymize` (BR-35)
+    - shared `createAccount` validation for UC-01 and UC-22 (register refactored onto it)
+    - `UserAdminService`: list, create, changeRole (all Admin rows locked before counting), deletion requests, approveDeletion (re-check under the Player row lock, anonymise, end sessions, close request), requestDeletion, bootstrapAdmin
+    - `/admin/users*`, `/admin/deletion-requests*`, `/me/deletion-request`; operator CLI `npm run admin:create` (D-20 follow-up); decisions in D-28
+  - Tests: 10 unit + 8 integration tests (S13-1 – S13-10): TC-F06-07 steps 1 – 9, AC-06.9 in an open session, two Admins demoting each other at once, the full deletion flow incl. a booking made after the request, old session → 401, email reusable after deletion.
+  - Gate: format, lint, typecheck, unit (326 api + 1 web), integration (185), coverage (99.3 % lines) and build all pass.
 
-- [ ] **14 — Web foundation**
+- [x] **14 — Web foundation** (branch `feat/F01-FE-auth-shell`, spec `specs/14-web-foundation.md`)
   - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.
   - Requirements: NFR-08, NFR-09, NFR-10; BR-36; PA3 §6.1, §6.3.
+  - Done:
+    - `api/client.ts` (`ApiError`, network errors, 401 → Guest), `api/auth.ts`; `app/session.tsx` (`/auth/me`, login, logout, role homes); `RequireRole`, `GuestOnly`, `HomeRedirect`; route table in `app/AppRoutes.tsx` (`react-router`)
+    - `AppLayout` (skip link, Guest/Player top nav → bottom nav below 768 px, Staff/Admin sidebar → menu button below 1024 px), `TextField` / `PasswordField` / `CheckboxField` with `aria-describedby`, `focusFirstInvalid`, `Banner`, `Dialog` (native, Esc, focus return), `StatusBadge`, `usePageTitle`, `usePolling` (ADR-005), formatters, `i18n/vi.ts`, design tokens in `styles.css`
+    - **SCR-02 Log in moved here from module 15** (the guards need it; D-29), plus the 403 and 404 pages
+  - Tests: 27 web tests (S14-1 – S14-9) with a scripted fetch: client, formatting, guards for all three roles, SCR-02 A2 / A3 / A4 / E1 and success, shell navigation per role, field/dialog accessibility, polling with fake timers.
+  - Visual check: the built SPA served by `vite preview` against the real API, screenshots of SCR-02 at 1440 and 390 px; the password toggle was moved inside the field after the first screenshots showed misaligned widths, and the invalid-password outline selector was fixed.
+  - Gate: format, lint, typecheck, unit (326 api + 27 web), integration (185) and build all pass.
 
-- [ ] **15 — Web Player screens**
-  - SCR-01 Register, SCR-02 Log in, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
+- [x] **15 — Web Player screens** (branches `feat/F01-FE-auth-shell`, `feat/F03-F04-FE-booking-screens`, `feat/F05-BE-public-policy`, spec `specs/15-web-player.md`)
+  - SCR-01 Register, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request). SCR-02 was built in module 14.
+  - API additions (D-30): public `GET /booking-policy` (policy values + venue clock) and the caller's `phone` on `/auth/me` and `/auth/login`; 2 integration tests.
+  - Done: `api/player.ts`; screens in `screens/auth/RegisterScreen.tsx` and `screens/player/*`; venue clock from the server time; SCR-04 slot grid with keyboard arrows, range selection, live "Khung giờ này không còn trống" announcement, server quote for Players; SCR-05 price-change reconfirmation, rule banner with earliest start, SLOT_TAKEN back to SCR-04; SCR-06 tabs, quota bar, cancel dialog; SCR-07 deletion request and logout.
+  - Tests: 16 web tests (S15-1 – S15-8) on a scripted API.
+  - Visual check: Playwright (temporary, outside the repo) drove the built SPA against the real API at 1440 and 390 px through catalog → calendar → confirm → success → My Bookings → cancel → account. Fixed after review: calendar rows scrolled separately (now one shared scroll with sticky court names), "Đang chọn" wrapping, catalog summary separator, banner list indent. Test bookings were removed from the dev database afterwards.
+  - Gate: format, lint, typecheck, unit (326 api + 43 web), integration (187), coverage (98.7 % lines) and build all pass.
 
-- [ ] **16 — Web Staff screens**
-  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
+- [x] **16 — Web Staff screens** (branch `feat/F07-FE-staff-screens`, spec `specs/16-web-staff.md`)
+  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking. Staff and Admin (the Admin sidebar opens both).
+  - Done: `api/staff.ts`; `ScheduleScreen` (court status only for today, table → stacked cards below 1024 px, Check-in / No-show / Cancel enabled from the API `actions`, cancel dialog with a required reason radio group); `WalkInScreen` following UC-15 steps 5 – 12 ("Xem giá" validates customer + rules and shows the summary, then "Tạo booking tại quầy"; price-change reconfirmation; back to SCR-08 with a banner); new `DateField` (DD/MM/YYYY whatever the browser locale, BR-36), `SelectField`, `RadioGroup`; decisions in D-31.
+  - Fixed on the way (module 14 code): `usePolling` waited up to 2 s after its loader changed (e.g. a new date) — it now restarts at once; the "Mở menu" button showed on desktop because a later button rule overrode `display: none`.
+  - Re-check of the documents at the user's request: PA1 – PA4 name no CSS framework (PA3 G7 "standard HTML/CSS/TypeScript"); "Tailwind" appears only in AI chat logs. Plain CSS kept (D-29).
+  - Tests: 11 web tests (S16-1 – S16-8) plus a polling restart test.
+  - Visual check: Playwright as staff01 against the real API at 1440 and 390 px (walk-in errors, summary, schedule with rows); the native date input showed MM/DD under an English browser locale, replaced by `DateField`; card cells fixed. Test walk-ins were removed from the dev database.
+  - Gate: format, lint, typecheck, unit (326 api + 54 web), integration (187) and build all pass.
 
-- [ ] **17 — Web Admin screens**
-  - SCR-10 Courts, SCR-11 Prices & Holidays, SCR-12 Users & Deletion Requests, SCR-13 Booking Policies.
+- [x] **17 — Web Admin screens** (branches `feat/F06-FE-courts-prices`, `feat/F06-FE-users`, `feat/F06-FE-policies`, spec `specs/17-web-admin.md`)
+  - SCR-10 Courts, SCR-11 Prices & Holidays, SCR-12 Users & Deletion Requests, SCR-13 Booking Policies. Admin only.
+  - Done: `api/admin.ts`; `screens/admin/*` (`CourtsScreen`, `PricesScreen`, `UsersScreen`, `PoliciesScreen`); new `ConfirmDialog` (opens on "Quay lại", states the effect, old → new values for rates and policies); `Dialog` now takes a unique title id (`useId`) because the admin screens mount several dialogs at once and the fixed `dialog-title` id was duplicated; decisions in D-32.
+    - SCR-10: table → cards below 1024 px, add/edit dialog with API field errors, opening-hours impact preview, deactivate refusal with the blocking bookings, activate.
+    - SCR-11: per-court price list with confirmation, public holidays (DD/MM/YYYY checked locally, ISO to the API), add/remove with confirmation.
+    - SCR-12: accounts tab (create, change role, last-Admin refusal) and deletion-requests tab (irreversible-action confirmation).
+    - SCR-13: policies shown in hours, saved in minutes (D-21), current/new comparison.
+  - Tests: 8 web tests (S17-1 – S17-8) on a scripted API.
+  - Visual check: Playwright (temporary, outside the repo) as admin against the real API at 1440 and 390 px over every screen and dialog. Fixed after review: the closing-time field overflowed the opening-hours dialog at 1440 px, because `.two-columns` used `1fr` columns, which do not shrink below the input's own width. They now use `minmax(0, 1fr)`; the walk-in screen (SCR-09), which shares the class, was re-checked. Only cancelled dialogs and rejected inputs were used; the 6 login sessions were removed from the dev database afterwards.
+  - Gate: format, lint, typecheck, unit (326 api + 62 web), integration (187), coverage (98.7 % lines) and build all pass.
 
-- [ ] **18 — Deployment & delivery**
+- [~] **18 — Deployment & delivery** (branch `feat/deployment`, spec `specs/18-deployment.md`)
+  - Status 14/12/2026: the deliverables are written; trial environment from `main` on DuckDNS (D-34).
+  - Verified locally:
+    - S18-1, S18-2 and S18-3 (self-signed certificate)
+    - S18-4 (actionlint)
+    - S18-5 (5,100 rows; a second run adds none)
+    - S18-6 NFR-01
+    - S18-8 (shellcheck and the gate)
+  - Still open:
+    - S18-6 NFR-02: the thresholds pass, but `quote 200` fails 97 % of the time (only 1 booking per VU). Not yet investigated
+    - S18-7 NFR-12 not yet run
   - Deliverables:
     - Dockerfiles (api, web)
     - `deploy/docker-compose.prod.yml`

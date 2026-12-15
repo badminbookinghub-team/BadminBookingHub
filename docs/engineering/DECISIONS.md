@@ -238,5 +238,87 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Who uses `/me/bookings` | UC-10, UC-11: Player | PLAYER role only; Staff and Admin get 403 and cancel through the front desk (module 11) |
 | Concurrent cancel / check-in | UC-11 step 5 "latest booking status" | The booking row is locked `FOR UPDATE` while it is cancelled |
 
+## D-27 Front-desk details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Missing cancellation reason (UC-16 A1, AC-07.11) | "asks the user to select a reason"; no text | 400 field `reason` "Vui lòng chọn lý do hủy" (proposed). Only `CUSTOMER_REQUEST` and `VENUE_PROBLEM` are accepted from Staff/Admin |
+| Walk-in validation report | NFR-09 field-level; UC-15 A1 / A3 / A4 | Customer field errors and the first violated time rule are returned together in one 400; the customer errors come first, so a missing consent alone gives the AC-07.6a message |
+| Walk-in date in the request | AC-07.6b sends a date to the API | The request carries `date`; any date other than today fails BR-11 |
+| Row actions on SCR-08 | Buttons enabled only when allowed (AC-07.10b) | Each schedule row carries `actions.checkIn / noShow / cancel`, computed by the same domain rules as the commands |
+| Courts on the schedule | "courts whose status is Active" | Active courts only, ordered by name; a court with no booking is listed empty |
+| Success texts | AC-07.2 "Check-in thành công" | Shown by the web screen (module 16); the API returns the updated row |
+
+## D-28 Account administration details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Messages | Only AC-06.14 is quoted | Proposed: "Vui lòng chọn vai trò"; "Cần xác nhận người dùng đã đồng ý với chính sách dữ liệu cá nhân" (UC-22 A5, Admin form); "Bạn còn lịch đặt chưa hoàn thành nên chưa thể yêu cầu xóa tài khoản" (SCR-07 row 6); "Người chơi vẫn còn lịch đặt chưa hoàn thành, không thể xóa tài khoản" (UC-22 A6) |
+| Active bookings for FR-04 | "Pending payment, Booked or Checked-in" | Counted by status only, whatever the time, like UC-22 A2.2 |
+| Player request when active bookings exist | SCR-07 row 3 "refused according to the account-deletion rule" | Refused at request time too, so the Admin list holds only requests that can be processed; the Admin re-checks on approval (A2.5) |
+| Closing the request | UC-22 A2.7 "closes the deletion request" | `deletion_requested_at` is set to null when the account is anonymised; there is no reject operation (blueprint §6) |
+| Approve / role change on an unknown, deleted or not-requested account | Not addressed | 404 "Không tìm thấy dữ liệu yêu cầu" |
+| Account list | UC-22 step 2 | Accounts not deleted, ordered by email; anonymised accounts have no data to show |
+| First Admin | D-20 follow-up | `npm run admin:create` with `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME`, `ADMIN_PHONE`; refused when an Admin already exists |
+| Serialising BR-39 | Not addressed | The role change locks every Admin row `FOR UPDATE` before counting |
+
+## D-29 Web foundation details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Router | Not named (PA3 "React, Vite") | `react-router` (declarative `Routes`), the de facto React router |
+| SCR-02 in module 14 | PROGRESS lists SCR-02 in module 15 | Built in module 14: the guards need a real target (zero-stub rule) |
+| Money format | BR-36 "VND without decimals"; ACs write "80,000 VND" (English text) | Shown as "80.000 VND": Vietnamese dot grouping, the "VND" code as in the ACs |
+| Messages not quoted | SCR-02 rows 2, 3, 8, 9 marked "proposed" | Used as written there. Also proposed: "Không thể kết nối tới máy chủ, vui lòng thử lại sau" (network), "Không tìm thấy trang" (unknown path) |
+| Breakpoints | §6.3 row 4: Player mobile 390 / desktop 1440; Staff/Admin collapse below 1024 px | Player bottom navigation below 768 px; Staff/Admin sidebar becomes a menu button below 1024 px |
+| Styling | PA3 G7: "standard HTML/CSS/TypeScript"; design tokens in §6.3 row 1. PA1 – PA4 (all parts of the submitted .docx files) name no CSS framework. "Tailwind" appears only in AI chat logs (`docs/ai-usage/`: a draft WBS for PA1 and an AI suggestion in PA2), not in the submitted documents | Plain CSS with custom properties in `src/styles.css`; no UI library. Re-checked on 11/12/2026 at the user's request |
+| Session expiry in the SPA | NFR-16, AC-01.8 | Any 401 outside login and `/auth/me` turns the client into a Guest, so guarded screens redirect to SCR-02 |
+
+## D-30 Player screen details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Policy values on the screens | SCR-04 row 2 (window N, lead time), SCR-05 row 5 (current deadline M) need them; only `/admin/settings` existed | Added public `GET /booking-policy` (no-store) with the Player-visible values and the venue clock (`now`, `today`, `currentTime`). Policy values are not personal data. The server keeps enforcing every rule |
+| Phone on SCR-07 | Row 2 shows the phone; `/auth/me` had none | `/auth/me` and `/auth/login` return the caller's own `phone` |
+| Estimated price for a Guest | SCR-04 row 8 shows "Tạm tính"; the quote API is Player-only (spec 09) and holiday prices are server data | Players see the server quote; a Guest sees "Đăng nhập để xem giá và đặt sân". No client-side price formula |
+| Selection carried to SCR-05 | Not specified | URL query `?court=&date=&start=&end=`, so a reload keeps it; SCR-05 asks for a fresh quote |
+| Browsing beyond the window | SCR-04 row 2: browsing is not limited, selection is | Dates outside today … today + N are shown with "Ngoài thời gian đặt" and their slots are not selectable |
+| Messages | Not quoted in PA2 | Proposed: "Không thể đăng ký lúc này, vui lòng thử lại sau", "Không thể tải danh sách sân lúc này", "Khung giờ đã chọn có ô không trống", "Đăng nhập để xem giá và đặt sân", "Đã hủy đặt sân", "Bạn chưa có lịch đặt nào", "Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu." |
+
+## D-31 Staff screen details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Court status wording | SCR-08 row 2 "Đang sử dụng / Còn trống"; AC-07.1 "Đang sử dụng" / "Trống" | The AC wording "Trống" (acceptance criteria are the tested baseline) |
+| Start-time options on SCR-09 | BR-12, AC-07.14 | From max(opening time, now rounded up to :00/:30) to closing − 60 min, using the venue clock of `/booking-policy` |
+| Messages | Not quoted | Proposed: "Đã đánh dấu vắng mặt", "Đã hủy đặt sân", "Đã tạo booking tại quầy", "Không có lịch đặt nào trong ngày này", "Không thể tải lịch trong ngày lúc này", "Tại quầy" (walk-in label), and the SCR-09 consent sentence |
+
+## D-32 Admin screen details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| SCR-11 – SCR-13 layout | PA3 gives design images only | Built from UC-20 – UC-23 steps and the SCR-10 conventions (tables → cards below 1024 px, confirmation dialogs opening on "Quay lại") |
+| Confirmations | UC-18 steps 5 – 6, UC-20 step 5, UC-21 step 7 / A1.2, UC-22 A2.3, UC-23 step 5 | A dialog states the effect (and old → new values for rates and policies) before each save |
+| Role names | Not quoted in Vietnamese | "Người chơi", "Nhân viên", "Quản trị viên" |
+| Policy units on SCR-13 | D-21: the API is in minutes, the form in hours | Hours with step 0,5 for the quota and the deadline; converted to minutes on save |
+| Messages | Not quoted | Proposed: "Đã lưu thông tin sân", "Đã cập nhật giờ mở cửa", "Đã ngừng hoạt động sân", "Đã kích hoạt sân", "Đã cập nhật bảng giá", "Đã thêm ngày lễ", "Đã xóa ngày lễ", "Đã tạo tài khoản", "Đã cập nhật vai trò", "Đã xóa dữ liệu cá nhân của tài khoản", "Không có yêu cầu xóa tài khoản nào", "Đã cập nhật chính sách đặt sân", and the effect texts in spec 17 |
+
+## D-33 Deployment details not fixed by PA3 — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Where NGINX runs | PA3 §3.5 node table: "NGINX — Reverse proxy (host)"; web, api and db are containers | NGINX and Certbot are installed on the EC2 host. Inside its container the API listens on `0.0.0.0:3000`. Compose publishes it only as `127.0.0.1:3000`, which keeps PA3's "bound to 127.0.0.1:3000". The web container is published as `127.0.0.1:8080` |
+| HTTP `/api` rejection | NFR-05 "rejected"; PA3 §3.1 "without forwarding or redirecting"; no status given | `403`, returned by NGINX itself |
+| Deployment trigger | NFR-14 "successful merges to main"; PA3 step 1 runs lint/tests first | `deploy.yml` runs on `workflow_run` of CI when CI succeeded on `main`. It does not repeat the checks |
+| Delivering the Compose file | PA3 steps 3 – 6 do not say how EC2 gets the current Compose file | The SSM command carries `docker-compose.prod.yml` and `remote-deploy.sh` (base64), so EC2 needs neither repository access nor SSH |
+| AWS identifiers | Not in the docs | GitHub repository variables `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `ECR_REGISTRY`, `EC2_INSTANCE_ID`, `APP_URL`; ECR repositories `bbh-api` and `bbh-web`; image tag = commit SHA |
+| Production secrets | Blueprint §8: "supplied on EC2 through the environment" | `/opt/bbh/.env`, mode 600, written by the operator; template `deploy/.env.prod.example` |
+| Backups | ADR-004: "daily EBS snapshot or nightly pg_dump" | Nightly `pg_dump -Fc` at 02:30 into `/var/backups/bbh`, keeping 7 days (no extra AWS service) |
+| Load-test seed (PA4 Table 2.5-C) | "≥ 5,000 seeded booking records placed outside the non-conflicting test slots and the 30 intervals" | All 5,000+ seeded bookings are in the past 100 days (COMPLETED / NO_SHOW / CANCELLED). They therefore never conflict, never count towards a quota and are removable by a fixed `created_at` marker |
+| NFR-02 "verify booking results" with a 10-hour quota | 20 VUs × 5 min would exceed BR-06 for every Player | Each iteration books and then cancels its own non-conflicting slot (≥ 2 days ahead, outside the cancellation deadline). The booking is verified as `201` / `BOOKED` and the quota stays free |
+| NFR-12 "eligible Players" over 30 intervals | 30 one-hour wins can exceed one Player's 10-hour quota, which would turn a conflict into a quota refusal | The script's `setup` raises the quota to 1,800 minutes through `PUT /admin/settings`, and `teardown` restores it ("resetting test data as needed", NFR-12). Rounds start at fixed wall-clock instants to synchronise the 20 requests |
+| k6 installation | PA4 names k6 only | Run through the `grafana/k6` Docker image |
+
+## D-34 Trial environment on DuckDNS, deployed from main — Assumed (requested by the team, 14/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Deploying branch | NFR-14 and PA3 deploy on merges to `main` | Every module branch is merged into `main` through a reviewed pull request, and each merge is deployed to the trial EC2, so the team uses the system at the same commit CI verified. CI runs on pushes and PRs for `main` only. `deploy.yml` deploys after a successful CI run. There is one instance (ADR-004) |
+| Domain | PA3 needs a public HTTPS name and does not choose one | `badminbookinghub.duckdns.org` (free DuckDNS). The EC2 has an Elastic IP. `deploy/duckdns-update.sh` points the name at it at bootstrap and every 5 minutes after. `DUCKDNS_TOKEN` sits in `/opt/bbh/.env` |
+| AWS resources | PA3 §3.5 names EC2, ECR, SSM, the EBS volume and OIDC | Region `ap-southeast-1`; ECR repositories `bbh-api` and `bbh-web` keep the last 10 images; IAM role `bbh-github-deploy`, trusted only for the GitHub environment `production` of this repository, which allows deployments only from `main`; instance role `bbh-ec2` (SSM core + ECR read); security group with 80 and 443 only; IMDSv2 required; 30 GiB encrypted gp3 root volume |
+| Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). The team adds courts, prices and accounts through the Admin screens |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.
