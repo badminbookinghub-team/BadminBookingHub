@@ -260,5 +260,26 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | First Admin | D-20 follow-up | `npm run admin:create` with `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME`, `ADMIN_PHONE`; refused when an Admin already exists |
 | Serialising BR-39 | Not addressed | The role change locks every Admin row `FOR UPDATE` before counting |
 
+## D-29 Web foundation details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Router | Not named (PA3 "React, Vite") | `react-router` (declarative `Routes`), the de facto React router |
+| SCR-02 in module 14 | PROGRESS lists SCR-02 in module 15 | Built in module 14: the guards need a real target (zero-stub rule) |
+| Money format | BR-36 "VND without decimals"; ACs write "80,000 VND" (English text) | Shown as "80.000 VND": Vietnamese dot grouping, the "VND" code as in the ACs |
+| Messages not quoted | SCR-02 rows 2, 3, 8, 9 marked "proposed" | Used as written there. Also proposed: "Không thể kết nối tới máy chủ, vui lòng thử lại sau" (network), "Không tìm thấy trang" (unknown path) |
+| Breakpoints | §6.3 row 4: Player mobile 390 / desktop 1440; Staff/Admin collapse below 1024 px | Player bottom navigation below 768 px; Staff/Admin sidebar becomes a menu button below 1024 px |
+| Styling | Design tokens in §6.3 row 1 | Plain CSS with custom properties in `src/styles.css`; no UI library |
+| Session expiry in the SPA | NFR-16, AC-01.8 | Any 401 outside login and `/auth/me` turns the client into a Guest, so guarded screens redirect to SCR-02 |
+
+## D-30 Player screen details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Policy values on the screens | SCR-04 row 2 (window N, lead time), SCR-05 row 5 (current deadline M) need them; only `/admin/settings` existed | Added public `GET /booking-policy` (no-store) with the Player-visible values and the venue clock (`now`, `today`, `currentTime`). Policy values are not personal data. The server keeps enforcing every rule |
+| Phone on SCR-07 | Row 2 shows the phone; `/auth/me` had none | `/auth/me` and `/auth/login` return the caller's own `phone` |
+| Estimated price for a Guest | SCR-04 row 8 shows "Tạm tính"; the quote API is Player-only (spec 09) and holiday prices are server data | Players see the server quote; a Guest sees "Đăng nhập để xem giá và đặt sân". No client-side price formula |
+| Selection carried to SCR-05 | Not specified | URL query `?court=&date=&start=&end=`, so a reload keeps it; SCR-05 asks for a fresh quote |
+| Browsing beyond the window | SCR-04 row 2: browsing is not limited, selection is | Dates outside today … today + N are shown with "Ngoài thời gian đặt" and their slots are not selectable |
+| Messages | Not quoted in PA2 | Proposed: "Không thể đăng ký lúc này, vui lòng thử lại sau", "Không thể tải danh sách sân lúc này", "Khung giờ đã chọn có ô không trống", "Đăng nhập để xem giá và đặt sân", "Đã hủy đặt sân", "Bạn chưa có lịch đặt nào", "Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu." |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

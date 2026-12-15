@@ -202,12 +202,24 @@ This file holds project state outside the chat, so work survives context compact
   - Tests: 10 unit + 8 integration tests (S13-1 – S13-10): TC-F06-07 steps 1 – 9, AC-06.9 in an open session, two Admins demoting each other at once, the full deletion flow incl. a booking made after the request, old session → 401, email reusable after deletion.
   - Gate: format, lint, typecheck, unit (326 api + 1 web), integration (185), coverage (99.3 % lines) and build all pass.
 
-- [ ] **14 — Web foundation**
+- [x] **14 — Web foundation** (branch `feat/F01-FE-auth-shell`, spec `specs/14-web-foundation.md`)
   - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.
   - Requirements: NFR-08, NFR-09, NFR-10; BR-36; PA3 §6.1, §6.3.
+  - Done:
+    - `api/client.ts` (`ApiError`, network errors, 401 → Guest), `api/auth.ts`; `app/session.tsx` (`/auth/me`, login, logout, role homes); `RequireRole`, `GuestOnly`, `HomeRedirect`; route table in `app/AppRoutes.tsx` (`react-router`)
+    - `AppLayout` (skip link, Guest/Player top nav → bottom nav below 768 px, Staff/Admin sidebar → menu button below 1024 px), `TextField` / `PasswordField` / `CheckboxField` with `aria-describedby`, `focusFirstInvalid`, `Banner`, `Dialog` (native, Esc, focus return), `StatusBadge`, `usePageTitle`, `usePolling` (ADR-005), formatters, `i18n/vi.ts`, design tokens in `styles.css`
+    - **SCR-02 Log in moved here from module 15** (the guards need it; D-29), plus the 403 and 404 pages
+  - Tests: 27 web tests (S14-1 – S14-9) with a scripted fetch: client, formatting, guards for all three roles, SCR-02 A2 / A3 / A4 / E1 and success, shell navigation per role, field/dialog accessibility, polling with fake timers.
+  - Visual check: the built SPA served by `vite preview` against the real API, screenshots of SCR-02 at 1440 and 390 px; the password toggle was moved inside the field after the first screenshots showed misaligned widths, and the invalid-password outline selector was fixed.
+  - Gate: format, lint, typecheck, unit (326 api + 27 web), integration (185) and build all pass.
 
-- [ ] **15 — Web Player screens**
-  - SCR-01 Register, SCR-02 Log in, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
+- [x] **15 — Web Player screens** (branches `feat/F01-FE-auth-shell`, `feat/F03-F04-FE-booking-screens`, `feat/F05-BE-public-policy`, spec `specs/15-web-player.md`)
+  - SCR-01 Register, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request). SCR-02 was built in module 14.
+  - API additions (D-30): public `GET /booking-policy` (policy values + venue clock) and the caller's `phone` on `/auth/me` and `/auth/login`; 2 integration tests.
+  - Done: `api/player.ts`; screens in `screens/auth/RegisterScreen.tsx` and `screens/player/*`; venue clock from the server time; SCR-04 slot grid with keyboard arrows, range selection, live "Khung giờ này không còn trống" announcement, server quote for Players; SCR-05 price-change reconfirmation, rule banner with earliest start, SLOT_TAKEN back to SCR-04; SCR-06 tabs, quota bar, cancel dialog; SCR-07 deletion request and logout.
+  - Tests: 16 web tests (S15-1 – S15-8) on a scripted API.
+  - Visual check: Playwright (temporary, outside the repo) drove the built SPA against the real API at 1440 and 390 px through catalog → calendar → confirm → success → My Bookings → cancel → account. Fixed after review: calendar rows scrolled separately (now one shared scroll with sticky court names), "Đang chọn" wrapping, catalog summary separator, banner list indent. Test bookings were removed from the dev database afterwards.
+  - Gate: format, lint, typecheck, unit (326 api + 43 web), integration (187), coverage (98.7 % lines) and build all pass.
 
 - [ ] **16 — Web Staff screens**
   - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
