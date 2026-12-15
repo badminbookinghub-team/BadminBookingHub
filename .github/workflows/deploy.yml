@@ -1,0 +1,102 @@
+# NFR-14 / PA3 §3.5 deployment steps 1 – 6 (spec 18 §6, D-33).
+# Runs only after the CI workflow succeeded for a push to main (D-34), at the commit CI tested.
+# AWS access uses GitHub OIDC; there are no stored AWS keys. Repository variables:
+#   AWS_REGION, AWS_DEPLOY_ROLE_ARN, ECR_REGISTRY, EC2_INSTANCE_ID, APP_URL
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       contains(fromJSON('["main", "dev"]'), github.event.workflow_run.head_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      # PA3 steps 1 – 2: build both images at the tested commit and push them to ECR.
+      - name: Build and push images
+        run: |
+          for app in api web; do
+            docker build -f "deploy/${app}.Dockerfile" -t "${ECR_REGISTRY}/bbh-${app}:${SHA}" .
+            docker push "${ECR_REGISTRY}/bbh-${app}:${SHA}"
+          done
+
+      # PA3 step 3: SSM sends the Compose file and the deploy script, then runs steps 4 – 6 on EC2.
+      - name: Deploy through SSM
+        run: |
+          compose_b64=$(base64 -w0 deploy/docker-compose.prod.yml)
+          script_b64=$(base64 -w0 deploy/remote-deploy.sh)
+          params=$(jq -n \
+            --arg c "$compose_b64" --arg s "$script_b64" \
+            --arg tag "$SHA" --arg reg "$ECR_REGISTRY" --arg region "$AWS_REGION" \
+            '{commands: [
+               "set -euo pipefail",
+               "install -d -m 0755 /opt/bbh",
+               ("echo " + $c + " | base64 -d > /opt/bbh/docker-compose.prod.yml"),
+               ("echo " + $s + " | base64 -d > /opt/bbh/remote-deploy.sh"),
+               "chmod 0750 /opt/bbh/remote-deploy.sh",
+               ("/opt/bbh/remote-deploy.sh " + $tag + " " + $reg + " " + $region)
+             ], executionTimeout: ["900"]}')
+          command_id=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "BadminBookingHub ${SHA}" \
+            --parameters "$params" \
+            --query Command.CommandId --output text)
+          echo "SSM command: $command_id"
+          status=Pending
+          for _ in $(seq 1 90); do
+            sleep 10
+            status=$(aws ssm get-command-invocation --command-id "$command_id" \
+              --instance-id "$EC2_INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in
+              Pending | InProgress | Delayed) continue ;;
+              *) break ;;
+            esac
+          done
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text || true
+          echo "SSM status: $status"
+          test "$status" = Success
+
+      - name: Health check over HTTPS
+        run: |
+          for _ in $(seq 1 10); do
+            if curl -fsS "${APP_URL}/api/v1/health"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
