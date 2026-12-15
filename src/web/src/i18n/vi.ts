@@ -39,6 +39,49 @@ export const vi = {
     noAccount: 'Chưa có tài khoản?',
     registerLink: 'Đăng ký',
   },
+  register: {
+    title: 'Đăng ký tài khoản',
+    fullName: 'Họ và tên',
+    phone: 'Số điện thoại',
+    email: 'Email',
+    password: 'Mật khẩu',
+    passwordHint: 'Ít nhất 8 ký tự, gồm cả chữ và số',
+    consentBefore:
+      'Tôi đồng ý cho BadminBookingHub dùng họ tên, số điện thoại, email để quản lý đặt sân, theo ',
+    policyLink: 'Chính sách dữ liệu cá nhân',
+    policyTitle: 'Chính sách dữ liệu cá nhân',
+    policyText:
+      'BadminBookingHub chỉ thu thập họ tên, số điện thoại, email và lịch sử đặt sân để quản lý việc đặt sân. Bạn có thể yêu cầu xóa tài khoản; khi đó họ tên, số điện thoại và email sẽ bị xóa, lịch sử đặt sân được giữ lại không kèm dữ liệu cá nhân.',
+    close: 'Đóng',
+    submit: 'Đăng ký',
+    submitting: 'Đang đăng ký…',
+    fullNameRequired: 'Vui lòng nhập họ và tên', // SCR-01 row 2 (proposed)
+    emailRequired: 'Vui lòng nhập email', // SCR-01 row 4 (proposed)
+    passwordRequired: 'Vui lòng nhập mật khẩu', // SCR-01 row 5 (proposed)
+    phoneInvalid: 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0', // AC-01.10
+    consentRequired: 'Bạn cần đồng ý với chính sách dữ liệu cá nhân', // AC-01.2
+    serviceError: 'Không thể đăng ký lúc này, vui lòng thử lại sau', // D-30 (proposed)
+    haveAccount: 'Đã có tài khoản?',
+    successTitle: 'Tạo tài khoản thành công',
+    consentRecorded: 'Dữ liệu cá nhân: Đã ghi nhận đồng ý',
+    notLoggedIn: 'Bạn chưa đăng nhập. Hãy đăng nhập để đặt sân.',
+    goLogin: 'Đăng nhập',
+    goCourts: 'Xem danh sách sân',
+  },
+  account: {
+    title: 'Tài khoản',
+    info: 'Thông tin cá nhân',
+    fullName: 'Họ và tên',
+    phone: 'Số điện thoại',
+    email: 'Email',
+    deleteRequest: 'Yêu cầu xóa tài khoản',
+    dialogTitle: 'Gửi yêu cầu xóa tài khoản',
+    dialogText:
+      'Yêu cầu sẽ được gửi tới quản trị viên. Khi được duyệt, họ tên, số điện thoại và email của bạn sẽ bị xóa; lịch sử đặt sân được giữ lại không kèm dữ liệu cá nhân.',
+    send: 'Gửi yêu cầu',
+    sent: 'Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu.', // D-30 (proposed)
+    error: 'Không thể gửi yêu cầu lúc này, vui lòng thử lại sau',
+  },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
     home: 'Về trang chính',
