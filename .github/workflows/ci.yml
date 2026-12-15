@@ -1,7 +1,7 @@
 # NFR-14: every pull request targeting main runs lint, automated tests and production builds.
 # The trial environment (D-34) is deployed from main by the same workflow.
 # Integration tests run against a real PostgreSQL 16 service (PA3 ADR-001, PA4 §2.5).
-# Deployment to EC2 runs in deploy.yml after this workflow succeeds on main (module 18, D-34).
+# On a push to main, the deploy job calls deploy.yml after both checks pass (module 18, D-34).
 name: CI
 
 on:
@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only pull requests are cancelled by a newer run; a push run may be deploying.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -79,3 +80,12 @@ jobs:
 
       - name: Build web image
         run: docker build -f deploy/web.Dockerfile -t bbh-web:ci .
+
+  # NFR-14 / spec 18 §6: deploy the tested commit. The environment `production` only allows main.
+  deploy:
+    needs: [verify, docker-images]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

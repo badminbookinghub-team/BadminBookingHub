@@ -52,7 +52,7 @@ Only ports 80 and 443 are open in the security group; 22 is not needed (SSM).
 5. Install the nightly backup: `deploy/backup.sh` via cron at 02:30. It runs `pg_dump -Fc` into `/var/backups/bbh` and keeps 7 days (ADR-004 consequence).
 
 ## 6. Delivery (`.github/workflows/deploy.yml`, NFR-14)
-- Trigger: `workflow_run` of **CI** with `conclusion == success` on a push to `main`, plus a manual `workflow_dispatch`. A failing CI run therefore never deploys.
+- Trigger: a reusable workflow (`workflow_call`). The `deploy` job of **CI** calls it on a push to `main` (D-34), after `verify` and `docker-images` pass. A manual `workflow_dispatch` is also possible. A failing CI run therefore never deploys. (`workflow_run` was not used: it only fires for workflow files on the default branch.)
 - AWS access: OIDC with `aws-actions/configure-aws-credentials`. No static keys. Repository variables: `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `ECR_REGISTRY`, `EC2_INSTANCE_ID`, `APP_URL`.
 - Steps:
   1. Build both images at the CI-tested SHA and push them to ECR (PA3 steps 1 – 2).
