@@ -2,7 +2,7 @@
 # One-time EC2 host setup (spec 18 §5, PA3 §3.5). Run as root on Ubuntu 24.04 through SSM or a
 # console shell, from a checkout or a copy of the deploy/ folder:
 #   sudo ./ec2-bootstrap.sh
-# Requires /opt/bbh/.env (deploy/.env.prod.example) with BBH_DOMAIN and CERTBOT_EMAIL.
+# Requires /opt/bbh/.env (deploy/.env.prod.example) with BBH_DOMAIN (CERTBOT_EMAIL is optional).
 # Safe to run again: every step checks what is already there.
 set -euo pipefail
 
@@ -49,7 +49,6 @@ set -a
 . "$BBH_DIR/.env"
 set +a
 : "${BBH_DOMAIN:?BBH_DOMAIN missing in $BBH_DIR/.env}"
-: "${CERTBOT_EMAIL:?CERTBOT_EMAIL missing in $BBH_DIR/.env}"
 
 echo "== 2b. DuckDNS name (D-34, only when DUCKDNS_TOKEN is set)"
 if [ -n "${DUCKDNS_TOKEN:-}" ]; then
@@ -71,8 +70,14 @@ fi
 echo "== 3. Let's Encrypt certificate for $BBH_DOMAIN"
 if [ ! -f "/etc/letsencrypt/live/$BBH_DOMAIN/fullchain.pem" ]; then
   # The default site still serves /var/www/html on port 80 for the HTTP-01 challenge.
+  # CERTBOT_EMAIL is optional: without it Let's Encrypt sends no expiry notices.
+  if [ -n "${CERTBOT_EMAIL:-}" ]; then
+    account=(--email "$CERTBOT_EMAIL")
+  else
+    account=(--register-unsafely-without-email)
+  fi
   certbot certonly --webroot -w /var/www/html -d "$BBH_DOMAIN" \
-    --email "$CERTBOT_EMAIL" --agree-tos --non-interactive \
+    "${account[@]}" --agree-tos --non-interactive \
     --deploy-hook "systemctl reload nginx"
 fi
 systemctl enable --now certbot.timer

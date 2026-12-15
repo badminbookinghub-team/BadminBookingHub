@@ -64,7 +64,7 @@ jobs:
             --arg c "$compose_b64" --arg s "$script_b64" \
             --arg tag "$SHA" --arg reg "$ECR_REGISTRY" --arg region "$AWS_REGION" \
             '{commands: [
-               "set -euo pipefail",
+               "set -eu",
                "install -d -m 0755 /opt/bbh",
                ("echo " + $c + " | base64 -d > /opt/bbh/docker-compose.prod.yml"),
                ("echo " + $s + " | base64 -d > /opt/bbh/remote-deploy.sh"),
