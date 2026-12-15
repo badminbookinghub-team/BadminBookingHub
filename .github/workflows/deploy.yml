@@ -16,6 +16,8 @@ permissions:
 
 jobs:
   deploy:
+    # The trial stack is off when EC2_INSTANCE_ID is unset (trial-down.sh, D-37): skip, do not fail.
+    if: vars.EC2_INSTANCE_ID != ''
     runs-on: ubuntu-latest
     # One deployment at a time; a newer push waits instead of cancelling a running deployment.
     concurrency:

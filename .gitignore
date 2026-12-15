@@ -148,3 +148,13 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# design-taste-frontend skill: check profiles, screenshots and deal history (local only)
+.taste-skill/
+
+# Terraform (deploy/terraform, D-37): local state and secrets stay on the operator's machine
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+secrets.auto.tfvars

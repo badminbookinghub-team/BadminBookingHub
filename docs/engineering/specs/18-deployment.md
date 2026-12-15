@@ -51,6 +51,12 @@ Only ports 80 and 443 are open in the security group; 22 is not needed (SSM).
 4. Render `deploy/nginx.conf` to `/etc/nginx/sites-available/bbh`, disable the default site, then run `nginx -t` and reload.
 5. Install the nightly backup: `deploy/backup.sh` via cron at 02:30. It runs `pg_dump -Fc` into `/var/backups/bbh` and keeps 7 days (ADR-004 consequence).
 
+## 5a. Infrastructure as code (`deploy/terraform/`, D-37)
+- `base/`: ECR repositories with the 10-image lifecycle rule, the GitHub OIDC provider, the deploy role (trusted only for the `production` environment; ECR push, `ssm:SendCommand` on instances tagged `Project=bbh` with `AWS-RunShellScript`, `ssm:GetCommandInvocation`) and the instance role and profile `bbh-ec2`. Applied once and kept.
+- `trial/`: security group `bbh-web` (80 and 443 only), the Elastic IP, and the instance (Ubuntu 24.04, `c7i-flex.large`, 30 GiB encrypted gp3, IMDSv2 required). Its user data runs the steps of §5 without a shell on the host.
+- `trial-up.sh`: applies `trial`, sets the repository variables of §6, waits for the bootstrap through SSM, runs the Deploy workflow on `main`, creates the first Admin and runs `trial:config` (spec 21).
+- `trial-down.sh`: destroys `trial` and removes `EC2_INSTANCE_ID`; the deploy job is skipped while that variable is unset.
+
 ## 6. Delivery (`.github/workflows/deploy.yml`, NFR-14)
 - Trigger: a reusable workflow (`workflow_call`). The `deploy` job of **CI** calls it on a push to `main` (D-34), after `verify` and `docker-images` pass. A manual `workflow_dispatch` is also possible. A failing CI run therefore never deploys. (`workflow_run` was not used: it only fires for workflow files on the default branch.)
 - AWS access: OIDC with `aws-actions/configure-aws-credentials`. No static keys. Repository variables: `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `ECR_REGISTRY`, `EC2_INSTANCE_ID`, `APP_URL`.
