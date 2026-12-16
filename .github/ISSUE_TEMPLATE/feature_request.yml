@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose a capability that the current documents do not yet cover.
+title: '[Feature] '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project is built waterfall-first: code follows the documents in `docs/`.
+        A new capability therefore starts as a change to the requirements, not as code.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who is blocked today, and by what. Not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed capability
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Documents this would change
+      description: The SRS sections, schema tables, API contracts or screens affected.
+      placeholder: |
+        - SRS: a new FR after FR-34
+        - Schema: a column on `bookings`
+        - API: a new endpoint under /api/bookings
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Is this inside the agreed PA scope?
+      options:
+        - Inside scope — implements an existing requirement
+        - Outside scope — needs a scope change approved by the PM
+    validations:
+      required: true
