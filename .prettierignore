@@ -5,3 +5,5 @@ docs
 pa
 *.md
 package-lock.json
+# design-taste-frontend kit, copied as it is (spec 20)
+src/web/public/assets
