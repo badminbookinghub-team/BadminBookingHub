@@ -9,6 +9,7 @@ import {
   type Quote,
 } from '../../api/player';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { StatusBadge } from '../../components/StatusBadge';
 import { usePageTitle } from '../../components/usePageTitle';
 import { formatDate, formatDuration, formatVnd, fromMinutes, toMinutes } from '../../i18n/format';
@@ -94,25 +95,30 @@ export function ConfirmScreen() {
     const opens = fromMinutes(start - (policy?.checkInOpensBeforeMinutes ?? 15));
     const closes = fromMinutes(start + (policy?.checkInClosesAfterMinutes ?? 25));
     return (
-      <section className="page narrow">
-        <Banner kind="success" title={t.successTitle} />
-        <dl className="details">
-          <dt>{t.code}</dt>
-          <dd>
-            {booking.code} <StatusBadge status={booking.status} />
-          </dd>
-          <dt>{vi.calendar.court}</dt>
-          <dd>{booking.courtName}</dd>
-          <dt>{vi.calendar.date}</dt>
-          <dd>{formatDate(booking.date)}</dd>
-          <dt>{vi.calendar.time}</dt>
-          <dd>
-            {booking.startTime}–{booking.endTime}
-          </dd>
-          <dt>{t.total}</dt>
-          <dd>{formatVnd(booking.totalPriceVnd)}</dd>
-        </dl>
-        <p>{t.checkInReminder(opens, closes)}</p>
+      <section className="page narrow success-page">
+        <div className="ticket">
+          <Banner kind="success" title={t.successTitle} />
+          <dl className="ticket-facts">
+            <dt>{t.code}</dt>
+            <dd>
+              {booking.code} <StatusBadge status={booking.status} />
+            </dd>
+            <dt>{vi.calendar.court}</dt>
+            <dd>{booking.courtName}</dd>
+            <dt>{vi.calendar.date}</dt>
+            <dd>{formatDate(booking.date)}</dd>
+            <dt>{vi.calendar.time}</dt>
+            <dd className="ticket-time">
+              {booking.startTime}–{booking.endTime}
+            </dd>
+            <dt>{t.total}</dt>
+            <dd className="ticket-total">{formatVnd(booking.totalPriceVnd)}</dd>
+          </dl>
+          <p className="ticket-note">
+            <Icon name="clock" />
+            {t.checkInReminder(opens, closes)}
+          </p>
+        </div>
         <div className="actions">
           <Link className="button-primary" to="/my-bookings">
             {t.goMyBookings}
@@ -129,8 +135,11 @@ export function ConfirmScreen() {
     policy === null ? '6' : String(policy.cancellationDeadlineMinutes / 60).replace('.', ',');
 
   return (
-    <section className="page narrow">
-      <Link to={backTo}>← {t.back}</Link>
+    <section className="page confirm-page">
+      <Link className="back-link" to={backTo}>
+        <Icon name="chevronLeft" size={18} />
+        {t.back}
+      </Link>
       <h1>{t.title}</h1>
       {problem?.kind === 'rule' && (
         <Banner kind="error" title={problem.message}>
@@ -155,62 +164,66 @@ export function ConfirmScreen() {
       )}
       {quote === null && problem === null && <p role="status">{vi.loading}</p>}
       {quote !== null && (
-        <>
-          <h2>{t.info}</h2>
-          <dl className="details">
-            <dt>{vi.calendar.court}</dt>
-            <dd>{quote.courtName}</dd>
-            <dt>{vi.calendar.date}</dt>
-            <dd>{formatDate(quote.date)}</dd>
-            <dt>{vi.calendar.time}</dt>
-            <dd>
-              {quote.startTime}–{quote.endTime}
-            </dd>
-            <dt>{vi.calendar.duration}</dt>
-            <dd>{formatDuration(quote.durationMinutes)}</dd>
-          </dl>
-          <h2>{t.price}</h2>
-          <table className="breakdown">
-            <tbody>
-              {quote.breakdown.map((line) => (
-                <tr key={line.startTime}>
-                  <th scope="row">
-                    {line.startTime}–{line.endTime} · {t.band[line.band]}
+        <div className="confirm-layout">
+          <div className="ticket">
+            <h2 className="visually-hidden">{t.info}</h2>
+            <dl className="ticket-facts">
+              <dt>{vi.calendar.date}</dt>
+              <dd className="ticket-date">{formatDate(quote.date)}</dd>
+              <dt>{vi.calendar.time}</dt>
+              <dd className="ticket-time">
+                {quote.startTime}–{quote.endTime}
+              </dd>
+              <dt>{vi.calendar.court}</dt>
+              <dd className="ticket-court">{quote.courtName}</dd>
+              <dt>{vi.calendar.duration}</dt>
+              <dd>{formatDuration(quote.durationMinutes)}</dd>
+            </dl>
+          </div>
+          <div className="panel price-panel">
+            <h2>{t.price}</h2>
+            <table className="breakdown">
+              <tbody>
+                {quote.breakdown.map((line) => (
+                  <tr key={line.startTime}>
+                    <th scope="row" className={`band-line band-line-${line.band.toLowerCase()}`}>
+                      {line.startTime}–{line.endTime} · {t.band[line.band]}
+                    </th>
+                    <td>
+                      {line.blocks} × {formatVnd(line.hourlyRateVnd / 2)}
+                    </td>
+                    <td>{formatVnd(line.amountVnd)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colSpan={2}>
+                    {t.total}
                   </th>
                   <td>
-                    {line.blocks} × {formatVnd(line.hourlyRateVnd / 2)}
+                    <strong>{formatVnd(changed?.current ?? quote.totalPriceVnd)}</strong>
                   </td>
-                  <td>{formatVnd(line.amountVnd)}</td>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" colSpan={2}>
-                  {t.total}
-                </th>
-                <td>
-                  <strong>{formatVnd(changed?.current ?? quote.totalPriceVnd)}</strong>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-          <Banner kind="info" title={t.policyTitle}>
-            <ul>
-              <li>{t.priceFixed}</li>
-              <li>{t.cancelRule(deadlineHours)}</li>
-              <li>{t.payAtVenue}</li>
-            </ul>
-          </Banner>
-          <button
-            type="button"
-            className="button-primary"
-            disabled={busy}
-            onClick={() => void confirm(changed?.current ?? quote.totalPriceVnd)}
-          >
-            {busy ? t.submitting : changed === null ? t.submit : t.confirmNew}
-          </button>
-        </>
+              </tfoot>
+            </table>
+            <Banner kind="info" title={t.policyTitle}>
+              <ul>
+                <li>{t.priceFixed}</li>
+                <li>{t.cancelRule(deadlineHours)}</li>
+                <li>{t.payAtVenue}</li>
+              </ul>
+            </Banner>
+            <button
+              type="button"
+              className="button-primary"
+              disabled={busy}
+              onClick={() => void confirm(changed?.current ?? quote.totalPriceVnd)}
+            >
+              {busy ? t.submitting : changed === null ? t.submit : t.confirmNew}
+            </button>
+          </div>
+        </div>
       )}
     </section>
   );

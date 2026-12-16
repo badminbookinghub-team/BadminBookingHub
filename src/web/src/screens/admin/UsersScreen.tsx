@@ -151,7 +151,7 @@ export function UsersScreen() {
                   <td data-label={t.phone}>{u.phone}</td>
                   <td data-label={t.role}>{t.roles[u.role]}</td>
                   <td data-label={vi.admin.actions}>
-                    <span>
+                    <div className="row-actions">
                       <button
                         type="button"
                         className="button-secondary"
@@ -163,7 +163,7 @@ export function UsersScreen() {
                       >
                         {t.changeRole}
                       </button>
-                    </span>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -194,7 +194,7 @@ export function UsersScreen() {
                   <td data-label={t.requestedAt}>{formatInstant(r.requestedAt)}</td>
                   <td data-label={t.activeBookings}>{r.activeBookings}</td>
                   <td data-label={vi.admin.actions}>
-                    <span>
+                    <div className="row-actions">
                       <button
                         type="button"
                         className="button-danger"
@@ -206,7 +206,7 @@ export function UsersScreen() {
                       >
                         {t.approve}
                       </button>
-                    </span>
+                    </div>
                   </td>
                 </tr>
               ))}

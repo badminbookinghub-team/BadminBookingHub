@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client';
 import { playerApi, type AvailabilityView, type PublicPolicy, type Quote } from '../../api/player';
 import { useSession } from '../../app/session';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { usePageTitle } from '../../components/usePageTitle';
 import { usePolling } from '../../components/usePolling';
 import {
@@ -251,7 +252,7 @@ export function AvailabilityScreen() {
               changeDate(addDays(date, -7));
             }}
           >
-            ‹
+            <Icon name="chevronLeft" />
           </button>
           <ul>
             {week.map((d) => {
@@ -282,12 +283,12 @@ export function AvailabilityScreen() {
               changeDate(addDays(date, 7));
             }}
           >
-            ›
+            <Icon name="chevronRight" />
           </button>
         </div>
       )}
       {date !== null && (
-        <p className="muted">
+        <p className="date-display">
           {formatDate(date)}
           {policy !== null && !bookable && ` · ${t.outsideWindow}`}
         </p>
@@ -298,13 +299,19 @@ export function AvailabilityScreen() {
           <span className="slot-swatch available" aria-hidden="true" /> {t.available}
         </li>
         <li>
-          <span className="slot-swatch booked" aria-hidden="true" /> {t.booked}
+          <span className="slot-swatch booked" aria-hidden="true">
+            <Icon name="x" size={12} />
+          </span>{' '}
+          {t.booked}
         </li>
         <li>
           <span className="slot-swatch closed" aria-hidden="true" /> {t.closed}
         </li>
         <li>
-          <span className="slot-swatch selected" aria-hidden="true" /> {t.selected}
+          <span className="slot-swatch selected" aria-hidden="true">
+            <Icon name="check" size={12} />
+          </span>{' '}
+          {t.selected}
         </li>
       </ul>
 
@@ -369,6 +376,8 @@ export function AvailabilityScreen() {
                       >
                         <span className="slot-time">{s.start}</span>
                         <span className="slot-word">{word}</span>
+                        {isSelected && <Icon name="check" size={16} />}
+                        {!isSelected && s.status === 'BOOKED' && <Icon name="x" size={16} />}
                       </button>
                     );
                   })}
@@ -385,13 +394,13 @@ export function AvailabilityScreen() {
         {chosen === null ? (
           <p className="muted">{t.nothingSelected}</p>
         ) : (
-          <dl className="details compact">
+          <dl className="details compact selection-facts">
             <dt>{t.court}</dt>
             <dd>{chosen.courtName}</dd>
             <dt>{t.date}</dt>
             <dd>{date === null ? '' : formatDate(date)}</dd>
             <dt>{t.time}</dt>
-            <dd>
+            <dd className="selection-time">
               {chosen.startTime}–{chosen.endTime}
             </dd>
             <dt>{t.duration}</dt>
@@ -414,6 +423,7 @@ export function AvailabilityScreen() {
           onClick={onContinue}
         >
           {t.continue}
+          <Icon name="arrowRight" size={18} />
         </button>
       </aside>
     </section>

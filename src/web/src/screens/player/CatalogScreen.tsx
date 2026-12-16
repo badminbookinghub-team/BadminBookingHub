@@ -2,9 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { playerApi, type CatalogCourt } from '../../api/player';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { usePageTitle } from '../../components/usePageTitle';
 import { formatVnd } from '../../i18n/format';
 import { vi } from '../../i18n/vi';
+
+/**
+ * Stand-in photographs of the Penpot court cards (spec 22 §5): illustrations, not photographs of
+ * these courts, so they carry no alternative text. Courts take them in catalog order.
+ */
+const PHOTOS = ['court-hall-blue', 'court-four-players', 'shuttle-net'] as const;
+const photoOf = (index: number): string => PHOTOS[index % PHOTOS.length] ?? PHOTOS[0];
 
 type State =
   | { readonly kind: 'loading' }
@@ -49,58 +57,86 @@ export function CatalogScreen() {
       {state.kind === 'ready' && state.courts.length === 0 && <p>{t.empty}</p>}
       {state.kind === 'ready' && state.courts.length > 0 && (
         <>
-          <p className="muted">
-            {t.count(state.courts.length)} · {t.priceNote}
+          <p className="page-meta">
+            <strong>{t.count(state.courts.length)}</strong>
+            <span>
+              <Icon name="info" size={18} />
+              {t.priceNote}
+            </span>
           </p>
           <ul className="card-grid">
-            {state.courts.map((court) => (
-              <li key={court.id} className="card">
-                <div className="card-head">
-                  <h2>{court.name}</h2>
+            {state.courts.map((court, index) => (
+              <li key={court.id} className="card court-card">
+                <div className="card-photo">
+                  <img
+                    src={`/assets/img/${photoOf(index)}-800.webp`}
+                    alt=""
+                    width={800}
+                    height={530}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="tag">{court.surfaceType}</span>
                 </div>
-                <dl className="details compact">
-                  <dt>{t.location}</dt>
-                  <dd>
-                    {court.location} · {t.capacity(court.capacity)}
-                  </dd>
-                  <dt>{t.hours}</dt>
-                  <dd>
-                    {court.openTime} – {court.closeTime}
-                  </dd>
-                </dl>
-                <table className="rates">
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t.normal}</th>
-                      <td>
-                        {formatVnd(court.rates.normal)}
-                        {t.perHour}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t.peak}</th>
-                      <td>
-                        {formatVnd(court.rates.peak)}
-                        {t.perHour}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t.weekend}</th>
-                      <td>
-                        {formatVnd(court.rates.weekend)}
-                        {t.perHour}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <Link
-                  className="button-primary"
-                  to={`/availability?court=${encodeURIComponent(court.id)}`}
-                  aria-label={`${t.viewAvailability} ${court.name}`}
-                >
-                  {t.viewAvailability}
-                </Link>
+                <div className="card-body">
+                  <h2>{court.name}</h2>
+                  <dl className="facts">
+                    <dt className="visually-hidden">{t.location}</dt>
+                    <dd>
+                      <Icon name="pin" size={18} />
+                      {court.location}
+                    </dd>
+                    <dt className="visually-hidden">{t.capacityLabel}</dt>
+                    <dd>
+                      <Icon name="users" size={18} />
+                      {t.capacity(court.capacity)}
+                    </dd>
+                    <dt className="visually-hidden">{t.hours}</dt>
+                    <dd>
+                      <Icon name="clock" size={18} />
+                      {court.openTime} – {court.closeTime}
+                    </dd>
+                  </dl>
+                  <table className="rates">
+                    <tbody>
+                      <tr>
+                        <th scope="row">
+                          <span className="band band-normal">{t.normal}</span>
+                        </th>
+                        <td>
+                          {formatVnd(court.rates.normal)}
+                          {t.perHour}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">
+                          <span className="band band-peak">{t.peak}</span>
+                        </th>
+                        <td>
+                          {formatVnd(court.rates.peak)}
+                          {t.perHour}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">
+                          <span className="band band-weekend">{t.weekend}</span>
+                        </th>
+                        <td>
+                          {formatVnd(court.rates.weekend)}
+                          {t.perHour}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <Link
+                    className="button-secondary"
+                    to={`/availability?court=${encodeURIComponent(court.id)}`}
+                    aria-label={`${t.viewAvailability} ${court.name}`}
+                  >
+                    {t.viewAvailability}
+                    <Icon name="arrowRight" size={18} />
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

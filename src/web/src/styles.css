@@ -1,35 +1,44 @@
 /*
- * Design tokens. Colours from the landing page's dealt palette (spec 20, D-35: cool-white-slate);
- * text and control contrast stay at or above PA3 §6.3 row 1 (body 4.5:1, controls 3:1).
- * Sizes in rem (§6.3 row 4).
+ * Design tokens of the Penpot file "UI/UX" (spec 22, D-38): paper, ink, court green for actions,
+ * lime only for the selected range and the ticket, clay for Peak and sky for Weekend.
+ * One typeface, JetBrains Mono, so times and prices line up in columns.
+ * Text and control contrast stay at or above PA3 §6.3 row 1 (body 4.5:1, controls 3:1); sizes in rem.
  */
 :root {
-  --color-primary: #0d7480;
-  --color-primary-dark: #0a5c66;
-  --color-primary-tint: #e2f0f1;
-  --color-text: #1f3038;
-  --color-secondary: #56646b;
-  --color-border: #7b888e;
-  --color-line: #dbe2e5;
-  --color-surface: #ffffff;
-  --color-ground: #f7f9fa;
-  --color-muted: #ecf0f2;
-  --color-ink-panel: #1f3038;
-  --color-ink-panel-2: #2c3c44;
-  --color-on-ink: #f7f9fa;
-  --color-on-ink-muted: #b9c2c6;
-  --color-error: #b42318;
-  --color-error-bg: #fdecea;
-  --color-warning: #8a4a0b;
-  --color-warning-bg: #fdf3e1;
-  --color-info: #0a5c66;
-  --color-info-bg: #e2f0f1;
-  --color-success: #17633a;
-  --color-success-bg: #e3f4ea;
+  --paper: #f4f5ee;
+  --surface: #ffffff;
+  --sunk: #e9ebe1;
+  --line: #d5d9cc;
+  --border: #7a857c;
+  --ink: #0f1f17;
+  --ink-2: #4a5850;
+  --muted: #5f6a63;
+  --court: #0f5c3a;
+  --court-dark: #0a4129;
+  --court-tint: #ddebe2;
+  --lime: #d4f65b;
+  --lime-deep: #b7dd2e;
+  --clay: #a23f16;
+  --clay-tint: #fae8de;
+  --sky: #1d5fa8;
+  --sky-tint: #e1ecf7;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --warn: #8a4a0b;
+  --warn-bg: #fdf1dc;
+  --ok: #17633a;
+  --ok-bg: #e2f2e7;
+  --ink-panel: #0f1f17;
+  --ink-panel-2: #1d3028;
+  --on-ink: #f4f5ee;
+  --on-ink-muted: #aab4ad;
+
+  --radius-sm: 0.375rem;
   --radius: 0.625rem;
-  --radius-lg: 0.875rem;
-  --shadow-card: 0 1px 2px rgb(31 48 56 / 6%), 0 4px 16px rgb(31 48 56 / 5%);
-  --shadow-lift: 0 2px 4px rgb(31 48 56 / 8%), 0 10px 24px rgb(31 48 56 / 8%);
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(15 31 23 / 5%);
+  --shadow-lift: 0 2px 4px rgb(15 31 23 / 6%), 0 12px 28px rgb(15 31 23 / 8%);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -37,20 +46,20 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  --control-height: 2.5rem;
-  --sidebar-width: 15rem;
-  font-family:
-    Nunito,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  color: var(--color-text);
-  background: var(--color-ground);
+  --space-12: 3rem;
+  --control-height: 2.75rem;
+  --sidebar-width: 15.5rem;
+  --header-height: 4.5rem;
+  /* The decorative grid (spec 22 §2): 48 px cells whose lines meet the 16 px and 64 px margins. */
+  --grid-cell: 3rem;
+  --grid-line: rgb(15 31 23 / 6%);
+
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 100%;
+  color: var(--ink);
+  background-color: var(--paper);
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 *,
@@ -61,30 +70,44 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-position: 1rem 1rem;
+  background-attachment: fixed;
 }
 
 h1 {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  margin: 0 0 var(--space-4);
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0 0 var(--space-6);
 }
 
 h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.125rem;
+  font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.3;
   margin: 0 0 var(--space-3);
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--court);
+  text-underline-offset: 0.2em;
+}
+
+.icon {
+  flex: none;
 }
 
 /* Visible focus: 3 px ring with a 2 px gap, never removed (§6.3 row 2). */
 :focus-visible {
-  outline: 3px solid var(--color-text);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -103,8 +126,8 @@ a {
   top: -10rem;
   z-index: 100;
   padding: var(--space-2) var(--space-3);
-  background: var(--color-text);
-  color: #fff;
+  background: var(--ink);
+  color: var(--paper);
   border-radius: var(--radius);
 }
 
@@ -113,7 +136,7 @@ a {
 }
 
 main {
-  padding: var(--space-8) var(--space-6) calc(var(--space-8) * 1.5);
+  padding: var(--space-12) var(--space-12) var(--space-12);
 }
 
 main:focus {
@@ -121,24 +144,28 @@ main:focus {
 }
 
 .page {
-  max-width: 72rem;
+  max-width: 84rem;
   margin: 0 auto;
 }
 
-/* Sign-in, registration: one form on a card (SCR-01, SCR-02). */
+.page.wide {
+  max-width: 90rem;
+}
+
+/* Sign-in, registration and success: one card (SCR-01, SCR-02). */
 .page.narrow {
   max-width: 30rem;
-  margin-top: var(--space-4);
   padding: var(--space-8);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
 
-.page.narrow .button-primary {
+.page.narrow > .button-primary,
+.page.narrow form .button-primary {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 3rem;
 }
 
 .stack {
@@ -147,28 +174,32 @@ main:focus {
   gap: var(--space-4);
 }
 
-/* Navigation */
-/* The brand goes back to the landing page (a full page load: "/" is not part of the application). */
+.muted {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ Brand and navigation */
 .brand {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: 2.75rem;
-  gap: var(--space-2);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* The landing page's arc mark (spec 20). */
-.brand::before {
-  content: '';
-  width: 1.25rem;
-  height: 1.25rem;
-  background: var(--color-primary);
-  mask: url('/favicon.svg') center / contain no-repeat;
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: var(--lime);
+  color: var(--ink);
 }
 
 .public-header {
@@ -176,14 +207,22 @@ main:focus {
   top: 0;
   z-index: 20;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 4rem;
-  padding: var(--space-2) var(--space-6);
+  align-items: stretch;
+  gap: var(--space-12);
+  min-height: var(--header-height);
+  padding: 0 var(--space-12);
   /* No backdrop-filter: it would become the containing block of the fixed bottom nav (below 768 px). */
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-line);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.public-header .brand {
+  align-self: center;
+}
+
+.top-nav {
+  display: flex;
+  flex: 1;
 }
 
 .top-nav ul,
@@ -195,104 +234,174 @@ main:focus {
 
 .top-nav ul {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
-.top-nav a,
-.sidebar a {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  color: var(--color-text);
-  font-weight: 500;
+.top-nav a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition:
-    background-color 160ms var(--ease),
-    color 160ms var(--ease);
+    color 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+
+.top-nav a .icon {
+  display: none;
 }
 
 .top-nav a:hover {
-  background: var(--color-muted);
+  color: var(--ink);
 }
 
 .top-nav a.active {
-  background: var(--color-primary-tint);
-  color: var(--color-primary-dark);
+  color: var(--ink);
+  border-bottom-color: var(--court);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.sidebar a {
-  color: var(--color-on-ink-muted);
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--court-tint);
+  color: var(--court);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.sidebar a:hover {
-  background: var(--color-ink-panel-2);
-  color: var(--color-on-ink);
-}
-
-.sidebar a.active {
-  background: var(--color-ink-panel-2);
-  color: var(--color-on-ink);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 #5fc3cd;
-}
-
-.sidebar :focus-visible {
-  outline-color: var(--color-on-ink);
-}
-
+/* Staff and Admin: a dark sidebar the full height of the window (Penpot pages 05 and 06). */
 .layout-backoffice {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .backoffice-header {
-  grid-column: 1 / -1;
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 4rem;
-  padding: var(--space-2) var(--space-6);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-line);
+  display: none;
 }
 
 .sidebar {
   position: sticky;
-  top: 4rem;
-  height: calc(100vh - 4rem);
+  top: 0;
+  height: 100vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-3);
-  background: var(--color-ink-panel);
-  color: var(--color-on-ink);
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-2);
+  background: var(--ink-panel);
+  color: var(--on-ink);
+}
+
+/*
+ * One column for the mark and the icons (centre 32 px) and one for every label (56 px), as on
+ * Penpot pages 05 – 07: the 8 px sidebar padding, then 8 px to the mark, 12 px to each nav icon.
+ */
+.sidebar .brand {
+  gap: var(--space-2);
+  margin: 0 var(--space-2) var(--space-6);
+  padding: 0;
+  color: var(--on-ink);
+}
+
+.sidebar .brand:hover {
+  background: none;
 }
 
 .sidebar ul {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
-.sidebar .button-secondary {
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--on-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease);
+}
+
+.sidebar li a .icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.sidebar a:hover {
+  background: var(--ink-panel-2);
+}
+
+.sidebar a.active {
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--lime);
+}
+
+.sidebar-user {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 var(--space-2);
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--ink-panel-2);
+}
+
+.sidebar-user p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.sidebar-user span {
+  color: var(--on-ink-muted);
+  font-size: 0.75rem;
+}
+
+.sidebar .button-ghost {
+  justify-content: flex-start;
+  gap: 0.875rem;
+  padding-left: 0.375rem;
+  color: var(--on-ink);
+}
+
+.sidebar .button-ghost:hover {
   background: transparent;
-  color: var(--color-on-ink);
-  border-color: #6f7f86;
+  text-decoration: underline;
 }
 
-.sidebar .button-secondary:hover {
-  background: var(--color-ink-panel-2);
-}
-
-/* Controls */
+/* ------------------------------------------------------------------ Controls */
 button,
 input,
 select,
@@ -305,10 +414,11 @@ select,
 textarea {
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 0.9375rem;
   transition:
     border-color 160ms var(--ease),
     box-shadow 160ms var(--ease);
@@ -317,20 +427,25 @@ textarea {
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: var(--color-text);
+  border-color: var(--ink);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgb(13 116 128 / 18%);
+  border-color: var(--court);
+  box-shadow: 0 0 0 3px rgb(15 92 58 / 18%);
 }
 
 input[aria-invalid='true'],
 input.input-invalid,
 .input-invalid input {
-  border: 2px solid var(--color-error);
+  border: 2px solid var(--error);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--court);
 }
 
 .button-primary,
@@ -341,57 +456,52 @@ input.input-invalid,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: var(--control-height);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-6);
   border-radius: var(--radius);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
   transition:
     background-color 160ms var(--ease),
     border-color 160ms var(--ease),
-    box-shadow 160ms var(--ease),
+    color 160ms var(--ease),
     transform 120ms var(--ease);
-}
-
-/* Buttons step up on hover and press on click (spec 20 §3). */
-:is(.button-primary, .button-secondary, .button-danger, .menu-button):not(:disabled):hover {
-  transform: translateY(-1px);
 }
 
 :is(.button-primary, .button-secondary, .button-danger, .button-ghost, .menu-button):not(
     :disabled
   ):active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.98);
 }
 
 .button-primary {
-  background: var(--color-primary);
+  background: var(--court);
   color: #fff;
-  box-shadow: 0 1px 2px rgb(13 116 128 / 25%);
 }
 
 .button-primary:hover {
-  background: var(--color-primary-dark);
-  box-shadow: 0 4px 12px rgb(13 116 128 / 25%);
+  background: var(--court-dark);
 }
 
 .button-secondary,
 .menu-button {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-color: var(--color-border);
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .button-secondary:hover,
 .menu-button:hover {
-  border-color: var(--color-text);
-  background: var(--color-ground);
+  background: var(--sunk);
 }
 
 .button-danger {
-  background: var(--color-error);
+  background: var(--error);
   color: #fff;
 }
 
@@ -401,35 +511,63 @@ input.input-invalid,
 
 .button-ghost {
   background: transparent;
-  color: var(--color-primary);
+  color: var(--court);
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
 }
 
 .button-ghost:hover {
-  background: var(--color-primary-tint);
+  background: var(--court-tint);
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
-  box-shadow: none;
+  background: var(--sunk);
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--court);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .field label {
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: 700;
+  font-size: 0.8125rem;
 }
 
 .field-checkbox {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .field-checkbox input {
@@ -442,6 +580,7 @@ button:disabled {
 .field-checkbox label {
   flex: 1;
   font-weight: 400;
+  font-size: 0.875rem;
 }
 
 .field-checkbox .field-error {
@@ -450,8 +589,15 @@ button:disabled {
 
 .field-error {
   margin: 0;
-  color: var(--color-error);
-  font-size: 0.9375rem;
+  color: var(--error);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.field-hint {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 /* The show/hide toggle sits inside the field, so the field keeps the full width (SCR-01, SCR-02). */
@@ -461,7 +607,7 @@ button:disabled {
 
 .password-row input {
   width: 100%;
-  padding-right: 9rem;
+  padding-right: 9.5rem;
 }
 
 .password-row .button-ghost {
@@ -469,21 +615,25 @@ button:disabled {
   top: 50%;
   right: var(--space-1);
   transform: translateY(-50%);
-  min-height: 2rem;
+  min-height: 2.25rem;
   padding: var(--space-1) var(--space-2);
-  white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
+/* ------------------------------------------------------------------ Feedback */
 /* Banners: icon + title, never colour alone (§6.3 row 1). */
 .banner {
   display: flex;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   margin-bottom: var(--space-4);
   border-radius: var(--radius);
-  border: 1px solid currentColor;
-  border-left-width: 4px;
+  font-size: 0.875rem;
+}
+
+.banner-icon {
+  display: flex;
+  padding-top: 1px;
 }
 
 .banner p {
@@ -494,137 +644,225 @@ button:disabled {
   font-weight: 700;
 }
 
+.banner-body {
+  margin-top: var(--space-2);
+  color: var(--ink);
+}
+
+.banner-body .button-secondary {
+  margin-top: var(--space-3);
+}
+
+.banner ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+}
+
+.banner ul li + li {
+  margin-top: var(--space-1);
+}
+
 .banner-error {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .banner-warning {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 .banner-info {
-  background: var(--color-info-bg);
-  color: var(--color-info);
+  background: var(--court-tint);
+  color: var(--court);
 }
 
 .banner-success {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--ok-bg);
+  color: var(--ok);
 }
 
-/* Status badges as text (§6.3 row 1). */
+.note-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.8125rem;
+}
+
+/* Status chips: icon + word (§6.3 row 1). */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  vertical-align: middle;
 }
 
-.badge::before {
-  content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: currentColor;
+.badge-booked {
+  color: var(--court);
+  background: var(--court-tint);
 }
 
-.badge-booked,
 .badge-pending_payment {
-  color: var(--color-info);
-  background: var(--color-info-bg);
+  color: var(--sky);
+  background: var(--sky-tint);
 }
 
-.badge-checked_in,
+.badge-checked_in {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
 .badge-completed {
-  color: var(--color-success);
-  background: var(--color-success-bg);
+  color: var(--ink-2);
+  background: var(--sunk);
 }
 
-.badge-cancelled,
+.badge-cancelled {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
 .badge-no_show {
-  color: var(--color-error);
-  background: var(--color-error-bg);
+  color: var(--warn);
+  background: var(--warn-bg);
 }
 
+/* Price bands (Penpot "Khung giá"): clay for Peak, sky for Weekend. */
+.band {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.band-normal {
+  background: var(--sunk);
+  color: var(--ink-2);
+}
+
+.band-peak {
+  background: var(--clay-tint);
+  color: var(--clay);
+}
+
+.band-weekend {
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ Dialogs */
 .dialog {
-  max-width: min(32rem, calc(100vw - 2rem));
+  width: min(32rem, calc(100vw - 2rem));
   border: none;
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  color: var(--color-text);
-  box-shadow: 0 24px 64px rgb(31 48 56 / 28%);
+  padding: var(--space-8);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgb(15 31 23 / 30%);
 }
 
 .dialog::backdrop {
-  background: rgb(31 48 56 / 55%);
-  backdrop-filter: blur(2px);
+  background: rgb(15 31 23 / 55%);
+}
+
+.dialog h2 {
+  font-size: 1.25rem;
 }
 
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  margin-top: var(--space-4);
+  margin-top: var(--space-6);
 }
 
-/* Shared content blocks (modules 15 – 17) */
-.page.wide {
-  max-width: 90rem;
-}
-
-.muted {
-  color: var(--color-secondary);
-}
-
-.field-hint {
-  margin: var(--space-1) 0 0;
-  color: var(--color-secondary);
-  font-size: 0.9375rem;
-}
-
-.link-button {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-primary);
-  text-decoration: underline;
-  cursor: pointer;
-  font: inherit;
-}
-
+/* ------------------------------------------------------------------ Shared content blocks */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
 .details {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-2) var(--space-6);
   margin: 0 0 var(--space-4);
+  font-size: 0.9375rem;
 }
 
 .details dt {
-  color: var(--color-secondary);
+  color: var(--muted);
 }
 
 .details dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .details.compact {
+  gap: var(--space-1) var(--space-4);
   margin-bottom: var(--space-3);
+}
+
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-8);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.page-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
 }
 
 .card-grid,
@@ -633,11 +871,11 @@ button:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 .card-grid {
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
 }
 
 .card {
@@ -645,54 +883,97 @@ button:disabled {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition:
-    transform 200ms var(--ease),
-    box-shadow 200ms var(--ease);
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
-}
-
-.card .actions {
-  margin-top: auto;
-  padding-top: var(--space-2);
 }
 
 .card p {
   margin: 0;
 }
 
-.card .button-primary,
-.card .button-danger {
-  align-self: flex-start;
-}
-
 .card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .card-head h2 {
   margin: 0;
-  font-size: 1.25rem;
 }
 
-.tag {
-  padding: 0.125rem 0.625rem;
-  border-radius: 999px;
-  background: var(--color-muted);
-  color: var(--color-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
+/* SCR-03 court cards: the photograph is cropped to its frame, never stretched (object-fit). */
+.court-card {
+  padding: 0;
+  overflow: hidden;
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.court-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.card-photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--sunk);
+}
+
+.card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-photo .tag {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.card-body h2 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.facts .icon {
+  color: var(--ink-2);
+}
+
+.card-body > .button-secondary {
+  margin-top: auto;
 }
 
 .rates,
@@ -710,139 +991,185 @@ button:disabled {
   font-weight: 400;
 }
 
-.rates {
-  border-top: 1px solid var(--color-line);
-}
-
-.rates tr + tr {
-  border-top: 1px solid var(--color-line);
-}
-
 .rates td {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.rates td,
+.breakdown {
+  font-size: 0.875rem;
+}
+
 .breakdown td {
   text-align: right;
-}
-
-.breakdown tbody tr {
-  border-bottom: 1px solid var(--color-line);
-}
-
-.breakdown td {
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   padding-left: var(--space-3);
 }
 
+.breakdown tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.band-line {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.band-line-peak {
+  color: var(--clay);
+}
+
+.band-line-weekend {
+  color: var(--sky);
+}
+
 .breakdown tfoot th,
 .breakdown tfoot td {
-  padding-top: var(--space-3);
-  font-size: 1.125rem;
+  padding-top: var(--space-4);
+  font-size: 1rem;
   font-weight: 700;
 }
 
-.note-warning {
-  color: var(--color-warning);
-  background: var(--color-warning-bg);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-}
-
-.empty {
-  padding: var(--space-8) var(--space-6);
-  text-align: center;
-  color: var(--color-secondary);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
+.breakdown tfoot td strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
 }
 
 .tabs,
 .court-tabs {
   display: flex;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-line);
+  gap: var(--space-8);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
 }
 
 .tabs [role='tab'],
 .court-tabs [role='tab'] {
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
   border: none;
   border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
   background: none;
-  color: var(--color-secondary);
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.875rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 160ms var(--ease);
 }
 
 .tabs [role='tab']:hover,
 .court-tabs [role='tab']:hover {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
-.tabs [aria-selected='true'],
-.court-tabs [aria-selected='true'] {
-  border-bottom-color: var(--color-primary);
-  color: var(--color-primary);
+.tabs [aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--court);
+}
+
+/* ------------------------------------------------------------------ SCR-06 My bookings */
+.booking-card h2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-weight: 400;
+}
+
+.booking-date {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.booking-time {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.booking-court {
+  font-size: 0.875rem;
+}
+
+.booking-price {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
+.booking-code {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.booking-card .button-danger {
+  background: var(--surface);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.booking-card .button-danger:hover {
+  background: var(--error-bg);
+}
+
 .quota {
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  max-width: 30rem;
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
 }
 
 .quota p {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--space-3);
+  font-size: 0.875rem;
 }
 
 .quota progress {
   width: 100%;
-  max-width: 24rem;
-  height: 0.625rem;
+  height: 0.5rem;
   appearance: none;
   border: none;
   border-radius: 999px;
-  background: var(--color-muted);
+  background: var(--sunk);
   overflow: hidden;
 }
 
 .quota progress::-webkit-progress-bar {
-  background: var(--color-muted);
+  background: var(--sunk);
 }
 
 .quota progress::-webkit-progress-value {
-  background: var(--color-primary);
+  background: var(--court);
   border-radius: 999px;
 }
 
 .quota progress::-moz-progress-bar {
-  background: var(--color-primary);
+  background: var(--court);
   border-radius: 999px;
 }
 
-/* SCR-04 calendar */
+/* ------------------------------------------------------------------ SCR-04 calendar */
+.date-display {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-6);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
 .week-strip {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .week-strip ul {
   display: flex;
   flex: 1;
-  gap: var(--space-1);
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -852,93 +1179,98 @@ button:disabled {
   flex: 1;
 }
 
+.week-strip > .button-secondary {
+  padding: 0 var(--space-3);
+  border-color: var(--line);
+}
+
 .day {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   padding: var(--space-2) 0;
-  border: 1px solid var(--color-line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.875rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
   transition:
     border-color 160ms var(--ease),
-    background-color 160ms var(--ease),
-    transform 120ms var(--ease);
+    background-color 160ms var(--ease);
 }
 
-.day strong,
-.day b {
-  font-size: 1.125rem;
+.day strong {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
 }
 
 .day:hover:not(.current) {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-}
-
-.day:active {
-  transform: scale(0.98);
+  border-color: var(--ink);
 }
 
 .day.current {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-  box-shadow: 0 4px 12px rgb(13 116 128 / 25%);
+  background: var(--lime);
+  border-color: var(--lime-deep);
 }
 
 .day.outside:not(.current) {
-  color: var(--color-secondary);
-  border-style: dashed;
+  background: var(--sunk);
+  border-color: transparent;
+  color: var(--muted);
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-6);
   list-style: none;
   margin: 0 0 var(--space-4);
   padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .legend li {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .slot-swatch {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 0.25rem;
-  border: 1px solid var(--color-border);
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.3125rem;
+  border: 1.5px solid var(--border);
 }
 
 /* The word in each slot says its state, so colour is never the only signal (NFR-08). */
 .slot-swatch.available,
 .slot.available {
-  background: var(--color-surface);
+  background: var(--surface);
 }
 
 .slot-swatch.booked,
 .slot.booked {
-  background: repeating-linear-gradient(-45deg, #e6ebee 0 4px, #f3f6f7 4px 8px);
+  background: repeating-linear-gradient(-45deg, var(--sunk) 0 6px, #f1f2ea 6px 12px);
+  border-color: transparent;
 }
 
 .slot-swatch.closed,
 .slot.closed {
-  background: #dde3e6;
+  background: transparent;
+  border-style: dashed;
 }
 
 .slot-swatch.selected,
 .slot.selected {
-  background: var(--color-primary);
+  background: var(--lime);
+  border-color: var(--lime-deep);
 }
 
 .court-tabs {
@@ -948,14 +1280,13 @@ button:disabled {
 .calendar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
   margin-bottom: var(--space-6);
   overflow-x: auto;
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 /* All courts share one grid span (D-24), so the rows scroll together and stay aligned. */
@@ -963,31 +1294,47 @@ button:disabled {
   width: max-content;
 }
 
+.court-row + .court-row {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
 .court-label {
   position: sticky;
   left: 0;
   width: max-content;
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   padding-right: var(--space-2);
-  background: var(--color-surface);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  background: var(--surface);
+}
+
+.court-label strong {
+  font-size: 1.25rem;
+  color: var(--ink);
+  letter-spacing: -0.02em;
 }
 
 .slots {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .slot {
-  flex: 0 0 4.75rem;
+  position: relative;
+  flex: 0 0 6.75rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  min-height: 3.25rem;
-  padding: var(--space-1);
-  border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
-  color: var(--color-text);
+  gap: 0.125rem;
+  min-height: 4rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-align: left;
   cursor: pointer;
   transition:
     border-color 140ms var(--ease),
@@ -995,28 +1342,32 @@ button:disabled {
     transform 120ms var(--ease);
 }
 
+.slot .icon {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 .slot.available:not([aria-disabled='true']):hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+  border-color: var(--ink);
 }
 
 .slot.available:not([aria-disabled='true']):active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .slot-time {
-  font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .slot-word {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
   white-space: nowrap;
-}
-
-.banner ul {
-  margin: var(--space-1) 0 0;
-  padding-left: 1.25rem;
 }
 
 .slot.booked .slot-time {
@@ -1030,81 +1381,257 @@ button:disabled {
 }
 
 .slot[aria-disabled='true']:not(.selected) {
-  color: var(--color-secondary);
+  color: var(--muted);
 }
 
 .slot.selected {
-  color: #fff;
-  border-color: var(--color-primary-dark);
+  color: var(--ink);
+  border-width: 2px;
 }
 
+/* The selection bar: ink, the chosen time in lime, sticky above the page bottom (Penpot SCR-04). */
 .selection-panel {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-top: 4px solid var(--color-primary);
+  padding: var(--space-6) 16rem var(--space-6) var(--space-8);
+  background: var(--ink-panel);
+  color: var(--on-ink);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  max-width: 30rem;
+  box-shadow: 0 12px 32px rgb(15 31 23 / 25%);
 }
 
-.selection-panel h2,
-.selection-panel p {
+.selection-panel > * {
   margin: 0;
 }
 
+.selection-panel h2 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-ink-muted);
+}
+
+.selection-panel .muted,
+.selection-panel .field-hint {
+  color: var(--on-ink-muted);
+}
+
+.selection-panel .field-error {
+  color: #ffb4a8;
+}
+
+.selection-panel .button-primary {
+  position: absolute;
+  top: 50%;
+  right: var(--space-8);
+  transform: translateY(-50%);
+  min-height: 3.25rem;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.selection-panel .button-primary:hover {
+  background: var(--lime-deep);
+}
+
+.selection-panel .button-primary:disabled {
+  background: var(--ink-panel-2);
+  color: var(--on-ink-muted);
+}
+
+.selection-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.selection-facts dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.selection-facts dd {
+  margin: 0;
+  color: var(--on-ink);
+}
+
+.selection-facts .selection-time {
+  order: -1;
+  flex-basis: 100%;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--lime);
+}
+
 .estimate {
+  font-size: 0.875rem;
+}
+
+.estimate strong {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.selection-panel .banner {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ SCR-05 confirmation */
+.confirm-page {
+  max-width: 75rem;
+}
+
+.confirm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* The ticket: lime, the time in scoreboard size (Penpot SCR-05). */
+.ticket {
+  padding: var(--space-8) 2.25rem;
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: var(--radius-xl);
+}
+
+.ticket-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.ticket-facts dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ticket-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ticket-facts .ticket-date {
+  flex-basis: 100%;
+}
+
+.ticket-facts .ticket-time {
+  flex-basis: 100%;
+  margin: var(--space-2) 0 var(--space-6);
+  font-size: clamp(2.75rem, 1.5rem + 4vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.ticket-facts .ticket-court {
   font-size: 1.375rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 767px) {
-  .court-tabs {
-    display: flex;
-    overflow-x: auto;
-  }
-
-  .court-row:not(.active) {
-    display: none;
-  }
-
-  .calendar {
-    overflow-x: visible;
-  }
-
-  .court-row {
-    width: auto;
-  }
-
-  .slots {
-    flex-wrap: wrap;
-  }
-
-  .slot {
-    flex-basis: calc((100% - 12px) / 4);
-  }
-
-  .selection-panel {
-    max-width: none;
-  }
-
-  .week-strip .button-secondary {
-    padding: var(--space-2);
-  }
+.ticket-facts .ticket-court + dt + dd {
+  font-size: 1.375rem;
+  font-weight: 700;
 }
 
-/* Staff screens (SCR-08, SCR-09) */
+.ticket-facts .ticket-court + dt + dd::before {
+  content: '· ';
+}
+
+.ticket-total {
+  flex-basis: 100%;
+  font-size: 1.5rem;
+}
+
+.ticket-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+}
+
+.ticket .banner {
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  margin-bottom: var(--space-6);
+  font-size: 1rem;
+}
+
+.price-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.price-panel h2 {
+  margin: 0;
+}
+
+.price-panel .banner {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.price-panel .banner-icon {
+  color: var(--court);
+}
+
+.price-panel .button-primary {
+  min-height: 3.5rem;
+}
+
+.page.narrow.success-page {
+  max-width: 36rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.success-page .ticket-facts .ticket-time {
+  font-size: clamp(2.5rem, 1.5rem + 3vw, 3.75rem);
+}
+
+.success-page .ticket-facts dd:first-of-type {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.success-page .actions > * {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ Staff screens (SCR-08, SCR-09) */
 .page-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 .page-head h1 {
@@ -1119,38 +1646,40 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .date-row input {
-  width: 9rem;
+  width: 10rem;
   text-align: center;
 }
 
 .court-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-4);
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-6);
   padding: 0;
 }
 
 .court-status li {
-  padding: var(--space-2) var(--space-4);
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  font-weight: 600;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 .court-status .in-use {
-  color: var(--color-success);
-  background: var(--color-success-bg);
+  background: var(--court);
+  border-color: var(--court);
+  color: var(--lime);
 }
 
 .court-status .free {
-  color: var(--color-text);
-  background: var(--color-muted);
+  color: var(--ink);
 }
 
 /* Tables sit on one white card: rounded corners need separate borders. */
@@ -1158,66 +1687,79 @@ button:disabled {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
+  font-size: 0.875rem;
 }
 
 .schedule th,
 .schedule td {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   text-align: left;
   vertical-align: middle;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Short values (area, hours, status, actions) stay on one line; only the first column may wrap. */
+.schedule th,
+.schedule td:not(:first-child) {
+  white-space: nowrap;
 }
 
 .schedule tbody tr:last-child > * {
   border-bottom: none;
 }
 
-.schedule tbody tr {
-  transition: background-color 140ms var(--ease);
-}
-
 .schedule tbody tr:hover {
-  background: var(--color-ground);
+  background: #fafbf7;
 }
 
 .schedule thead th {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-secondary);
-  background: var(--color-ground);
+  color: var(--ink-2);
+  background: var(--sunk);
 }
 
 .schedule .tag {
   margin-left: var(--space-2);
+  border: 1px solid var(--line);
 }
 
 .row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .row-actions button {
   min-height: 2.25rem;
   padding: var(--space-1) var(--space-3);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.row-actions .button-secondary {
+  border-color: var(--line);
 }
 
 /* In a row of actions the destructive one is outlined, so the table does not shout; its dialog confirms. */
 .row-actions .button-danger {
-  background: var(--color-surface);
-  color: var(--color-error);
-  border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+  background: var(--surface);
+  color: var(--error);
+  border-color: var(--error);
 }
 
 .row-actions .button-danger:hover {
-  background: var(--color-error-bg);
-  border-color: var(--color-error);
+  background: var(--error-bg);
+}
+
+.row-actions button:disabled {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .radio-group {
@@ -1227,15 +1769,17 @@ button:disabled {
 }
 
 .radio-group legend {
-  font-weight: 600;
-  margin-bottom: var(--space-1);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  margin-bottom: var(--space-2);
 }
 
 .radio {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding: var(--space-1) 0;
+  font-size: 0.875rem;
 }
 
 .radio input {
@@ -1254,68 +1798,154 @@ button:disabled {
 .summary {
   margin-top: var(--space-4);
   padding: var(--space-4) var(--space-6);
-  background: var(--color-ground);
-  border: 1px solid var(--color-line);
-  border-left: 4px solid var(--color-primary);
+  background: var(--lime);
   border-radius: var(--radius);
+  font-size: 0.875rem;
 }
 
-/* Admin screens (SCR-10 – SCR-13) */
+/* ------------------------------------------------------------------ Admin screens (SCR-10 – SCR-13) */
 .admin-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--space-8);
   align-items: start;
 }
 
 .panel {
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  padding: var(--space-6) var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .holiday-list,
 .booking-list {
   list-style: none;
-  margin: 0 0 var(--space-4);
-  padding: 0;
+  margin: 0 0 var(--space-6);
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper);
+  border-radius: var(--radius);
 }
 
 .holiday-list li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--color-muted);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.holiday-list li:last-child,
+.booking-list li:last-child {
+  border-bottom: none;
+}
+
+.holiday-list .button-ghost {
+  color: var(--error);
+  font-size: 0.8125rem;
 }
 
 .booking-list li {
-  padding: var(--space-1) 0;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
 }
 
 .compare {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: 0.875rem;
 }
 
 .compare th,
 .compare td {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
   text-align: left;
-  border-bottom: 1px solid var(--color-muted);
+  border-bottom: 1px solid var(--line);
 }
 
 .compare tr.changed td:last-child {
   font-weight: 700;
-  color: var(--color-primary-dark);
+  color: var(--court);
 }
 
+.policies .field input {
+  max-width: 12rem;
+}
+
+/* ------------------------------------------------------------------ SCR-01 / SCR-02 frame */
+/* The form card beside a cropped photograph of the hall (Penpot pages 03 and 04). */
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  gap: var(--space-12);
+  align-items: stretch;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.auth-layout > .page.narrow {
+  width: 100%;
+  margin: 0;
+  align-self: center;
+}
+
+.auth-photo {
+  position: relative;
+  margin: 0;
+  min-height: 32rem;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--ink);
+}
+
+.auth-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--grid-cell)
+      var(--grid-cell),
+    linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--grid-cell)
+      var(--grid-cell),
+    linear-gradient(180deg, rgb(15 31 23 / 10%) 40%, rgb(15 31 23 / 80%));
+}
+
+.auth-photo figcaption {
+  position: absolute;
+  left: var(--space-8);
+  right: var(--space-8);
+  bottom: var(--space-8);
+  z-index: 1;
+  color: #fff;
+  font-size: clamp(1.75rem, 1rem + 1.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+/* ------------------------------------------------------------------ Below 1024 px */
 /* Tables become stacked cards below 1024 px (PA3 §6.3 row 4). */
 @media (max-width: 1023px) {
+  :root {
+    --control-height: 2.75rem;
+  }
+
+  main {
+    padding: var(--space-8) var(--space-6);
+  }
+
   .schedule thead {
     position: absolute;
     width: 1px;
@@ -1335,17 +1965,15 @@ button:disabled {
   .schedule {
     background: none;
     border: none;
-    box-shadow: none;
     overflow: visible;
   }
 
   .schedule tr {
     margin-bottom: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
   }
 
   .schedule td {
@@ -1354,38 +1982,119 @@ button:disabled {
     gap: var(--space-2);
     padding: var(--space-1) 0;
     border: none;
+    white-space: normal;
   }
 
   .schedule td::before {
     content: attr(data-label);
-    color: var(--color-secondary);
+    color: var(--muted);
   }
 
   .schedule td > * {
     justify-self: start;
   }
 
-  .two-columns {
+  .two-columns,
+  .confirm-layout,
+  .auth-layout {
     grid-template-columns: 1fr;
+  }
+
+  .auth-layout {
+    gap: var(--space-6);
+    max-width: 30rem;
+  }
+
+  .auth-photo {
+    min-height: 9rem;
+  }
+
+  .auth-photo figcaption {
+    left: var(--space-6);
+    bottom: var(--space-4);
+    font-size: 1.25rem;
+  }
+
+  /* Staff / Admin: the sidebar collapses behind the menu button (§6.3 row 4). */
+  .layout-backoffice {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .backoffice-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    padding: var(--space-2) var(--space-6);
+    background: var(--ink-panel);
+  }
+
+  .backoffice-header .brand {
+    color: var(--on-ink);
+  }
+
+  .menu-button {
+    background: transparent;
+    color: var(--on-ink);
+    border-color: var(--on-ink-muted);
+  }
+
+  .menu-button:hover {
+    background: var(--ink-panel-2);
+  }
+
+  .sidebar {
+    display: none;
+    position: static;
+    height: auto;
+  }
+
+  .sidebar .brand {
+    display: none;
+  }
+
+  .menu-open .sidebar {
+    display: flex;
   }
 }
 
-/* Player mobile: bottom navigation below 768 px (D-29). */
+@media (min-width: 1024px) {
+  .menu-button {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Player mobile, below 768 px */
+/* Bottom navigation with icons; the current tab sits on a lime pill (D-29, Penpot page 03). */
 @media (max-width: 767px) {
   :root {
-    --control-height: 2.75rem;
+    --control-height: 3rem;
   }
 
   .layout-public {
-    padding-bottom: 4.5rem;
+    padding-bottom: 5rem;
   }
 
   main {
     padding: var(--space-6) var(--space-4) var(--space-8);
   }
 
+  h1 {
+    margin-bottom: var(--space-4);
+  }
+
   .public-header {
-    padding: var(--space-2) var(--space-4);
+    gap: var(--space-4);
+    min-height: 3.75rem;
+    padding: 0 var(--space-4);
+  }
+
+  .user-chip {
+    display: none;
   }
 
   .page.narrow {
@@ -1398,13 +2107,13 @@ button:disabled {
     right: 0;
     bottom: 0;
     z-index: 10;
-    padding: var(--space-1) var(--space-1) max(var(--space-1), env(safe-area-inset-bottom));
-    background: var(--color-surface);
-    border-top: 1px solid var(--color-line);
-    box-shadow: 0 -4px 16px rgb(31 48 56 / 6%);
+    padding: var(--space-2) var(--space-1) max(var(--space-2), env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
   }
 
   .top-nav ul {
+    flex: 1;
     justify-content: space-around;
     gap: 0;
   }
@@ -1414,45 +2123,122 @@ button:disabled {
   }
 
   .top-nav a {
-    padding: var(--space-2) var(--space-1);
-    font-size: 0.8125rem;
+    flex-direction: column;
+    gap: var(--space-1);
+    height: auto;
+    padding: 0;
+    border: none;
+    font-size: 0.6875rem;
     line-height: 1.25;
     text-align: center;
   }
-}
 
-/* The menu button exists only below 1024 px; this rule follows the button rules so it wins. */
-@media (min-width: 1024px) {
-  .menu-button {
-    display: none;
-  }
-}
-
-/* Staff / Admin: the sidebar collapses behind the menu button below 1024 px (§6.3 row 4). */
-@media (max-width: 1023px) {
-  :root {
-    --control-height: 2.75rem;
+  .top-nav a .icon {
+    display: block;
+    width: 2.75rem;
+    height: 1.75rem;
+    padding: 0.25rem 0;
+    border-radius: 999px;
   }
 
-  .layout-backoffice {
-    grid-template-columns: 1fr;
+  .top-nav a.active .icon {
+    background: var(--lime);
   }
 
-  .menu-button {
-    display: inline-flex;
-  }
-
-  .backoffice-header {
-    padding: var(--space-2) var(--space-4);
-  }
-
-  .sidebar {
-    display: none;
-    position: static;
-    height: auto;
-  }
-
-  .menu-open .sidebar {
+  .court-tabs {
     display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: none;
+    border-radius: var(--radius);
+    background: var(--sunk);
+    overflow-x: auto;
+  }
+
+  .court-tabs [role='tab'] {
+    flex: 1;
+    padding: var(--space-2) var(--space-3);
+    border: none;
+    border-radius: var(--radius-sm);
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .court-tabs [aria-selected='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .court-row:not(.active) {
+    display: none;
+  }
+
+  .court-row + .court-row {
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .calendar {
+    overflow-x: visible;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  .court-row {
+    width: auto;
+  }
+
+  .court-label {
+    background: none;
+  }
+
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .week-strip {
+    gap: var(--space-1);
+  }
+
+  .week-strip ul {
+    gap: var(--space-1);
+  }
+
+  .week-strip > .button-secondary {
+    padding: 0 var(--space-1);
+  }
+
+  .day strong {
+    font-size: 1.125rem;
+  }
+
+  .selection-panel {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .selection-panel .button-primary {
+    position: static;
+    transform: none;
+    width: 100%;
+  }
+
+  .selection-facts .selection-time {
+    font-size: 1.5rem;
+  }
+
+  .ticket {
+    padding: var(--space-6);
+  }
+
+  .page-meta span {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .band-line {
+    white-space: normal;
   }
 }

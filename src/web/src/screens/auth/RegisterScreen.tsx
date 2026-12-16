@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { playerApi, type RegisteredUser } from '../../api/player';
+import { AuthFrame } from '../../components/AuthFrame';
 import { Banner } from '../../components/Banner';
 import { Dialog } from '../../components/Dialog';
 import {
@@ -66,119 +67,123 @@ export function RegisterScreen() {
 
   if (created !== null) {
     return (
-      <section className="page narrow">
-        <Banner kind="success" title={t.successTitle} />
-        <dl className="details">
-          <dt>{t.fullName}</dt>
-          <dd>{created.fullName}</dd>
-          <dt>{t.phone}</dt>
-          <dd>{created.phone}</dd>
-          <dt>{t.email}</dt>
-          <dd>{created.email}</dd>
-        </dl>
-        <p>{t.consentRecorded}</p>
-        <p>{t.notLoggedIn}</p>
-        <div className="actions">
-          <Link className="button-primary" to="/login">
-            {t.goLogin}
-          </Link>
-          <Link className="button-secondary" to="/courts">
-            {t.goCourts}
-          </Link>
-        </div>
-      </section>
+      <AuthFrame>
+        <section className="page narrow">
+          <Banner kind="success" title={t.successTitle} />
+          <dl className="details">
+            <dt>{t.fullName}</dt>
+            <dd>{created.fullName}</dd>
+            <dt>{t.phone}</dt>
+            <dd>{created.phone}</dd>
+            <dt>{t.email}</dt>
+            <dd>{created.email}</dd>
+          </dl>
+          <p>{t.consentRecorded}</p>
+          <p>{t.notLoggedIn}</p>
+          <div className="actions">
+            <Link className="button-primary" to="/login">
+              {t.goLogin}
+            </Link>
+            <Link className="button-secondary" to="/courts">
+              {t.goCourts}
+            </Link>
+          </div>
+        </section>
+      </AuthFrame>
     );
   }
 
   return (
-    <section className="page narrow">
-      <h1>{t.title}</h1>
-      {serviceError && <Banner kind="error" title={t.serviceError} />}
-      <form ref={form} noValidate className="stack" onSubmit={(e) => void onSubmit(e)}>
-        <TextField
-          label={t.fullName}
-          autoComplete="name"
-          value={values.fullName}
-          error={errors.fullName}
-          onChange={set('fullName')}
-        />
-        <TextField
-          label={t.phone}
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel"
-          value={values.phone}
-          error={errors.phone}
-          onChange={set('phone')}
-        />
-        <TextField
-          label={t.email}
-          type="email"
-          autoComplete="email"
-          value={values.email}
-          error={errors.email}
-          onChange={set('email')}
-        />
-        <div>
-          <PasswordField
-            label={t.password}
-            autoComplete="new-password"
-            value={values.password}
-            error={errors.password}
-            onChange={set('password')}
+    <AuthFrame>
+      <section className="page narrow">
+        <h1>{t.title}</h1>
+        {serviceError && <Banner kind="error" title={t.serviceError} />}
+        <form ref={form} noValidate className="stack" onSubmit={(e) => void onSubmit(e)}>
+          <TextField
+            label={t.fullName}
+            autoComplete="name"
+            value={values.fullName}
+            error={errors.fullName}
+            onChange={set('fullName')}
           />
-          {errors.password === undefined && <p className="field-hint">{t.passwordHint}</p>}
-        </div>
-        <CheckboxField
-          checked={consent}
-          error={errors.consent}
-          onChange={(e) => {
-            setConsent(e.target.checked);
-          }}
-          label={
-            <>
-              {t.consentBefore}
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => {
-                  setPolicyOpen(true);
-                }}
-              >
-                {t.policyLink}
-              </button>
-              .
-            </>
-          }
-        />
-        <button type="submit" className="button-primary" disabled={busy}>
-          {busy ? t.submitting : t.submit}
-        </button>
-      </form>
-      <p>
-        {t.haveAccount} <Link to="/login">{vi.login.submit}</Link>
-      </p>
-      <Dialog
-        title={t.policyTitle}
-        open={policyOpen}
-        onClose={() => {
-          setPolicyOpen(false);
-        }}
-      >
-        <p>{t.policyText}</p>
-        <div className="dialog-actions">
-          <button
-            type="button"
-            className="button-primary"
-            data-autofocus
-            onClick={() => {
-              setPolicyOpen(false);
+          <TextField
+            label={t.phone}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            value={values.phone}
+            error={errors.phone}
+            onChange={set('phone')}
+          />
+          <TextField
+            label={t.email}
+            type="email"
+            autoComplete="email"
+            value={values.email}
+            error={errors.email}
+            onChange={set('email')}
+          />
+          <div>
+            <PasswordField
+              label={t.password}
+              autoComplete="new-password"
+              value={values.password}
+              error={errors.password}
+              onChange={set('password')}
+            />
+            {errors.password === undefined && <p className="field-hint">{t.passwordHint}</p>}
+          </div>
+          <CheckboxField
+            checked={consent}
+            error={errors.consent}
+            onChange={(e) => {
+              setConsent(e.target.checked);
             }}
-          >
-            {t.close}
+            label={
+              <>
+                {t.consentBefore}
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => {
+                    setPolicyOpen(true);
+                  }}
+                >
+                  {t.policyLink}
+                </button>
+                .
+              </>
+            }
+          />
+          <button type="submit" className="button-primary" disabled={busy}>
+            {busy ? t.submitting : t.submit}
           </button>
-        </div>
-      </Dialog>
-    </section>
+        </form>
+        <p>
+          {t.haveAccount} <Link to="/login">{vi.login.submit}</Link>
+        </p>
+        <Dialog
+          title={t.policyTitle}
+          open={policyOpen}
+          onClose={() => {
+            setPolicyOpen(false);
+          }}
+        >
+          <p>{t.policyText}</p>
+          <div className="dialog-actions">
+            <button
+              type="button"
+              className="button-primary"
+              data-autofocus
+              onClick={() => {
+                setPolicyOpen(false);
+              }}
+            >
+              {t.close}
+            </button>
+          </div>
+        </Dialog>
+      </section>
+    </AuthFrame>
   );
 }

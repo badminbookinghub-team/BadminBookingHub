@@ -1,0 +1,789 @@
+/*
+ * The landing page (Penpot "UI/UX" page 02, spec 22). Same tokens as the app (src/styles.css):
+ * JetBrains Mono, paper and ink, court green, lime for the price card and the main action.
+ * Photographs are cropped to their frames with object-fit, never stretched.
+ */
+:root {
+  --paper: #f4f5ee;
+  --surface: #ffffff;
+  --sunk: #e9ebe1;
+  --line: #d5d9cc;
+  --ink: #0f1f17;
+  --ink-2: #4a5850;
+  --muted: #5f6a63;
+  --court: #0f5c3a;
+  --court-dark: #0a4129;
+  --lime: #d4f65b;
+  --lime-deep: #b7dd2e;
+  --clay: #a23f16;
+  --clay-tint: #fae8de;
+  --sky: #1d5fa8;
+  --sky-tint: #e1ecf7;
+  --on-ink: #f4f5ee;
+  --on-ink-muted: #aab4ad;
+  --cell: 3rem;
+  --edge: clamp(1rem, 4vw, 4rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -10rem;
+  z-index: 50;
+  padding: 0.5rem 0.75rem;
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: 0.5rem;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+/* ------------------------------------------------------------------ Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease),
+    border-color 160ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-lg {
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  font-size: 1rem;
+}
+
+.btn-lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.btn-lime:hover {
+  background: var(--lime-deep);
+}
+
+.btn-outline {
+  border-color: rgb(255 255 255 / 70%);
+  color: #fff;
+}
+
+.btn-outline:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.btn-ghost {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.btn-court {
+  background: var(--court);
+  color: #fff;
+}
+
+.btn-court:hover {
+  background: var(--court-dark);
+}
+
+.btn-line {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-line:hover {
+  background: var(--sunk);
+}
+
+/* ------------------------------------------------------------------ Bar over the hero */
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  padding: 1.25rem var(--edge);
+  color: #fff;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.brand-mark svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+.bar-links {
+  display: flex;
+  flex: 1;
+  gap: 2rem;
+}
+
+.bar-links a {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.bar-links a:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.bar-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ Hero */
+.hero {
+  position: relative;
+  min-height: min(100svh, 52rem);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--ink);
+  color: #fff;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 40%;
+}
+
+/* The dark wash and the white decorative grid, 48 px cells meeting the 16 px margin. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--cell) var(--cell),
+    linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--cell)
+      var(--cell),
+    linear-gradient(90deg, rgb(15 31 23 / 88%) 0%, rgb(15 31 23 / 55%) 55%, rgb(15 31 23 / 25%));
+}
+
+.hero-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: end;
+  gap: 3rem;
+  width: 100%;
+  padding: 8rem var(--edge) 4rem;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+}
+
+.hero h1 span {
+  color: var(--lime);
+}
+
+.lead {
+  max-width: 40rem;
+  margin: 1.5rem 0 2rem;
+  font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.125rem);
+  color: rgb(255 255 255 / 88%);
+}
+
+.lead span {
+  color: #fff;
+  font-weight: 700;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.rate-card {
+  padding: 1.75rem;
+  border-radius: 1.25rem;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.rate-card h2 {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+
+.rate-card dl {
+  margin: 1rem 0;
+}
+
+.rate-card dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgb(15 31 23 / 18%);
+}
+
+.rate-card dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.rate-card dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.rate-card p {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.band {
+  display: inline-block;
+  margin-right: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.band-normal {
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+.band-peak {
+  background: var(--clay-tint);
+  color: var(--clay);
+}
+
+.band-weekend {
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+/* ------------------------------------------------------------------ Steps */
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4rem;
+  padding: 6rem var(--edge);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgb(15 31 23 / 6%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 31 23 / 6%) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: 1rem 1rem;
+}
+
+.steps-photo {
+  margin: 0;
+  min-height: 28rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--sunk);
+}
+
+.steps-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.steps h2 {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+}
+
+.steps ol {
+  list-style: none;
+  margin: 2rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/*
+ * Penpot page 02: on desktop a large court-green number, on mobile an ink disc with a lime number.
+ * Either way the step's heading is centred on the marker (--step is the marker's height).
+ */
+.steps li {
+  --step: 2.8125rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.step-no {
+  flex: none;
+  display: grid;
+  place-items: center start;
+  width: 3rem;
+  height: var(--step);
+  color: var(--court);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.125;
+}
+
+.steps h3 {
+  margin: calc((var(--step) - 1.5em) / 2) 0 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.steps li p {
+  margin: 0.375rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 2rem;
+}
+
+.stats > div {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.stats dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* ------------------------------------------------------------------ Closing band */
+.closing {
+  padding: 4rem var(--edge) 2rem;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.closing-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid #1d3028;
+}
+
+.closing h2 {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  color: var(--lime);
+}
+
+.closing-cta p {
+  margin: 0.75rem 0 0;
+  color: var(--on-ink-muted);
+}
+
+.closing-cta span {
+  color: var(--on-ink);
+  font-weight: 700;
+}
+
+.closing-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem 0;
+  font-size: 0.875rem;
+}
+
+.closing-links dl {
+  margin: 0;
+}
+
+.closing-links dt {
+  color: var(--on-ink-muted);
+  font-size: 0.75rem;
+}
+
+.closing-links dd {
+  margin: 0.25rem 0 0;
+}
+
+.closing-links nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.closing-links nav a {
+  text-decoration: none;
+}
+
+.closing-links nav a:hover {
+  text-decoration: underline;
+}
+
+.legal {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--on-ink-muted);
+}
+
+.actionbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ Narrower screens */
+@media (max-width: 1023px) {
+  .hero-body,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .bar-links {
+    display: none;
+  }
+
+  .bar {
+    justify-content: space-between;
+  }
+
+  .steps {
+    gap: 2.5rem;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .steps-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 639px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+
+  .bar {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .bar .btn-lime {
+    display: none;
+  }
+
+  .brand {
+    font-size: 0.9375rem;
+  }
+
+  .hero-body {
+    padding-top: 6rem;
+    padding-bottom: 2.5rem;
+    gap: 2rem;
+  }
+
+  .hero::after {
+    background:
+      linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--cell)
+        var(--cell),
+      linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--cell)
+        var(--cell),
+      linear-gradient(180deg, rgb(15 31 23 / 45%) 0%, rgb(15 31 23 / 90%) 60%);
+  }
+
+  /* Penpot "Landing – 390": the main action spans the column, the secondary link sits centred below. */
+  .hero .cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .steps li {
+    --step: 2.5rem;
+    gap: 0.5rem;
+  }
+
+  .step-no {
+    place-items: center;
+    width: var(--step);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--lime);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .steps h3 {
+    font-size: 0.9375rem;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stats > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .stats dd {
+    font-size: 1.375rem;
+  }
+
+  .actionbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: block;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--ink);
+  }
+
+  .actionbar .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Signed in (spec 22 §6) */
+/* Penpot page 02, "Landing – Đã đăng nhập": the account chip replaces "Đăng nhập" and "Đăng ký". */
+.account {
+  position: relative;
+}
+
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+  border: 1.5px solid rgb(244 245 238 / 35%);
+  border-radius: 999px;
+  background: rgb(15 31 23 / 35%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-chip:hover {
+  border-color: rgb(244 245 238 / 70%);
+}
+
+.account-chip svg {
+  transition: transform 160ms var(--ease);
+}
+
+.account-chip[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.account-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  width: 16.5rem;
+  padding: 0.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgb(15 31 23 / 28%);
+}
+
+.account-menu[hidden] {
+  display: none;
+}
+
+.account-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.5rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.account-who span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+}
+
+.account-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-menu a,
+.account-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-menu a:hover,
+.account-logout:hover {
+  background: var(--sunk);
+}
+
+.account-menu :focus-visible {
+  outline-color: var(--court);
+  outline-offset: -3px;
+}
+
+@media (max-width: 639px) {
+  .account-chip {
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .account-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.875rem;
+  }
+
+  .account-name,
+  .account-chip svg {
+    display: none;
+  }
+}

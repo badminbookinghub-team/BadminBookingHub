@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { playerApi, type MyBooking, type MyBookings } from '../../api/player';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { Dialog } from '../../components/Dialog';
 import { StatusBadge } from '../../components/StatusBadge';
 import { usePageTitle } from '../../components/usePageTitle';
@@ -100,19 +101,23 @@ export function MyBookingsScreen() {
         )}
         <ul className="card-list">
           {list.map((b) => (
-            <li key={b.id} className="card">
+            <li key={b.id} className="card booking-card">
               <div className="card-head">
                 <h2>
-                  {b.courtName} · {formatDate(b.date)}
+                  <span className="booking-date">{formatDate(b.date)}</span>
+                  <span className="booking-time">
+                    {b.startTime}–{b.endTime}
+                  </span>
+                  <span className="booking-court">
+                    {b.courtName} · {formatDuration(b.durationMinutes)}
+                  </span>
                 </h2>
                 <StatusBadge status={b.status} />
               </div>
-              <p>
-                {b.startTime}–{b.endTime} · {formatDuration(b.durationMinutes)} · {b.code}
-              </p>
-              <p>
+              <p className="booking-price">
                 {t.lockedPrice}: <strong>{formatVnd(b.totalPriceVnd)}</strong>
               </p>
+              <p className="booking-code">{b.code}</p>
               {b.onlineCancel === 'ALLOWED' && (
                 <button
                   type="button"
@@ -126,7 +131,10 @@ export function MyBookingsScreen() {
                 </button>
               )}
               {b.onlineCancel === 'CONTACT_VENUE' && (
-                <p className="note-warning">{t.contactVenue}</p>
+                <p className="note-warning">
+                  <Icon name="info" size={18} />
+                  {t.contactVenue}
+                </p>
               )}
             </li>
           ))}

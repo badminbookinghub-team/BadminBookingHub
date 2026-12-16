@@ -3,6 +3,10 @@ export const vi = {
   appName: 'BadminBookingHub',
   skipLink: 'Bỏ qua đến nội dung chính',
   loading: 'Đang tải…',
+  /** Caption of the photograph beside the sign-in and registration forms (spec 22 §5). */
+  authPhoto: 'Sân cầu lông đặt online',
+  /** The account chip on the landing page (spec 22 §6). */
+  landingAccount: { menu: 'Tài khoản' },
   nav: {
     courts: 'Danh sách sân',
     availability: 'Lịch trống',
@@ -73,6 +77,7 @@ export const vi = {
     count: (n: number) => `${String(n)} sân đang hoạt động`,
     priceNote: 'Giá tính theo từng 30 phút.',
     capacity: (n: number) => `${String(n)} người`,
+    capacityLabel: 'Sức chứa',
     location: 'Vị trí',
     hours: 'Giờ mở cửa',
     normal: 'Thường',
