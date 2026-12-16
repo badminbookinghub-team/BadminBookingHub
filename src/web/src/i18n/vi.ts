@@ -228,6 +228,42 @@ export const vi = {
     today: 'Hôm nay',
     invalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 wording
   },
+  admin: {
+    back: 'Quay lại',
+    save: 'Lưu',
+    confirm: 'Xác nhận',
+    actions: 'Thao tác',
+    numberRequired: 'Vui lòng nhập một số', // D-21
+    users: {
+      title: 'Tài khoản người dùng',
+      accounts: 'Tài khoản',
+      requests: 'Yêu cầu xóa tài khoản',
+      create: '+ Tạo tài khoản',
+      createTitle: 'Tạo tài khoản',
+      fullName: 'Họ và tên',
+      phone: 'Số điện thoại',
+      email: 'Email',
+      password: 'Mật khẩu',
+      role: 'Vai trò',
+      roles: { PLAYER: 'Người chơi', STAFF: 'Nhân viên', ADMIN: 'Quản trị viên' },
+      consent: 'Người dùng đã đồng ý với Chính sách dữ liệu cá nhân',
+      created: 'Đã tạo tài khoản',
+      changeRole: 'Đổi vai trò',
+      changeRoleTitle: 'Đổi vai trò tài khoản',
+      currentRole: 'Vai trò hiện tại',
+      newRole: 'Vai trò mới',
+      roleEffect: 'Vai trò mới có hiệu lực từ yêu cầu tiếp theo của người dùng.',
+      roleSaved: 'Đã cập nhật vai trò',
+      requestedAt: 'Thời điểm yêu cầu',
+      activeBookings: 'Lịch đặt chưa hoàn thành',
+      approve: 'Xóa tài khoản',
+      approveTitle: 'Xóa dữ liệu cá nhân của tài khoản',
+      approveText:
+        'Thao tác này không thể hoàn tác. Họ tên, số điện thoại và email sẽ bị xóa; lịch sử đặt sân được giữ lại không kèm dữ liệu cá nhân.',
+      approved: 'Đã xóa dữ liệu cá nhân của tài khoản',
+      noRequests: 'Không có yêu cầu xóa tài khoản nào',
+    },
+  },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
     home: 'Về trang chính',
