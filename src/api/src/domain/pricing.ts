@@ -114,3 +114,40 @@ export function calculatePrice(
       Money.ZERO,
     );
 }
+
+/** One row of the grouped price breakdown (PA3 SCR-05 row 3). */
+export interface PriceLine {
+  readonly band: PriceBand;
+  readonly start: Date;
+  readonly end: Date;
+  readonly blocks: number;
+  readonly hourlyRate: Money;
+  readonly amount: Money;
+}
+
+/** Consecutive blocks of the same band grouped into one line; the amounts sum to `calculatePrice`. */
+export function priceBreakdown(
+  range: TimeRange,
+  priceList: PriceList,
+  holidays: ReadonlySet<string>,
+  policy: BookingPolicy,
+): PriceLine[] {
+  const lines: PriceLine[] = [];
+  for (const block of range.split(policy.slotMinutes)) {
+    const band = priceBandOf(block.start, holidays, policy);
+    const rate = priceList.rateOf(band);
+    const amount = Money.of((rate.vnd * policy.slotMinutes) / 60);
+    const last = lines.at(-1);
+    if (last?.band === band && last.end.getTime() === block.start.getTime()) {
+      lines[lines.length - 1] = {
+        ...last,
+        end: block.end,
+        blocks: last.blocks + 1,
+        amount: last.amount.plus(amount),
+      };
+    } else {
+      lines.push({ band, start: block.start, end: block.end, blocks: 1, hourlyRate: rate, amount });
+    }
+  }
+  return lines;
+}
