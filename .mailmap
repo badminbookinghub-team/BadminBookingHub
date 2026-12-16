@@ -2,16 +2,20 @@
 #
 # Commits made from a workstation carry the address in each developer's git
 # config.  Merge commits written by GitHub when a pull request is merged carry
-# the account's display name and its noreply address instead.  Without this file
+# the account's display name and the address that account publishes, which is a
+noreply address only when the owner keeps their address private.  Both forms are
+listed below for each person.  Without this file
 # `git shortlog`, `git log --author` and every contribution count treat the two
 # as different people.
 
 WonDeBuk <nguyenmanhtung76@gmail.com> <58113928+WonDeBuk@users.noreply.github.com>
 WonDeBuk <nguyenmanhtung76@gmail.com> Nguyễn Đại Phúc <58113928+WonDeBuk@users.noreply.github.com>
 
+TrogHieu <letroghieu06@gmail.com> <24127168@student.hcmus.edu.vn>
 TrogHieu <letroghieu06@gmail.com> <215978387+LeTrHieu06@users.noreply.github.com>
 TrogHieu <letroghieu06@gmail.com> LeTrHieu06 <letroghieu06@gmail.com>
 
+Tran Duy Khang <duykhangcfqq@gmail.com> <tranduykhang.work@gmail.com>
 Tran Duy Khang <duykhangcfqq@gmail.com> <190286205+Sumonnnnn1144@users.noreply.github.com>
 Tran Duy Khang <duykhangcfqq@gmail.com> Sumonnnnn1144 <duykhangcfqq@gmail.com>
 
