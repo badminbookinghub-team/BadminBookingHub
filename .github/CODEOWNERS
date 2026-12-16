@@ -1,0 +1,25 @@
+# Who must review which part of the tree. GitHub assigns reviewers from this file.
+# Later rules win over earlier ones, so the general rule comes first.
+
+*                                   @WonDeBuk
+
+# Backend
+/src/api/                           @WonDeBuk @LeTrHieu06
+/src/api/src/domain/                @WonDeBuk
+/src/api/migrations/                @WonDeBuk
+
+# Frontend
+/src/web/                           @LeTrHieu06 @Sumonnnnn1144
+/src/web/src/screens/admin/         @Sumonnnnn1144
+/src/web/src/screens/staff/         @tu-huynhh
+/src/web/src/landing/               @Sumonnnnn1144
+
+# Deployment and CI
+/deploy/                            @WonDeBuk
+/.github/workflows/                 @WonDeBuk
+/load/                              @tu-huynhh
+
+# Documentation
+/docs/                              @tu-huynhh @LeTrHieu06
+/docs/engineering/                  @WonDeBuk
+/pa/                                @LeTrHieu06
