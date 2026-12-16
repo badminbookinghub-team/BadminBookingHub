@@ -362,5 +362,19 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Landing page when signed in | Not in the docs: the landing page itself is D-35 | Requested by the team on 15/12/2026: a signed-in visitor sees an account chip and a menu of the role's screens instead of "Đăng nhập" / "Đăng ký" (spec 22 §6). The page reads the session with the existing GET `/auth/me`; no endpoint is added |
 | Money format | D-35 | Unchanged: BR-36 "80.000 VND" |
 
+## D-39 Screen details taken from the Penpot frames — Assumed (requested by the team, 15/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Peak band on SCR-04 | SCR-04 marks peak slots; the peak period (BR-29) was only in `/admin/settings` | Public GET `/booking-policy` also returns `peakStart` and `peakEnd` ("HH:MM"). They only colour the band; every price still comes from the quote. On a weekday public holiday the band still shows, because the screen does not know the holidays; the quote charges the holiday rate |
+| Week on mobile SCR-04 | Penpot 390 frame | Arrows beside the title step a week; the days are one row of seven |
+| Court facts | Penpot shows surface and photograph per court | Taken from GET `/courts` (catalog) when present; otherwise only the hours show |
+| SCR-04 selection bar | — | One height in every state (96 px, 88 px below 1024 px), requested by the team on 15/12/2026. Below 1024 px a hint or error replaces the court · duration line and holds to two lines |
+| Loading and empty states | Penpot page 07 | Skeletons replace "Đang tải…" alone on SCR-04; empty lists show a dashed "--:--" ticket; "Thử lại" sits below the error banner |
+| SCR-06 quota card | — | Left out when the tab is empty and no quota is used, as in the Penpot empty frame |
+| SCR-08 | — | The row that a check-in, no-show or cancel changed is highlighted until the date changes. "Hôm nay" is a calendar icon with that name |
+| SCR-10 | AC-06.4 | A refused deactivation stays in its dialog with the reason and the bookings; the hours dialog previews the impact inline and confirms only after a preview |
+| SCR-11 | BR-36 | Rate inputs take and show thousands dots ("120.000"); "120000" is also accepted |
+| Penpot inconsistencies | — | Where frames disagree by a few pixels (the deactivate dialog 8 px higher, the 768 logo position), the code follows the frame of the same screen at 1440 |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

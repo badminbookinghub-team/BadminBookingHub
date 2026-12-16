@@ -329,6 +329,15 @@ This file holds project state outside the chat, so work survives context compact
   - Tests: 8 web tests (S22-3 – S22-5).
   - Visual check (S22-1, S22-2): Playwright screenshots of every screen per role at 1440 and 390 against the seeded dev stack, and of the landing page as a guest and signed in; all 4 `<img>` frames use `object-fit: cover`.
   - Gate: format, lint, typecheck, unit (333 api + 78 web), integration (192) and build all pass.
+  - Every screen against its Penpot frame (spec 22 §6a, D-39), requested by the team on 15/12/2026:
+    - Player: auth, catalog, SCR-04 (peak band from `/booking-policy`, selection bar of one height), SCR-05, SCR-06 (cards, quota, cancel sheet), SCR-07;
+    - Staff: SCR-08 (header tools, court cards, fixed table columns, 768 cards, dialogs), SCR-09 (form and lime price card);
+    - Admin: SCR-10 – SCR-13 with their dialogs; the sidebar groups the Admin items under "Quản trị";
+    - states: 403 / 404 on a half court, empty tickets, skeletons, retry below the banner;
+    - Penpot: the landing closing band redrawn in the four landing frames from the coded footer.
+  - API: GET `/booking-policy` adds `peakStart` / `peakEnd` (spec 15 §1).
+  - Visual check: each screen measured in the browser against its frame (S22-7 – S22-9).
+  - Gate: format, lint, typecheck, unit (333 api + 78 web), integration (192) and build pass. The first integration run failed once at file level in `settings.test.ts`; it passed alone and in two full runs after.
 
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.

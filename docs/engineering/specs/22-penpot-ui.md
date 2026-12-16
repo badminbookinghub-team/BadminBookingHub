@@ -65,6 +65,28 @@ Penpot page 02, frames "Landing – Đã đăng nhập – 1440 / 390".
 - "Đăng xuất" calls POST `/auth/logout`, then reloads the page as a guest.
 - The name and email are written as text, never as markup.
 
+## 6a. Every screen against its Penpot frame
+
+Requested by the team on 15/12/2026 ("Các trang đang không giống với thiết kế trên penpot"). Each screen
+is matched to its Penpot frame by position and size, measured in the browser at the frame's width:
+
+| Penpot page | Frames | Screens |
+|---|---|---|
+| 02 Landing | 1440, 390, signed in 1440 / 390 | landing page. The closing band was redrawn in Penpot from the code (the team preferred the coded one) |
+| 03 / 04 Player | SCR-01 – SCR-07 at 1440, 768 and 390, dialogs and sheets | sign-in, registration, catalog, availability, confirmation, My Bookings, account |
+| 05 Staff | SCR-08 1440 and 768, check-in and cancel states; SCR-09 | daily schedule, walk-in |
+| 06 Admin | SCR-10 with edit, hours and deactivate dialogs; SCR-11 with the rate dialog; SCR-12 both tabs and the deletion dialog; SCR-13 with the comparison dialog | courts, prices and holidays, users, policies |
+| 07 States | 403, 404, SCR-06 empty, SCR-04 loading, SCR-03 error, SCR-08 empty and error | status pages, empty tickets, skeletons, retry |
+
+Screen behaviour that the frames add, recorded in D-39:
+
+- SCR-04: the selection bar keeps one height in every state (96 px wide, 88 px below 1024 px). While the grid loads, skeletons stand for the slots, and for the title and days until the policy arrives.
+- SCR-06: the quota card is left out when the tab is empty and nothing is used.
+- SCR-08: the row a staff action changed is highlighted; the date's "today" control is a calendar icon.
+- SCR-10: a refused deactivation stays in its dialog with the reason and the bookings; the opening hours have an inline preview.
+- SCR-11: rates are typed and shown with thousands dots ("120.000").
+- Load errors: "Thử lại" sits below the banner, not inside it.
+
 ## 7. Acceptance criteria
 
 | ID | Criterion | Source |
@@ -74,7 +96,10 @@ Penpot page 02, frames "Landing – Đã đăng nhập – 1440 / 390".
 | S22-3 | For a user, the bar shows the chip with the initials and no sign-in links; the menu opens and closes (chip, Escape, click outside); "Đăng xuất" runs the logout; the closing links point to the role's screens; a name with markup stays text | §6 |
 | S22-4 | `accountLinks` gives each role the screens of the §6 table | §6 |
 | S22-5 | GET `/auth/me` with a user shows the chip; a guest keeps the shipped page | §6 |
-| S22-6 | The tests of specs 14 – 17 and 20 pass unchanged | — |
+| S22-6 | The tests of specs 14 – 17 and 20 pass; where only the markup moved, the queries follow it | — |
+| S22-7 | At each frame's width, the boxes of §6a's screens are within 2 px of the frame (the deactivate dialog is placed 8 px higher in Penpot and is not counted) | §6a |
+| S22-8 | The SCR-04 selection bar has the same height before and after a range is chosen, with a hint and with an error | §6a |
+| S22-9 | The closing band in the four landing frames matches the coded footer (pixel difference ≈ 1 %, anti-aliasing) | §6a |
 
-S22-3 – S22-5 are tested by `src/web/tests/landing-session.test.ts`. S22-1 and S22-2 are checked with
-screenshots, and S22-6 by the web test suite.
+S22-3 – S22-5 are tested by `src/web/tests/landing-session.test.ts`. S22-1, S22-2 and S22-7 – S22-9 are
+checked with screenshots and measurements, and S22-6 by the web test suite.

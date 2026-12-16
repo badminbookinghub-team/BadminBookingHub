@@ -8,7 +8,7 @@
 SCR-02 was built in module 14 (D-29).
 
 ## 1. API additions (D-30)
-- `GET /api/v1/booking-policy` (public, `no-store`): `{policy: {now, today, currentTime, advanceWindowDays, quotaMinutes, cancellationDeadlineMinutes, leadTimeMinutes, minDurationMinutes, slotMinutes, checkInOpensBeforeMinutes, checkInClosesAfterMinutes}}` in venue time. SCR-04 uses it to disable dates outside the window and start slots inside the lead time; SCR-05 shows the cancellation deadline in force (row 5). The server still enforces every rule.
+- `GET /api/v1/booking-policy` (public, `no-store`): `{policy: {now, today, currentTime, advanceWindowDays, quotaMinutes, cancellationDeadlineMinutes, leadTimeMinutes, minDurationMinutes, slotMinutes, checkInOpensBeforeMinutes, checkInClosesAfterMinutes, peakStart, peakEnd}}` in venue time (`peakStart`/`peakEnd` "HH:MM", added by D-39 for the peak band of SCR-04). SCR-04 uses it to disable dates outside the window and start slots inside the lead time; SCR-05 shows the cancellation deadline in force (row 5). The server still enforces every rule.
 - `GET /auth/me` and `POST /auth/login` also return the caller's own `phone` (SCR-07 row 2).
 
 ## 2. Routes
