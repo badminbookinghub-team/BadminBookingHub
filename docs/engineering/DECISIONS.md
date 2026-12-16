@@ -319,7 +319,7 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Domain | PA3 needs a public HTTPS name and does not choose one | `badminbookinghub.duckdns.org` (free DuckDNS). The EC2 has an Elastic IP. `deploy/duckdns-update.sh` points the name at it at bootstrap and every 5 minutes after. `DUCKDNS_TOKEN` sits in `/opt/bbh/.env` |
 | Instance type | PA3 §3.5: t3.medium (2 vCPU, 4 GiB) | The AWS account is on the Free plan, which refuses t3.medium. `c7i-flex.large` has the same 2 vCPU and 4 GiB, is Free Tier eligible, and is used instead |
 | AWS resources | PA3 §3.5 names EC2, ECR, SSM, the EBS volume and OIDC | Region `ap-southeast-1`; ECR repositories `bbh-api` and `bbh-web` keep the last 10 images; IAM role `bbh-github-deploy`, trusted only for the GitHub environment `production` of this repository (the repository uses GitHub's immutable OIDC subject `repo:badminbookinghub-team@342774796/BadminBookingHub@1417216217:environment:production`; the classic form is also allowed), which allows deployments only from `main`; instance role `bbh-ec2` (SSM core + ECR read); security group with 80 and 443 only; IMDSv2 required; 30 GiB encrypted gp3 root volume |
-| Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). The team adds courts, prices and accounts through the Admin screens |
+| Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). Its starting data is then loaded through the Admin API by `npm run trial:config` (D-36, spec 21) |
 
 ## D-35 Landing page and look of the application — Assumed (requested by the team, 14/12/2026)
 | Item | Docs | Decision |
@@ -329,6 +329,38 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Photographs | None supplied | Six licensed Wikimedia Commons photographs as stand-ins: an empty indoor hall, a racket with a shuttlecock, and a shuttlecock close-up. They are credited on `/credits.html` and are to be replaced with the venue's own photographs |
 | Design system | PA3 mockups give layouts, not a visual system | `design-taste-frontend` (tasteskill 2.5): place kind, short page. Dealt: palette `cool-white-slate`, type Nunito, nav split, footer visit with a brand-colour band, solid buttons, arc mark, the `picture-develops` moment. The kit is copied as it is into `src/web/public/assets`, outside lint and format |
 | Money format | Mockups write "80.000đ" | BR-36 / D-29 "80.000 VND" everywhere, landing page included |
+
+## D-36 Starting configuration of the trial — Assumed (requested by the team, 14/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Courts | PA4 Table 2.5-C baseline | Sân 01, Sân 02 (Thảm PVC), Sân 03 (Gỗ thảm) in Khu A, Active, and "Sân Bảo Trì" (Khu B, Thảm PVC) Inactive. All have capacity 4, hours 05:00 – 23:00 and the BR-16 default rates. The list is `SEED_COURTS`, shared with `db:seed`. The team chose this over courts invented for the trial |
+| Accounts | PA4 Table 2.5-B: "all passwords are test values used only in test environments" | The team chose to load all 26 PA4 accounts into the public trial with `abc12345`, `admin@example.com` (Admin) included, so the PA4 test cases can be run there. **Accepted risk:** anyone who knows PA4 can sign in to the trial, also as Admin. The trial therefore holds no real personal data. Before any real use, these accounts are removed or their passwords changed. The operator's own Admin stays |
+| Booking policy | PA4 Table 2.5-C default configuration | 14 days, 600 minutes, 360 minutes (`BookingPolicy.DEFAULT`). Only compared, never written |
+| Public holidays | PA4: empty by default (test runs add 16/11/2026 themselves) | The solar-calendar holidays of the Labour Code for 2027: 01/01, 30/04, 01/05, 02/09. Tết, the Hùng Kings' day (10/3 lunar) and the extra National Day holiday are announced each year, so the Admin adds them |
+| How it is loaded | `db:seed` is refused in production (D-20) | `npm run trial:config` signs in as an existing Admin and calls the Admin API, so every value passes the normal validation. It only adds what is missing. It never changes or removes existing data; a value that differs is reported. `--dry-run` shows the plan without writing |
+
+## D-37 Trial infrastructure as code, switched on and off — Assumed (requested by the team, 15/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Why | PA3 §3.5 names the AWS resources; D-34 created them by hand | The ECR repositories of the trial disappeared on 15/12/2026, so the deploy failed. The resources are now Terraform code in `deploy/terraform/`, so they can be recreated and removed on demand |
+| Split | — | Two stacks. `base` (ECR `bbh-api` and `bbh-web`, the GitHub OIDC provider, the roles `bbh-github-deploy` and `bbh-ec2`) costs only image storage and stays. `trial` (security group `bbh-web`, the EC2 instance, the Elastic IP) is billed by the hour; `trial-up.sh` applies it and `trial-down.sh` destroys it |
+| Deploy role | D-34: `ssm:SendCommand` on the instance | The instance is replaced on every run, so the role may send commands to any instance tagged `Project=bbh`, and only with `AWS-RunShellScript` |
+| Host setup | Spec 18 §5: `ec2-bootstrap.sh` run once by hand | Cloud-init downloads `deploy/` of `main` from the public repository, writes `/opt/bbh/.env`, waits for the Elastic IP, points DuckDNS at it and runs `ec2-bootstrap.sh` |
+| Secrets | — | The PostgreSQL password is generated by Terraform. The DuckDNS token is read from `deploy/terraform/trial/secrets.auto.tfvars`. Both state files and that file are git-ignored and stay on the operator's machine. The values also appear in the instance's user data, which only users of the AWS account can read |
+| Trial data | D-36 | Destroying `trial` deletes the database with the instance. `trial-up.sh` creates the first Admin with the PA4 Table 2.5-B values (`admin@example.com`, `abc12345`, as D-36 does for every demo account) and runs `trial:config` again |
+| Deploy when off | D-34: every push to `main` deploys | `trial-down.sh` removes `EC2_INSTANCE_ID`. The deploy job runs only when that variable is set, so a push to `main` while the trial is off is skipped instead of failing |
+| Limits | — | Let's Encrypt issues at most 5 certificates for the same name per week, so the trial can be started about 5 times a week. Apply and destroy are run only when the team asks |
+
+## D-38 The Penpot design replaces the D-35 look — Assumed (requested by the team, 15/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Source of the look | PA3 mockups give layouts only; D-35 used the tasteskill kit | The team's Penpot file "UI/UX" (pages 00 – 07) is the visual reference. The PA3 wireframes still fix what each screen holds (spec 22) |
+| Palette and type | — | Sporty and bright: paper, ink, court green for actions, lime only for the selection, clay for peak and sky for weekend. JetBrains Mono throughout, chosen by the team, loaded from Google Fonts like Nunito before it |
+| Decoration | — | A 48 px decorative grid behind pages and full-width sections. It carries no meaning and is never the only signal (NFR-08) |
+| Photographs | D-35: Wikimedia Commons stand-ins | Unsplash stand-ins under the Unsplash licence, credited on `/credits.html`. Which photographer took which photograph was not recorded while drawing the design, so the page lists the photographers together. The photographs are still to be replaced with the venue's own |
+| tasteskill kit | D-35 | Removed from `public/assets`; the landing page has its own stylesheet (`src/landing/landing.css`). Spec 20 S20-5 is retired |
+| Landing page when signed in | Not in the docs: the landing page itself is D-35 | Requested by the team on 15/12/2026: a signed-in visitor sees an account chip and a menu of the role's screens instead of "Đăng nhập" / "Đăng ký" (spec 22 §6). The page reads the session with the existing GET `/auth/me`; no endpoint is added |
+| Money format | D-35 | Unchanged: BR-36 "80.000 VND" |
 
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

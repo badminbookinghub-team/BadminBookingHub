@@ -248,6 +248,7 @@ This file holds project state outside the chat, so work survives context compact
 
 - [~] **18 — Deployment & delivery** (branch `feat/deployment`, spec `specs/18-deployment.md`)
   - Status 14/12/2026: the deliverables are written; trial environment from `main` on DuckDNS (D-34).
+  - 15/12/2026: the AWS resources are Terraform code in `deploy/terraform/` (`base` kept, `trial` started and stopped by `trial-up.sh` / `trial-down.sh`); the deploy job is skipped while the trial is off (D-37, spec 18 §5a).
   - Verified locally:
     - S18-1, S18-2 and S18-3 (self-signed certificate)
     - S18-4 (actionlint)
@@ -292,6 +293,42 @@ This file holds project state outside the chat, so work survives context compact
     - the slots wrapped 3 per row instead of 4;
     - the price breakdown wrapped its amounts.
   - Gate: format, lint, typecheck, unit (326 api + 70 web), integration (187) and build all pass.
+  - Its look is replaced by module 22 (D-38).
+
+- [x] **21 — Trial starting configuration** (branch `feat/trial-config`, spec `specs/21-trial-config.md`)
+  - Requested by the team on 14/12/2026; decisions in D-36 (PA4 accounts and courts in the public trial, accepted risk).
+  - Done:
+    - `src/tools/trial-config/` holds `config.ts` (PA4 2.5-B/C from `seed.ts`, default policy, 4 fixed-date holidays), `plan.ts` (pure, add-only, reports differences), `apply.ts` (Admin API client) and `cli.ts`.
+    - `npm run trial:config -w @bbh/api -- [--dry-run]`.
+  - Tests:
+    - 7 unit tests (S21-1 – S21-4);
+    - 5 integration tests against the HTTP API on a free port with PostgreSQL (S21-5, S21-6).
+  - Gate: format, lint, typecheck, unit (333 api + 70 web), integration (192) and build all pass.
+  - S21-7, 14/12/2026:
+    - `--dry-run` on the trial listed 35 steps and 0 differences; the run applied the 35 steps; a second dry run listed 0 steps.
+    - Checked on the trial:
+      - the catalog lists Sân 01 – 03 at 05:00–23:00 and 80.000 / 120.000 / 120.000;
+      - `player1@example.com` signs in;
+      - 18:00–19:00 on Thursday 17/12 quotes 120.000 (PEAK) and on Saturday 19/12 120.000 (WEEKEND);
+      - the landing page shows "Từ 80.000 VND" and 05:00–23:00.
+
+- [x] **22 — The Penpot design in code** (branch `feat/ui-penpot-redesign`, spec `specs/22-penpot-ui.md`)
+  - Requested by the team on 15/12/2026; decisions in D-38.
+  - Done:
+    - tokens, JetBrains Mono, the 48 px decorative grid and cropped Unsplash photographs, following the Penpot file "UI/UX";
+    - `Icon` (paths in `icon-paths.ts`, shared with the landing page) and `AuthFrame`; app shell, catalog, availability, confirmation, My Bookings, sign-in and registration restyled; the landing page has its own `landing.css`;
+    - the tasteskill kit and the Wikimedia photographs removed; `/credits.html` lists the Unsplash photographers;
+    - the landing page for a signed-in visitor (spec 22 §6): `src/landing/session.ts` reads GET `/auth/me` and shows the account chip and menu.
+  - Alignment, after the team's review of the Penpot file:
+    - sidebar: the mark and the icons share one column (centre 32 px), every label starts at 56 px, and the current-item pill runs from 8 to 240 px, so "Tài khoản người dùng" no longer touches its edge. Fixed in all 17 sidebars in Penpot and in `styles.css`; the brand link had also taken the nav links' padding;
+    - brand name centred on its mark in 26 Penpot logos;
+    - landing steps: the heading is centred on its number. On desktop the number sits on the column edge; on mobile it is centred in its disc, and the text starts on the 64 px grid line;
+    - landing bar: the actions end on the 64 px margin; on mobile, "Đặt sân" spans the column with "Xem danh sách sân" centred below;
+    - admin tables: short cells and row actions stay on one line; "Đổi vai trò" and "Duyệt" use the row-action size.
+  - New Penpot frames: "Landing – Đã đăng nhập – 1440" (menu open) and "– 390".
+  - Tests: 8 web tests (S22-3 – S22-5).
+  - Visual check (S22-1, S22-2): Playwright screenshots of every screen per role at 1440 and 390 against the seeded dev stack, and of the landing page as a guest and signed in; all 4 `<img>` frames use `object-fit: cover`.
+  - Gate: format, lint, typecheck, unit (333 api + 78 web), integration (192) and build all pass.
 
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
