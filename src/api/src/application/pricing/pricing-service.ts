@@ -1,7 +1,14 @@
 import { NotFoundError, RuleViolationError } from '../../domain/errors.js';
 import { MSG } from '../../domain/messages.js';
 import type { Money } from '../../domain/money.js';
-import { calculatePrice, PriceList, validateRates, type RatesInput } from '../../domain/pricing.js';
+import {
+  calculatePrice,
+  priceBreakdown,
+  PriceList,
+  validateRates,
+  type PriceLine,
+  type RatesInput,
+} from '../../domain/pricing.js';
 import { isLocalDate, localDateOf } from '../../domain/time.js';
 import type { TimeRange } from '../../domain/time-range.js';
 import type { Clock } from '../../ports/clock.js';
@@ -32,6 +39,21 @@ export class PricingService {
 
   /** UC-07: the price of a booking from the court's current rates (BR-17); E1 → no price. */
   async quote(courtId: string, range: TimeRange): Promise<Money> {
+    const { priceList, holidays, policy } = await this.inputs(courtId, range);
+    return calculatePrice(range, priceList, holidays, policy);
+  }
+
+  /** UC-07 with the grouped breakdown shown before confirmation (FR-08, SCR-05 row 3). */
+  async quoteDetailed(
+    courtId: string,
+    range: TimeRange,
+  ): Promise<{ total: Money; lines: PriceLine[] }> {
+    const { priceList, holidays, policy } = await this.inputs(courtId, range);
+    const lines = priceBreakdown(range, priceList, holidays, policy);
+    return { total: calculatePrice(range, priceList, holidays, policy), lines };
+  }
+
+  private async inputs(courtId: string, range: TimeRange) {
     const priceList = await this.priceLists.find(courtId);
     if (priceList === null) {
       throw new Error(`No price list for court ${courtId}`);
@@ -40,7 +62,7 @@ export class PricingService {
       localDateOf(range.start),
       localDateOf(new Date(range.end.getTime() - 1)),
     );
-    return calculatePrice(range, priceList, holidays, await this.settings.currentPolicy());
+    return { priceList, holidays, policy: await this.settings.currentPolicy() };
   }
 
   async priceListView(courtId: string): Promise<PriceListView> {
