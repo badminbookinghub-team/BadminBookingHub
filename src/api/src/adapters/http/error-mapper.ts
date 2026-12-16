@@ -23,6 +23,7 @@ export interface ErrorBody {
     readonly fields?: Readonly<Record<string, string>>;
     readonly currentPriceVnd?: number;
     readonly lockedUntil?: string;
+    readonly bookings?: readonly unknown[];
   };
 }
 
