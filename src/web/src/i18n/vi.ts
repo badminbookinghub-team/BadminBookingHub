@@ -1,0 +1,114 @@
+/** Vietnamese interface texts (NFR-10). "proposed" marks texts no PA2 criterion quotes (D-29). */
+export const vi = {
+  appName: 'BadminBookingHub',
+  skipLink: 'Bỏ qua đến nội dung chính',
+  loading: 'Đang tải…',
+  nav: {
+    courts: 'Danh sách sân',
+    availability: 'Lịch trống',
+    myBookings: 'Lịch đặt của tôi',
+    account: 'Tài khoản',
+    login: 'Đăng nhập',
+    register: 'Đăng ký',
+    schedule: 'Lịch trong ngày',
+    walkIn: 'Tạo booking tại quầy',
+    courtAdmin: 'Quản lý sân',
+    prices: 'Bảng giá & ngày lễ',
+    users: 'Tài khoản người dùng',
+    policies: 'Chính sách đặt sân',
+    logout: 'Đăng xuất',
+    openMenu: 'Mở menu',
+    closeMenu: 'Đóng menu',
+    mainMenu: 'Điều hướng chính',
+  },
+  login: {
+    title: 'Đăng nhập',
+    email: 'Email',
+    password: 'Mật khẩu',
+    showPassword: 'Hiện mật khẩu',
+    hidePassword: 'Ẩn mật khẩu',
+    submit: 'Đăng nhập',
+    submitting: 'Đang đăng nhập…',
+    emailRequired: 'Vui lòng nhập email', // SCR-02 row 2 (proposed)
+    passwordRequired: 'Vui lòng nhập mật khẩu', // SCR-02 row 3 (proposed)
+    invalidTitle: 'Email hoặc mật khẩu không đúng', // AC-01.7
+    invalidHint: 'Kiểm tra lại rồi thử lần nữa.',
+    lockedTitle: 'Tài khoản tạm khóa đăng nhập 15 phút', // SCR-02 row 6
+    lockedHint: 'Bạn đã nhập sai 10 lần trong 15 phút. Vui lòng thử lại sau.',
+    serviceError: 'Không thể đăng nhập lúc này, vui lòng thử lại sau', // SCR-02 row 8 (proposed)
+    noAccount: 'Chưa có tài khoản?',
+    registerLink: 'Đăng ký',
+  },
+  register: {
+    title: 'Đăng ký tài khoản',
+    fullName: 'Họ và tên',
+    phone: 'Số điện thoại',
+    email: 'Email',
+    password: 'Mật khẩu',
+    passwordHint: 'Ít nhất 8 ký tự, gồm cả chữ và số',
+    consentBefore:
+      'Tôi đồng ý cho BadminBookingHub dùng họ tên, số điện thoại, email để quản lý đặt sân, theo ',
+    policyLink: 'Chính sách dữ liệu cá nhân',
+    policyTitle: 'Chính sách dữ liệu cá nhân',
+    policyText:
+      'BadminBookingHub chỉ thu thập họ tên, số điện thoại, email và lịch sử đặt sân để quản lý việc đặt sân. Bạn có thể yêu cầu xóa tài khoản; khi đó họ tên, số điện thoại và email sẽ bị xóa, lịch sử đặt sân được giữ lại không kèm dữ liệu cá nhân.',
+    close: 'Đóng',
+    submit: 'Đăng ký',
+    submitting: 'Đang đăng ký…',
+    fullNameRequired: 'Vui lòng nhập họ và tên', // SCR-01 row 2 (proposed)
+    emailRequired: 'Vui lòng nhập email', // SCR-01 row 4 (proposed)
+    passwordRequired: 'Vui lòng nhập mật khẩu', // SCR-01 row 5 (proposed)
+    phoneInvalid: 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0', // AC-01.10
+    consentRequired: 'Bạn cần đồng ý với chính sách dữ liệu cá nhân', // AC-01.2
+    serviceError: 'Không thể đăng ký lúc này, vui lòng thử lại sau', // D-30 (proposed)
+    haveAccount: 'Đã có tài khoản?',
+    successTitle: 'Tạo tài khoản thành công',
+    consentRecorded: 'Dữ liệu cá nhân: Đã ghi nhận đồng ý',
+    notLoggedIn: 'Bạn chưa đăng nhập. Hãy đăng nhập để đặt sân.',
+    goLogin: 'Đăng nhập',
+    goCourts: 'Xem danh sách sân',
+  },
+  account: {
+    title: 'Tài khoản',
+    info: 'Thông tin cá nhân',
+    fullName: 'Họ và tên',
+    phone: 'Số điện thoại',
+    email: 'Email',
+    deleteRequest: 'Yêu cầu xóa tài khoản',
+    dialogTitle: 'Gửi yêu cầu xóa tài khoản',
+    dialogText:
+      'Yêu cầu sẽ được gửi tới quản trị viên. Khi được duyệt, họ tên, số điện thoại và email của bạn sẽ bị xóa; lịch sử đặt sân được giữ lại không kèm dữ liệu cá nhân.',
+    send: 'Gửi yêu cầu',
+    sent: 'Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu.', // D-30 (proposed)
+    error: 'Không thể gửi yêu cầu lúc này, vui lòng thử lại sau',
+  },
+  forbidden: {
+    title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
+    home: 'Về trang chính',
+  },
+  notFound: {
+    title: 'Không tìm thấy trang', // D-29 (proposed)
+    home: 'Về trang chính',
+  },
+  network: 'Không thể kết nối tới máy chủ, vui lòng thử lại sau', // D-29 (proposed)
+  dialog: {
+    back: 'Quay lại',
+  },
+  status: {
+    PENDING_PAYMENT: 'Chờ thanh toán',
+    BOOKED: 'Đã đặt',
+    CHECKED_IN: 'Đã check-in',
+    COMPLETED: 'Hoàn thành',
+    CANCELLED: 'Đã hủy',
+    NO_SHOW: 'Vắng mặt',
+  },
+  banner: {
+    error: 'Lỗi',
+    warning: 'Cảnh báo',
+    info: 'Thông tin',
+    success: 'Thành công',
+  },
+} as const;
+
+/** "<screen> – BadminBookingHub" (PA3 §6.3 row 5). */
+export const pageTitle = (screen: string): string => `${screen} – ${vi.appName}`;
