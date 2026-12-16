@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # DECISIONS D-11: Node 22 LTS (PA4 names Node 20, which is end-of-life).
           node-version: 22
