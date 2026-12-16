@@ -401,11 +401,18 @@ h3 {
   background-position: 1rem 1rem;
 }
 
+/*
+ * D-43 addendum: the frame draws a 600 × 708 portrait with square corners. The team preferred the
+ * rounded square the page had before, so the photograph keeps its column width and is square, top
+ * of the column; Penpot was changed to match.
+ */
 .steps-photo {
   grid-column: 1;
   grid-row: 1 / span 2;
+  align-self: start;
   margin: 0;
-  aspect-ratio: 600 / 708;
+  aspect-ratio: 1;
+  border-radius: 1.25rem;
   overflow: hidden;
   background: var(--sunk);
 }

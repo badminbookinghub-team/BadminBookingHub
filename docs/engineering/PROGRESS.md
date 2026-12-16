@@ -371,9 +371,12 @@ This file holds project state outside the chat, so work survives context compact
     three-line h1, the "Giá theo giờ, VND" card, the frame's three steps, the heading above the
     photograph below 1024 px, the figures under a rule, the "Cần tài khoản…" line.
     `rate-from` is gone from `FactName`; `.band*`, `.btn-court` and `.btn-line` are gone from `landing.css`.
+  - The steps photograph: the team preferred the rounded square of the earlier page to the 708 px
+    portrait of the frame, so it is 600 × 600 with a 20 px radius at the top of its column, and all
+    four landing frames in Penpot were changed to match (band 845 px, the 1440 frames 2056 px tall).
   - Measured against the frames with Playwright at 1440 × 900: every block within 2 px
-    (hero 0/860, h1 64/251, lead 64/599, card 1010/452/366/344, photo 64/956/600/708, steps h2 744/956,
-    closing 0/1760/1440/351) and the page 2111 px tall, as the frame is.
+    (hero 0/860, h1 64/251, lead 64/599, card 1010/452/366/344, photo 64/956/600/600, steps h2 744/956,
+    closing 0/1705/1440/351) and the page 2056 px tall, as the frame is.
     At 390: h1 16/250/358/135, lead 16/438, actions 516 and 580, the dark band 640 px, the card 16/672/358,
     no horizontal overflow on the landing page, `/login` or `/register`.
   - Penpot (file "UI/UX"), in the same pass: page 04 — the two 1440 auth frames moved to x = 790;
