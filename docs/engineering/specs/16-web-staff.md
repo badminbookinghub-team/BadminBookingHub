@@ -26,6 +26,9 @@ A Player gets the forbidden page; a Guest goes to SCR-02 (module 14 guards).
 - Polls the schedule every 2 s (ADR-005, UC-12 A2); polling never moves focus.
 
 ## 3. SCR-09 Walk-in Booking (UC-15)
+- **Prefill from SCR-04 (D-41):** `?court=&start=&minutes=` fills rows 2 – 4 once the courts and the
+  policy have loaded. A value that the field no longer offers (the start has passed, an unknown court)
+  is dropped and left to be picked by hand; the customer is always typed in here.
 - **Row 1** date read-only: "Hôm nay, DD/MM/YYYY" (BR-11).
 - **Row 2** "Sân": active courts from `GET /courts`.
 - **Row 3** "Giờ bắt đầu": the court's :00/:30 times from max(open, now rounded up to the next half hour) to close − 60 min (BR-12, AC-07.14: at 14:10 the first is 14:30).
@@ -51,4 +54,5 @@ A Player gets the forbidden page; a Guest goes to SCR-02 (module 14 guards).
 | S16-6 | Empty and error states | UC-12 E2 |
 | S16-7 | Walk-in: start options begin at 14:30 at 14:10; duration options stop at closing time; "Xem giá" shows the quoted total | AC-07.14, BR-01 |
 | S16-8 | Walk-in submit: consent error next to the checkbox; PRICE_CHANGED reconfirmation; success returns to SCR-08 with the banner and the posted body carries the customer and price | AC-07.5, AC-07.6a, UC-15 A5 |
-| S16-9 | Lint, typecheck, tests, build; screenshots at 1440 and 390 px reviewed | NFR-08 |
+| S16-9 | Walk-in opened from SCR-04 with `?court=&start=&minutes=` arrives with those three fields set; a value the field no longer offers is dropped | D-41 |
+| S16-10 | Lint, typecheck, tests, build; screenshots at 1440 and 390 px reviewed | NFR-08 |

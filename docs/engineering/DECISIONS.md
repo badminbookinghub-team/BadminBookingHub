@@ -378,3 +378,33 @@ Readable Markdown copies are in `docs/engineering/source/`.
 
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.
+
+## D-40 The sign-in and registration form is centred — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Vertical position | Penpot frames "Đăng nhập / Đăng ký – 1440" place the form 120 px below the top of the right column | The frame is 1024 px tall, so on a taller window the form was left hanging at the top with a large gap below it. From now on the form is centred down the column; the frame's padding (96 px) is only its smallest gutter, so a short window still scrolls instead of clipping |
+| How | — | `.auth-main` is a flex column and the form takes `margin-block: auto`. Auto margins collapse to zero when there is no free space, so the form is never pushed out of view |
+| Below 768 px | Penpot 390 frames | Unchanged: the photograph band (sign-in) or the title bar (registration) stays on top and the form follows it |
+| Penpot | — | The four auth frames are to be redrawn against this behaviour when the design file is next open |
+
+## D-41 Staff and Admin on the public Player screens — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| The gap | PA3 §6.2 describes SCR-03 and SCR-04 for a Guest and a Player only; spec 15 keeps both routes public. What a Staff or an Admin sees there was never written | They keep reading both screens — the catalog and the grid answer a customer at the counter — but they never book online: UC-06 is the Player's, and `POST /bookings` and `POST /bookings/quote` stay `PLAYER`-only |
+| What was wrong | — | A signed-in Staff or Admin was shown "Đăng nhập để xem giá và đặt sân" and "Tiếp tục" called `navigate('/login')`, which `GuestOnly` bounced to their home screen: a silent dead end that lost the selection |
+| SCR-04 for these roles | — | No price and no sign-in prompt. The selection is carried to the front desk instead: for today, "Tạo booking tại quầy" opens SCR-09 with the court, the start and the duration filled in; for another day, "Mở lịch ngày DD/MM" opens SCR-08 on that date (it already takes `?date=`) |
+| Why not today | BR-12, UC-15: a walk-in is for today, starting now or later | SCR-09 cannot hold another day, so the note "Quầy chỉ tạo được booking cho hôm nay" says so and the schedule is offered instead |
+| A value that no longer fits | — | SCR-09 drops a prefilled court, start or duration that is no longer offered (the start has passed, the court changed) and leaves the field to be picked by hand. The customer's name, phone and consent are always typed in at the counter (BR-33) |
+| SCR-03 | — | Unchanged for every role: the cards and "Xem lịch trống" |
+| Navigation | Penpot pages 05 and 06 | The Staff and Admin sidebars do not gain catalog or availability items; the frames stay as drawn. These roles reach the screens by link or by URL |
+
+## D-42 Browser icon and share card — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| The gap | D-35 shipped a favicon and a share image with the look it replaced; D-38 changed the look but not these two files | Both are redrawn from the Penpot design system: the mark is the court icon on the lime tile, exactly the brand mark of the header and the sidebar |
+| `favicon.svg` | — | The brand mark at 32 units: lime `#D4F65B` tile, radius 8, the court glyph in ink, stroke 1.75, inset 4 — the same paths as `icon-paths.ts` `court` |
+| `favicon.ico` | — | 16, 32 and 48 px. The 16 px bitmap is drawn pixel-aligned and keeps only the court outline, the net and the centre line: the five lines of the full glyph merge into a block at that size. An optical size, not a second mark |
+| `apple-touch-icon.png` | — | 180 px, full-bleed lime (iOS masks the corners itself), the glyph at the same proportion |
+| `share.jpg` (og:image) | — | 1200 × 630, built from the landing hero: the photograph under the ink gradient and the 48 px grid, the brand on top, "Sân cầu lông đặt online theo giờ" and the facts of the landing page as a lime chip and two outlined chips. It replaces a scaled screenshot of the landing page, which was unreadable at thumbnail size |
+| Facts in the image | Spec 20: the landing page refreshes its facts from the API | The share card is a file, so its numbers (80.000 VND, 05:00–23:00, 14 ngày) are fixed at the PA4 baseline. It is redrawn when those change |
+| `app.html` | — | The application shell had no description and no Open Graph tags; it now carries the same ones, so a link to any screen previews like the landing page |

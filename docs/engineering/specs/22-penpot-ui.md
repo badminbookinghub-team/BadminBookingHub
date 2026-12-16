@@ -45,6 +45,15 @@ Five Unsplash stand-ins in `public/assets/img` (WebP, 1600 and 800 px wide), cro
 with `object-fit: cover`, never stretched. `/credits.html` names the photographers and the licence. The
 tasteskill kit of spec 20 and the Wikimedia photographs are removed.
 
+## 5a. Browser icon and share card (D-42)
+
+- `public/favicon.svg`: the brand mark (lime tile, court glyph in ink, stroke 1.75).
+- `public/favicon.ico`: 16, 32, 48 px; the 16 px bitmap keeps the outline, the net and the centre line only.
+- `public/apple-touch-icon.png`: 180 px, full-bleed lime.
+- `public/share.jpg`: 1200 × 630 Open Graph card — the landing hero photograph under the ink gradient
+  and the 48 px grid, the brand, "Sân cầu lông đặt online theo giờ" and the three facts as chips.
+- `index.html` and `app.html` link all three icons and carry the same Open Graph tags.
+
 ## 6. Landing page for a signed-in visitor
 
 Penpot page 02, frames "Landing – Đã đăng nhập – 1440 / 390".

@@ -339,6 +339,22 @@ This file holds project state outside the chat, so work survives context compact
   - Visual check: each screen measured in the browser against its frame (S22-7 – S22-9).
   - Gate: format, lint, typecheck, unit (333 api + 78 web), integration (192) and build pass. The first integration run failed once at file level in `settings.test.ts`; it passed alone and in two full runs after.
 
+- [x] **23 — Team review fixes** (branch `feat/ui-review-fixes`, decisions D-40 – D-42)
+  - Requested by the team on 16/12/2026 after reviewing the trial.
+  - D-40: SCR-01 and SCR-02 — the form is centred down its column instead of hanging 120 px from the top
+    (`.auth-main` is a flex column, the form takes `margin-block: auto`).
+  - D-41: SCR-03 and SCR-04 for Staff and Admin — they read both screens but never book online. The
+    sign-in prompt and the silent bounce to `/login` are gone; the selection goes to the front desk:
+    today → SCR-09 prefilled with `?court=&start=&minutes=`, another day → SCR-08 on that date.
+  - D-42: the browser icon and the share card are redrawn from the Penpot brand mark
+    (`favicon.svg`, `favicon.ico` 16/32/48, `apple-touch-icon.png`, `share.jpg` 1200 × 630);
+    `app.html` gains the description and Open Graph tags it never had.
+  - Tests: web S15-10 (both roles on SCR-04) and S16-9 (the walk-in prefill, a stale start dropped).
+  - Checked in a browser against the seeded dev stack: Admin 15:00–17:30 today → the walk-in form
+    arrives with Sân 01 / 15:00 / 2 giờ 30 phút; Staff on 20/12 → `/front-desk?date=2026-12-20`.
+  - Still open: the Penpot frames for SCR-01, SCR-02 and the four landing frames are to be redrawn
+    against D-40 when the design file is next connected.
+
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
   - All 20 PA4 test cases as E2E flows; NFR-03 observer test (30 changes, ≤ 5 s).
