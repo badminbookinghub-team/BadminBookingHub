@@ -12,7 +12,7 @@ Nothing yet.
 ## [1.0.0] — 2026-12-16
 
 First complete release: the whole system described by PA1–PA4 is implemented, tested and
-deployed. Twenty-one task branches were merged into `main`, each through its own reviewed pull
+deployed. Twenty-two task branches were merged into `main`, each through its own reviewed pull
 request.
 
 ### Added
@@ -97,6 +97,17 @@ request.
 - Twenty-one micro-specs under `docs/engineering/specs/`, each with numbered acceptance criteria
   that the tests are derived from
 
+### Fixed
+
+- Two tests went red at random and were tracked as defects before the release. Neither touched
+  product code; both described valid behaviour too narrowly (#259, #260)
+  - `document.title` was asserted the moment the heading appeared, while `usePageTitle` sets it
+    from a `useEffect` that React runs after it commits the DOM. One run in ten was red; after
+    wrapping the assertion in `waitFor`, fifteen runs in a row were green
+  - the concurrent-demotion test pinned the pair of responses to `[200, 400]`, but the loser of
+    the race is turned away at either the last-Admin rule (400) or the role guard, if its own
+    demotion commits first (403). Both leave exactly one Admin, which is what BR-39 asks for
+
 ### Changed
 
 - The team moved from a long-lived `dev` integration branch to a single-trunk model: short-lived
@@ -109,6 +120,18 @@ request.
 - Account lock after repeated failed sign-ins (NFR-04)
 - CSRF origin checking on every state-changing request (D-07)
 - Parameterised queries only; no SQL is assembled by string concatenation
+
+### Dependencies
+
+- `actions/checkout` 4 → 7, `actions/setup-node` 4 → 7 and
+  `aws-actions/configure-aws-credentials` 4 → 5; the last one is exercised only by a real
+  deployment, so it was merged immediately before one (#254, #255, #256)
+- `eslint` 10.16 → 10.17, `jsdom` 31.1 → 31.3, `tsx` 4.23.15 → 4.23.16 (#263)
+- Major updates of `typescript` are held back in `dependabot.yml` until `typescript-eslint`
+  accepts 7.x, because the group bump made `npm ci` fail with `ERESOLVE` and blocked every other
+  development dependency with it (#262)
+- `.mailmap` maps each contributor's workstation address and the address GitHub writes on a merge
+  commit to one identity, so contribution counts name four people rather than six (#253, #258)
 
 [unreleased]: https://github.com/badminbookinghub-team/BadminBookingHub/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/badminbookinghub-team/BadminBookingHub/releases/tag/v1.0.0
