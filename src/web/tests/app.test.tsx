@@ -69,7 +69,8 @@ describe('guards and role homes (AC-01.6, AC-01.8, AC-01.9)', () => {
     mockFetch({ 'GET /auth/me': guest });
     renderAt('/my-bookings', routes);
     expect(await screen.findByRole('heading', { name: vi.login.title })).toBeInTheDocument();
-    expect(document.title).toBe('Đăng nhập – BadminBookingHub');
+    // usePageTitle đặt title trong useEffect, React chạy sau khi commit DOM
+    await waitFor(() => expect(document.title).toBe('Đăng nhập – BadminBookingHub'));
   });
 
   it('shows the forbidden page with a way home to a Player on a Staff page', async () => {

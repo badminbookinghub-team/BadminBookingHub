@@ -191,7 +191,12 @@ describe('UC-22 accounts and roles (TC-F06-07)', () => {
       }),
       admin2.patch(`/admin/users/${ids.get('admin@example.com') ?? ''}/role`, { role: 'STAFF' }),
     ]);
-    expect(results.map((r) => r.status).sort()).toEqual([200, 400]);
+    // Người thắng đổi được vai trò.  Người thua bị chặn ở một trong hai cửa, tuỳ
+    // thứ tự hai transaction: luật Admin cuối cùng (400), hoặc cửa kiểm quyền nếu
+    // chính nó đã bị hạ xuống STAFF trước đó (403).  Cả hai đều giữ đúng BR-39.
+    const [winner, loser] = results.map((r) => r.status).sort();
+    expect(winner).toBe(200);
+    expect([400, 403]).toContain(loser);
     const { rows } = await pool.query(`SELECT 1 FROM users WHERE role = 'ADMIN'`);
     expect(rows).toHaveLength(1);
   });
