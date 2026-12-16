@@ -5,6 +5,7 @@ import {
   type CourtStatus,
 } from '../../domain/court.js';
 import { NotFoundError } from '../../domain/errors.js';
+import { PriceList } from '../../domain/pricing.js';
 import { formatLocalTime, localDateOf, startOfLocalDay } from '../../domain/time.js';
 import { TimeRange } from '../../domain/time-range.js';
 import type { BookingStatus } from '../../domain/types.js';
@@ -12,6 +13,7 @@ import type { Clock } from '../../ports/clock.js';
 import type { CourtBooking, CourtBookingsQuery } from '../../ports/court-bookings-query.js';
 import type { CourtRepository } from '../../ports/court-repository.js';
 import type { IdGenerator } from '../../ports/id-generator.js';
+import type { PriceListRepository } from '../../ports/price-list-repository.js';
 import type { UnitOfWork } from '../../ports/unit-of-work.js';
 
 /** Public catalog entry (UC-04, FR-05). */
@@ -23,6 +25,11 @@ export interface CatalogCourt {
   readonly surfaceType: string;
   readonly openTime: string;
   readonly closeTime: string;
+}
+
+/** Catalog entry with the current hourly rates in VND (UC-04 step 3c). */
+export interface CatalogCourtWithRates extends CatalogCourt {
+  readonly rates: { readonly normal: number; readonly peak: number; readonly weekend: number };
 }
 
 /** Admin list entry (SCR-10 row 4). */
@@ -75,24 +82,44 @@ export class CourtService {
     private readonly uow: UnitOfWork,
     private readonly courts: CourtRepository,
     private readonly bookings: CourtBookingsQuery,
+    private readonly priceLists: PriceListRepository,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
   ) {}
 
-  /** UC-04: Active courts only, with the latest saved data. */
-  async catalog(): Promise<CatalogCourt[]> {
-    return (await this.courts.listActive()).map(catalogView);
+  /** UC-04: Active courts only, with the latest saved data and rates; E1 → no partial catalog. */
+  async catalog(): Promise<CatalogCourtWithRates[]> {
+    const active = await this.courts.listActive();
+    const prices = await this.priceLists.findMany(active.map((c) => c.id));
+    return active.map((court) => {
+      const priceList = prices.get(court.id);
+      if (priceList === undefined) {
+        throw new Error(`No price list for court ${court.id}`);
+      }
+      return {
+        ...catalogView(court),
+        rates: {
+          normal: priceList.rateOf('NORMAL').vnd,
+          peak: priceList.rateOf('PEAK').vnd,
+          weekend: priceList.rateOf('WEEKEND').vnd,
+        },
+      };
+    });
   }
 
   async listAll(): Promise<AdminCourt[]> {
     return (await this.courts.listAll()).map(adminView);
   }
 
-  /** UC-17 main flow: Active, default hours. */
+  /** UC-17 main flow: Active, default hours and default rates, in one transaction. */
   async create(input: CourtDataInput): Promise<AdminCourt> {
     const court = Court.create(this.ids.next(), input);
-    await this.courts.insert(court, this.clock.now());
-    return adminView(court);
+    return this.uow.run(async () => {
+      const now = this.clock.now();
+      await this.courts.insert(court, now);
+      await this.priceLists.insert(PriceList.defaultFor(court.id), now);
+      return adminView(court);
+    });
   }
 
   /** UC-17 A1: fields that are not given keep their current values (D-22). */

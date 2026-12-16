@@ -7,6 +7,7 @@ import {
   FakeClock,
   MemoryCourtBookings,
   MemoryCourts,
+  MemoryPriceLists,
   SequenceIds,
 } from '../../support/fakes.js';
 
@@ -15,15 +16,18 @@ const at = (local: string): Date => new Date(`${local}+07:00`);
 
 let courts: MemoryCourts;
 let bookings: MemoryCourtBookings;
+let priceLists: MemoryPriceLists;
 let service: CourtService;
 
 beforeEach(() => {
   courts = new MemoryCourts();
   bookings = new MemoryCourtBookings();
+  priceLists = new MemoryPriceLists();
   service = new CourtService(
     new DirectUnitOfWork(),
     courts,
     bookings,
+    priceLists,
     new FakeClock(NOW),
     new SequenceIds(),
   );
@@ -64,9 +68,16 @@ describe('CourtService', () => {
         surfaceType: 'Thảm PVC',
         openTime: '05:00',
         closeTime: '23:00',
+        rates: { normal: 80_000, peak: 120_000, weekend: 120_000 },
       },
     ]);
     expect((await service.listAll()).map((c) => c.status)).toEqual(['ACTIVE', 'INACTIVE']);
+  });
+
+  it('a court without a price list fails the whole catalog (UC-04 E1)', async () => {
+    const a = await create('Sân 01');
+    priceLists.lists.delete(a.id);
+    await expect(service.catalog()).rejects.toThrow('No price list');
   });
 
   it('rejects a duplicate name', async () => {
