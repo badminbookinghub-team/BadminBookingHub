@@ -352,8 +352,14 @@ This file holds project state outside the chat, so work survives context compact
   - Tests: web S15-10 (both roles on SCR-04) and S16-9 (the walk-in prefill, a stale start dropped).
   - Checked in a browser against the seeded dev stack: Admin 15:00–17:30 today → the walk-in form
     arrives with Sân 01 / 15:00 / 2 giờ 30 phút; Staff on 20/12 → `/front-desk?date=2026-12-20`.
-  - Still open: the Penpot frames for SCR-01, SCR-02 and the four landing frames are to be redrawn
-    against D-40 when the design file is next connected.
+  - Penpot (file "UI/UX"), done in the same pass:
+    - page 04: "SCR-02 – Đăng nhập – 1440" and "SCR-01 – Đăng ký – 1440" — the title and the form
+      moved down the right column so they are centred (gap 269/268 and 172/171), matching the code;
+    - page 05: new frame "SCR-04 – Thanh chọn (Nhân viên, Quản trị) – 1440" with the two bars of
+      D-41 (today → SCR-09 prefilled, another day → SCR-08 on that date);
+    - page 01: new board "Brand mark & app icon (D-42)" with favicon.svg, the 16 px ICO variant and
+      apple-touch-icon, and what share.jpg holds.
+  - The 390 frames are unchanged: D-40 only moves the desktop column.
 
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.

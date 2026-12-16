@@ -53,6 +53,10 @@ tasteskill kit of spec 20 and the Wikimedia photographs are removed.
 - `public/share.jpg`: 1200 × 630 Open Graph card — the landing hero photograph under the ink gradient
   and the 48 px grid, the brand, "Sân cầu lông đặt online theo giờ" and the three facts as chips.
 - `index.html` and `app.html` link all three icons and carry the same Open Graph tags.
+- Penpot page 01 holds the board "Brand mark & app icon (D-42)".
+
+Frames added for D-40 and D-41: pages 04 ("SCR-02 – Đăng nhập – 1440" and "SCR-01 – Đăng ký – 1440",
+redrawn centred) and 05 ("SCR-04 – Thanh chọn (Nhân viên, Quản trị) – 1440").
 
 ## 6. Landing page for a signed-in visitor
 
