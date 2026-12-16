@@ -2,6 +2,7 @@ import type { Booking, OnlineCancelOption, StaffActions } from '../../domain/boo
 import type { BookingPolicy } from '../../domain/booking-policy.js';
 import { formatLocalTime, localDateOf } from '../../domain/time.js';
 import type { BookingChannel, BookingStatus } from '../../domain/types.js';
+import { isUuid } from '../uuid.js';
 import type { ScheduledBooking } from '../../ports/booking-repository.js';
 
 export interface BookingView {
@@ -54,10 +55,8 @@ export function myBookingView(
   };
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** A booking id the database can look up; anything else is treated as not found (D-26). */
-export const isBookingId = (value: string): boolean => UUID.test(value);
+export const isBookingId = isUuid;
 
 /** One row of the Staff daily schedule (SCR-08 row 3, spec 11 §1). Contains customer contact. */
 export interface ScheduleRowView {

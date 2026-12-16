@@ -30,6 +30,8 @@ export interface BookingRepository {
   listOverlapping(range: TimeRange): Promise<ScheduledBooking[]>;
   /** Checked-in bookings whose end ≤ now, locked until the end of the unit of work (BR-27). */
   listDueForCompletionForUpdate(now: Date): Promise<Booking[]>;
+  /** Bookings of the Player in Pending payment, Booked or Checked-in status (BR-34). */
+  countActiveOfPlayer(playerId: string): Promise<number>;
   /** UC-09: true when no active booking of the court overlaps the range. */
   isFree(courtId: string, range: TimeRange): Promise<boolean>;
 }

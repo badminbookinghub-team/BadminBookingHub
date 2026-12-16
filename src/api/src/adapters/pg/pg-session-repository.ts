@@ -54,4 +54,13 @@ export class PgSessionRepository implements SessionRepository {
         [id, at],
       );
   }
+
+  async endAllForUser(userId: string, at: Date): Promise<void> {
+    await this.uow
+      .db()
+      .query(
+        'UPDATE sessions SET ended_at = GREATEST($2::timestamptz, created_at) WHERE user_id = $1 AND ended_at IS NULL',
+        [userId, at],
+      );
+  }
 }

@@ -40,6 +40,12 @@ export const MSG = {
   quotaRemaining: (hours: string) => `Bạn chỉ có thể đặt thêm ${hours} giờ`, // AC-05.5, AC-06.10
   quotaReached: (hours: string) => `Bạn đã đạt giới hạn ${hours} giờ đặt sân`, // AC-05.7
   totalTooLarge: 'Tổng tiền vượt quá giới hạn cho phép', // D-25 (proposed)
+  lastAdmin: 'Hệ thống phải còn ít nhất một tài khoản Admin', // AC-06.14
+  roleRequired: 'Vui lòng chọn vai trò', // D-28 (proposed)
+  accountConsentRequired: 'Cần xác nhận người dùng đã đồng ý với chính sách dữ liệu cá nhân', // D-28 (proposed; UC-22 A5)
+  deletionRequestRefused: 'Bạn còn lịch đặt chưa hoàn thành nên chưa thể yêu cầu xóa tài khoản', // D-28 (proposed; SCR-07)
+  deletionApprovalRefused: 'Người chơi vẫn còn lịch đặt chưa hoàn thành, không thể xóa tài khoản', // D-28 (proposed; UC-22 A6)
+  adminExists: 'Hệ thống đã có tài khoản Admin', // D-28 (operator CLI)
   walkInTodayOnly: 'Chỉ được tạo đặt sân tại quầy cho ngày hôm nay', // AC-07.6b
   startBeforeNow: 'Giờ bắt đầu không được sớm hơn thời điểm hiện tại', // AC-07.14
   cancellationReasonRequired: 'Vui lòng chọn lý do hủy', // D-27 (proposed; UC-16 A1)

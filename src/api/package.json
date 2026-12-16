@@ -14,7 +14,9 @@
     "test:integration": "vitest run --project integration --passWithNoTests",
     "db:migrate": "tsx src/adapters/pg/migrate-cli.ts",
     "db:migrate:prod": "node dist/adapters/pg/migrate-cli.js",
-    "db:seed": "tsx src/adapters/pg/seed-cli.ts"
+    "db:seed": "tsx src/adapters/pg/seed-cli.ts",
+    "admin:create": "tsx src/adapters/pg/create-admin-cli.ts",
+    "admin:create:prod": "node dist/adapters/pg/create-admin-cli.js"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
