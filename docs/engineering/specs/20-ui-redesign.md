@@ -83,3 +83,9 @@ plugin in `vite.config.ts`. Both HTML files are `no-cache`.
 
 S20-1 – S20-5 are tested by `src/web/tests/landing.test.ts` (S20-2 – S20-4) and by checking the image
 and the dev server (S20-1, S20-5). S20-6 is checked with screenshots and the existing web tests.
+
+## 5. Superseded look
+
+On 15/12/2026 the team replaced the look of §2 and §3 with its Penpot design (spec 22, D-38). The
+routing of §1, the facts of §2 and S20-1 – S20-4 still hold. S20-5 applied to the tasteskill kit and
+is retired with it; S20-6 is replaced by S22-1 and S22-2.
