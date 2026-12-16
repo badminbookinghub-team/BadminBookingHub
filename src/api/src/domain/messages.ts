@@ -12,6 +12,10 @@ export const MSG = {
   passwordPolicy: 'Mật khẩu phải có ít nhất 8 ký tự, gồm cả chữ và số', // AC-01.3, AC-01.4
   playerConsentRequired: 'Bạn cần đồng ý với chính sách dữ liệu cá nhân', // AC-01.2
   emailTaken: 'Email này đã được đăng ký', // AC-01.5
+  numberRequired: 'Vui lòng nhập một số', // D-21 (proposed)
+  advanceWindowInvalid: 'Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày', // D-21 (proposed)
+  quotaInvalid: 'Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút', // D-21 (proposed)
+  cancellationDeadlineInvalid: 'Thời hạn hủy phải là số phút nguyên, không âm', // D-21 (proposed)
   courtNameRequired: 'Vui lòng nhập tên sân', // D-22 (proposed)
   courtNameTooLong: 'Tên sân tối đa 100 ký tự', // D-22 (proposed)
   courtNameTaken: 'Tên sân đã tồn tại', // D-22 (proposed)
@@ -23,6 +27,13 @@ export const MSG = {
   timeInvalid: 'Giờ không hợp lệ', // D-22 (proposed)
   closeBeforeOpen: 'Giờ đóng cửa phải sau giờ mở cửa', // UC-18 A1 (text proposed, D-22)
   courtHasActiveBookings: 'Không thể ngừng hoạt động sân còn lịch đặt', // AC-06.4
+  outsideOpeningHours: 'Thời gian đặt nằm ngoài giờ mở cửa của sân', // AC-05.1
+  startNotOnGrid: 'Giờ bắt đầu phải là giờ chẵn hoặc giờ rưỡi', // AC-05.1
+  durationInvalid: 'Thời lượng tối thiểu 60 phút, theo bước 30 phút', // AC-05.1
+  leadTimeTooShort: 'Phải đặt trước giờ chơi ít nhất 30 phút', // AC-05.4
+  beyondAdvanceWindow: (days: number) => `Chỉ được đặt sân trước tối đa ${String(days)} ngày`, // AC-05.2b, AC-06.10
+  quotaRemaining: (hours: string) => `Bạn chỉ có thể đặt thêm ${hours} giờ`, // AC-05.5, AC-06.10
+  quotaReached: (hours: string) => `Bạn đã đạt giới hạn ${hours} giờ đặt sân`, // AC-05.7
   walkInConsentRequired: 'Cần xác nhận khách hàng đã đồng ý với chính sách dữ liệu cá nhân', // AC-07.6a
 
   // Booking lifecycle

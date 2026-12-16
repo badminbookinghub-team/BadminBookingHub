@@ -1,4 +1,5 @@
 /** In-memory test doubles for the platform ports (tests only). */
+import { BookingPolicy } from '../../src/domain/booking-policy.js';
 import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
 import { RuleViolationError } from '../../src/domain/errors.js';
@@ -10,6 +11,11 @@ import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-boo
 import type { CourtRepository } from '../../src/ports/court-repository.js';
 import type { IdGenerator } from '../../src/ports/id-generator.js';
 import type { PasswordHasher } from '../../src/ports/password-hasher.js';
+import type {
+  AdminPolicyValues,
+  SettingsRepository,
+  StoredSettings,
+} from '../../src/ports/settings-repository.js';
 import type { SessionRepository } from '../../src/ports/session-repository.js';
 import type { UnitOfWork } from '../../src/ports/unit-of-work.js';
 import type { UserRepository } from '../../src/ports/user-repository.js';
@@ -143,6 +149,21 @@ export class MemorySessions implements SessionRepository {
   end(id: string, at: Date): Promise<void> {
     this.sessions.get(id)?.end(at);
     return Promise.resolve();
+  }
+}
+
+export class MemorySettings implements SettingsRepository {
+  stored: StoredSettings = { policy: BookingPolicy.DEFAULT, updatedAt: new Date(0) };
+  saves = 0;
+
+  load(): Promise<StoredSettings> {
+    return Promise.resolve(this.stored);
+  }
+
+  saveAdminValues(values: AdminPolicyValues, now: Date): Promise<StoredSettings> {
+    this.saves += 1;
+    this.stored = { policy: this.stored.policy.with(values), updatedAt: now };
+    return Promise.resolve(this.stored);
   }
 }
 

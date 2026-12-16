@@ -2,8 +2,10 @@ import type { Express } from 'express';
 import pg from 'pg';
 import { authRouter } from './adapters/http/auth-controller.js';
 import { adminCourtsRouter, catalogRouter } from './adapters/http/court-controller.js';
+import { settingsRouter } from './adapters/http/settings-controller.js';
 import { PgCourtBookingsQuery } from './adapters/pg/pg-court-bookings-query.js';
 import { PgCourtRepository } from './adapters/pg/pg-court-repository.js';
+import { PgSettingsRepository } from './adapters/pg/pg-settings-repository.js';
 import { PgSessionRepository } from './adapters/pg/pg-session-repository.js';
 import { PgUnitOfWork } from './adapters/pg/pg-unit-of-work.js';
 import { PgUserRepository } from './adapters/pg/pg-user-repository.js';
@@ -13,6 +15,7 @@ import { UuidGenerator } from './adapters/system/uuid-generator.js';
 import { createApp } from './app.js';
 import { AuthService } from './application/accounts/auth-service.js';
 import { CourtService } from './application/courts/court-service.js';
+import { SettingsService } from './application/settings/settings-service.js';
 import type { AppConfig } from './config.js';
 import type { Clock } from './ports/clock.js';
 
@@ -20,6 +23,7 @@ import type { Clock } from './ports/clock.js';
 export interface Runtime {
   readonly app: Express;
   readonly auth: AuthService;
+  readonly settings: SettingsService;
   readonly courts: CourtService;
   close(): Promise<void>;
 }
@@ -50,6 +54,8 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
     ids,
   );
 
+  const settings = new SettingsService(new PgSettingsRepository(uow), clock);
+
   const courts = new CourtService(
     uow,
     new PgCourtRepository(uow),
@@ -62,10 +68,11 @@ export function buildRuntime(config: AppConfig, overrides: RuntimeOverrides = {}
     appOrigin: config.appOrigin,
     routers: [
       authRouter(auth, { secureCookie: config.sessionCookieSecure }),
+      settingsRouter(auth, settings),
       catalogRouter(courts),
       adminCourtsRouter(auth, courts),
     ],
     ...(overrides.logError === undefined ? {} : { logError: overrides.logError }),
   });
-  return { app, auth, courts, close: () => pool.end() };
+  return { app, auth, settings, courts, close: () => pool.end() };
 }
