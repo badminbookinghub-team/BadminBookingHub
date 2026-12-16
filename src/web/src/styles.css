@@ -3843,16 +3843,20 @@ select:disabled {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 6rem 8.75rem;
+  padding: 6rem var(--space-12);
 }
 
 .auth-form {
   max-width: 30rem;
 }
 
-/* D-40: the form sits in the middle of the column. Auto margins never push it out of view. */
+/* D-40: the form sits in the middle of the column, across and down. The explicit width keeps the
+   480 px block of the frame whatever the fields inside it measure, so sign-in and registration
+   line up with each other; auto margins never push it out of view, so a window too short or too
+   narrow still scrolls instead of clipping. */
 .auth-main > .auth-form {
-  margin-block: auto;
+  width: 100%;
+  margin: auto;
 }
 
 .auth-form h1 {

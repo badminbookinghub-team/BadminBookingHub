@@ -74,39 +74,51 @@
         <div class="hero-body">
           <div class="hero-text">
             <h1 id="hero-h">
-              Sân cầu lông đặt online, mở <span data-fact="hours">05:00–23:00</span>
+              Sân cầu lông<br />đặt online,<br />mở
+              <span data-fact="hours">05:00–23:00</span>
             </h1>
             <p class="lead">
-              Từ <span data-fact="rate-from">80.000 VND</span> một giờ. Xem ô trống từng sân, đặt
-              trước đến <span data-fact="advance-days">14 ngày</span>. Thanh toán tại sân.
+              Xem ô trống của từng sân theo bước 30 phút và đặt trước đến
+              <span data-fact="advance-days">14 ngày</span>. Thanh toán tại sân.
             </p>
             <div class="cta-row">
-              <a class="btn btn-lime btn-lg" href="/availability">Đặt sân</a>
+              <a class="btn btn-lime btn-lg" href="/availability"
+                >Đặt sân
+                <svg
+                  class="btn-arrow"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" /></svg
+              ></a>
               <a class="btn btn-ghost btn-lg" href="/courts">Xem danh sách sân</a>
             </div>
           </div>
           <section class="rate-card" aria-labelledby="gia-h">
-            <h2 id="gia-h">Giá một giờ</h2>
+            <h2 id="gia-h">Giá theo giờ, VND</h2>
             <dl>
               <div>
-                <dt><span class="band band-normal">Thường</span></dt>
-                <dd data-fact="rate-normal">80.000 VND</dd>
+                <dt><strong>Thường</strong><span>Ngoài giờ cao điểm</span></dt>
+                <dd><span data-fact="rate-normal">80.000</span><small>VND/giờ</small></dd>
               </div>
               <div>
-                <dt><span class="band band-peak">Cao điểm</span> T2–T6, 17:00–21:00</dt>
-                <dd data-fact="rate-peak">120.000 VND</dd>
+                <dt><strong>Cao điểm</strong><span>T2–T6, 17:00–21:00</span></dt>
+                <dd><span data-fact="rate-peak">120.000</span><small>VND/giờ</small></dd>
               </div>
               <div>
-                <dt><span class="band band-weekend">Cuối tuần, lễ</span> cả ngày</dt>
-                <dd data-fact="rate-weekend">120.000 VND</dd>
+                <dt><strong>Cuối tuần, lễ</strong><span>T7, CN và ngày lễ</span></dt>
+                <dd><span data-fact="rate-weekend">120.000</span><small>VND/giờ</small></dd>
               </div>
             </dl>
-            <p>Giá tính theo từng ô 30 phút.</p>
+            <p>Tính theo từng 30 phút</p>
           </section>
         </div>
       </section>
 
       <section class="steps" id="cach-dat" aria-labelledby="steps-h">
+        <h2 id="steps-h">Đặt sân trong 3 bước</h2>
         <figure class="steps-photo">
           <img
             src="/assets/img/racket-green-800.webp"
@@ -120,27 +132,26 @@
           />
         </figure>
         <div class="steps-body">
-          <h2 id="steps-h">Đặt sân trong 3 bước</h2>
           <ol>
             <li>
               <span class="step-no">1</span>
               <div>
-                <h3>Chọn ngày và ô trống</h3>
-                <p>Mỗi ô là 30 phút. Ô đã có người đặt được gạch, không chọn được.</p>
+                <h3>Chọn ngày và sân</h3>
+                <p>Lịch trống hiện từng sân theo ô 30 phút, cập nhật liên tục.</p>
               </div>
             </li>
             <li>
               <span class="step-no">2</span>
               <div>
-                <h3>Xem giá trước khi xác nhận</h3>
-                <p>Hệ thống cộng sẵn tiền theo từng khung giá, giá được chốt khi bạn đặt.</p>
+                <h3>Chọn giờ bắt đầu và kết thúc</h3>
+                <p>Tối thiểu 1 giờ. Giá tạm tính hiện ngay khi bạn chọn.</p>
               </div>
             </li>
             <li>
               <span class="step-no">3</span>
               <div>
-                <h3>Đến sân và check-in</h3>
-                <p>Đưa mã đặt sân ở quầy, thanh toán tại sân.</p>
+                <h3>Xác nhận đặt sân</h3>
+                <p>Giá được chốt khi đặt. Thanh toán tại sân.</p>
               </div>
             </li>
           </ol>
@@ -150,17 +161,17 @@
               <dd data-fact="advance-days">14 ngày</dd>
             </div>
             <div>
-              <dt>Mỗi lượt từ</dt>
+              <dt>Thời lượng tối thiểu, bước 30 phút</dt>
               <dd data-fact="min-duration">1 giờ</dd>
             </div>
             <div>
-              <dt>Hủy miễn phí trước</dt>
+              <dt>Hủy trực tuyến trước giờ chơi</dt>
               <dd data-fact="cancel-deadline">6 giờ</dd>
             </div>
           </dl>
-          <div class="cta-row">
-            <a class="btn btn-court" href="/availability">Đặt sân</a>
-            <a class="btn btn-line" href="/register">Tạo tài khoản</a>
+          <div class="steps-account">
+            <p>Cần tài khoản để đặt sân: họ tên, số điện thoại và email.</p>
+            <a class="btn btn-white" href="/register">Tạo tài khoản</a>
           </div>
         </div>
       </section>
