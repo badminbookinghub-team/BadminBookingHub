@@ -73,6 +73,9 @@ export interface PublicPolicyView {
   readonly slotMinutes: number;
   readonly checkInOpensBeforeMinutes: number;
   readonly checkInClosesAfterMinutes: number;
+  /** Peak period, shown on SCR-04 as the peak band; prices still come from the quote (D-39). */
+  readonly peakStart: string;
+  readonly peakEnd: string;
 }
 
 export class SettingsService {
@@ -97,6 +100,8 @@ export class SettingsService {
       slotMinutes: p.slotMinutes,
       checkInOpensBeforeMinutes: p.checkInOpensBeforeMinutes,
       checkInClosesAfterMinutes: p.checkInClosesAfterMinutes,
+      peakStart: p.peakStart.toString(),
+      peakEnd: p.peakEnd.toString(),
     };
   }
 

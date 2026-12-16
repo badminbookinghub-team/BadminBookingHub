@@ -47,6 +47,8 @@ describe('GET /booking-policy (D-30)', () => {
         slotMinutes: 30,
         checkInOpensBeforeMinutes: 15,
         checkInClosesAfterMinutes: 25,
+        peakStart: '17:00',
+        peakEnd: '21:00',
       },
     });
     await pool.query('UPDATE booking_settings SET cancellation_deadline_min = 720');

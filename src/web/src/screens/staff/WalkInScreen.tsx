@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { playerApi, type CatalogCourt, type PublicPolicy, type Quote } from '../../api/player';
 import { staffApi, type WalkInRequest } from '../../api/staff';
 import { Banner } from '../../components/Banner';
 import { CheckboxField, focusFirstInvalid, SelectField, TextField } from '../../components/fields';
+import { Icon } from '../../components/Icon';
 import { usePageTitle } from '../../components/usePageTitle';
 import { formatDate, formatDuration, formatVnd, fromMinutes, toMinutes } from '../../i18n/format';
 import { vi } from '../../i18n/vi';
@@ -13,11 +14,65 @@ import { venueClock } from '../player/venueClock';
 
 type Field = 'fullName' | 'phone' | 'consent';
 
+/** :00/:30 starts from max(open, now rounded up) to close − 60 min (BR-01, BR-12, AC-07.14). */
+function startOptions(court: CatalogCourt | undefined, policy: PublicPolicy | null): string[] {
+  if (court === undefined || policy === null) return [];
+  const now = venueClock(policy)().minutes;
+  const first = Math.max(toMinutes(court.openTime), Math.ceil(now / 30) * 30);
+  const result: string[] = [];
+  for (let m = first; m + policy.minDurationMinutes <= toMinutes(court.closeTime); m += 30) {
+    result.push(fromMinutes(m));
+  }
+  return result;
+}
+
+/**
+ * D-41: SCR-04 sends a Staff or Admin selection here as `?court=&start=&minutes=`. A value the form
+ * can no longer offer — an unknown court, a start that has passed — is dropped, leaving that field
+ * to be picked by hand. The customer is always typed in here.
+ */
+function selectionOf(
+  query: URLSearchParams,
+  policy: PublicPolicy,
+  courts: readonly CatalogCourt[],
+): { courtId: string; start: string; minutes: string } | null {
+  const court = courts.find((c) => c.id === query.get('court'));
+  if (court === undefined) return null;
+  const start = query.get('start') ?? '';
+  if (!startOptions(court, policy).includes(start)) {
+    return { courtId: court.id, start: '', minutes: '' };
+  }
+  const minutes = query.get('minutes') ?? '';
+  if (!durationOptions(court, start, policy).includes(Number(minutes))) {
+    return { courtId: court.id, start, minutes: '' };
+  }
+  return { courtId: court.id, start, minutes };
+}
+
+function durationOptions(
+  court: CatalogCourt | undefined,
+  start: string,
+  policy: PublicPolicy | null,
+): number[] {
+  if (court === undefined || start === '' || policy === null) return [];
+  const result: number[] = [];
+  for (
+    let d = policy.minDurationMinutes;
+    toMinutes(start) + d <= toMinutes(court.closeTime);
+    d += policy.slotMinutes
+  ) {
+    result.push(d);
+  }
+  return result;
+}
+
 /** SCR-09 Walk-in Booking (UC-15): today only, start ≥ now, created Checked-in. */
 export function WalkInScreen() {
   const t = vi.walkIn;
   usePageTitle(t.title);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const query = useRef(params);
   const form = useRef<HTMLFormElement>(null);
   const [policy, setPolicy] = useState<PublicPolicy | null>(null);
   const [courts, setCourts] = useState<readonly CatalogCourt[]>([]);
@@ -38,6 +93,12 @@ export function WalkInScreen() {
       ([p, c]) => {
         setPolicy(p.policy);
         setCourts(c.courts);
+        // The query is the selection SCR-04 sent, read once as the screen opened with it.
+        const sent = selectionOf(query.current, p.policy, c.courts);
+        if (sent === null) return;
+        setCourtId(sent.courtId);
+        setStart(sent.start);
+        setMinutes(sent.minutes);
       },
       () => {
         setLoadError(true);
@@ -52,30 +113,8 @@ export function WalkInScreen() {
   const court = courts.find((c) => c.id === courtId);
   const today = policy?.today ?? '';
 
-  /** :00/:30 starts from max(open, now rounded up) to close − 60 min (BR-01, BR-12, AC-07.14). */
-  const starts = useMemo(() => {
-    if (court === undefined || policy === null) return [];
-    const now = venueClock(policy)().minutes;
-    const first = Math.max(toMinutes(court.openTime), Math.ceil(now / 30) * 30);
-    const result: string[] = [];
-    for (let m = first; m + policy.minDurationMinutes <= toMinutes(court.closeTime); m += 30) {
-      result.push(fromMinutes(m));
-    }
-    return result;
-  }, [court, policy]);
-
-  const durations = useMemo(() => {
-    if (court === undefined || start === '' || policy === null) return [];
-    const result: number[] = [];
-    for (
-      let d = policy.minDurationMinutes;
-      toMinutes(start) + d <= toMinutes(court.closeTime);
-      d += policy.slotMinutes
-    ) {
-      result.push(d);
-    }
-    return result;
-  }, [court, start, policy]);
+  const starts = useMemo(() => startOptions(court, policy), [court, policy]);
+  const durations = useMemo(() => durationOptions(court, start, policy), [court, start, policy]);
 
   const request = (): WalkInRequest => ({
     courtId,
@@ -145,139 +184,155 @@ export function WalkInScreen() {
   };
 
   return (
-    <section className="page narrow">
-      <Link to="/front-desk">← {t.back}</Link>
+    <section className="page wide walk-in-page">
+      <Link className="back-link" to="/front-desk">
+        <Icon name="chevronLeft" size={20} />
+        {t.back}
+      </Link>
       <h1>{t.title}</h1>
       {loadError && <Banner kind="error" title={vi.catalog.loadError} />}
       {banner !== null && <Banner kind={banner.kind} title={banner.message} />}
-      <form ref={form} noValidate className="stack" onSubmit={(e) => void preview(e)}>
-        <p>
-          <strong>{t.date}:</strong> {today === '' ? '' : t.today(formatDate(today))}
-        </p>
-        <SelectField
-          label={t.court}
-          value={courtId}
-          required
-          onChange={(e) => {
-            changed(setCourtId)(e.target.value);
-            setStart('');
-            setMinutes('');
-          }}
+      <div className="walk-in-layout">
+        <form
+          ref={form}
+          noValidate
+          className="stack walk-in-form"
+          onSubmit={(e) => void preview(e)}
         >
-          <option value="">{t.choose}</option>
-          {courts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name} ({c.openTime}–{c.closeTime})
-            </option>
-          ))}
-        </SelectField>
-        <div className="two-columns">
-          <SelectField
-            label={t.start}
-            value={start}
-            required
-            disabled={court === undefined}
-            error={court !== undefined && starts.length === 0 ? t.noStart : undefined}
+          <div className="field">
+            <span className="field-label" id="walk-in-date">
+              {t.date}
+            </span>
+            <p className="readonly-value" aria-labelledby="walk-in-date">
+              {today === '' ? '' : t.today(formatDate(today))}
+            </p>
+          </div>
+          <div className="two-columns">
+            <SelectField
+              label={t.court}
+              value={courtId}
+              required
+              onChange={(e) => {
+                changed(setCourtId)(e.target.value);
+                setStart('');
+                setMinutes('');
+              }}
+            >
+              <option value="">{t.choose}</option>
+              {courts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.openTime}–{c.closeTime})
+                </option>
+              ))}
+            </SelectField>
+            <SelectField
+              label={t.start}
+              value={start}
+              required
+              disabled={court === undefined}
+              error={court !== undefined && starts.length === 0 ? t.noStart : undefined}
+              onChange={(e) => {
+                changed(setStart)(e.target.value);
+                setMinutes('');
+              }}
+            >
+              <option value="">{t.choose}</option>
+              {starts.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+          <div className="two-columns">
+            <SelectField
+              label={t.duration}
+              value={minutes}
+              required
+              disabled={start === ''}
+              onChange={(e) => {
+                changed(setMinutes)(e.target.value);
+              }}
+            >
+              <option value="">{t.choose}</option>
+              {durations.map((d) => (
+                <option key={d} value={String(d)}>
+                  {formatDuration(d)}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+          <hr className="form-divider" />
+          <TextField
+            label={t.fullName}
+            autoComplete="off"
+            value={fullName}
+            error={errors.fullName}
             onChange={(e) => {
-              changed(setStart)(e.target.value);
-              setMinutes('');
+              changed(setFullName)(e.target.value);
             }}
-          >
-            <option value="">{t.choose}</option>
-            {starts.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField
-            label={t.duration}
-            value={minutes}
-            required
-            disabled={start === ''}
+          />
+          <TextField
+            label={t.phone}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="off"
+            value={phone}
+            error={errors.phone}
             onChange={(e) => {
-              changed(setMinutes)(e.target.value);
+              changed(setPhone)(e.target.value);
             }}
-          >
-            <option value="">{t.choose}</option>
-            {durations.map((d) => (
-              <option key={d} value={String(d)}>
-                {formatDuration(d)}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-        <TextField
-          label={t.fullName}
-          autoComplete="off"
-          value={fullName}
-          error={errors.fullName}
-          onChange={(e) => {
-            changed(setFullName)(e.target.value);
-          }}
-        />
-        <TextField
-          label={t.phone}
-          type="tel"
-          inputMode="numeric"
-          autoComplete="off"
-          value={phone}
-          error={errors.phone}
-          onChange={(e) => {
-            changed(setPhone)(e.target.value);
-          }}
-        />
-        <CheckboxField
-          label={t.consent}
-          checked={consent}
-          error={errors.consent}
-          onChange={(e) => {
-            changed(setConsent)(e.target.checked);
-          }}
-        />
-        {quote === null && (
+          />
+          <CheckboxField
+            label={t.consent}
+            checked={consent}
+            error={errors.consent}
+            onChange={(e) => {
+              changed(setConsent)(e.target.checked);
+            }}
+          />
           <button
             type="submit"
-            className="button-primary"
+            className="button-secondary preview-button"
             disabled={busy || courtId === '' || start === '' || minutes === ''}
           >
-            {busy ? t.previewing : t.preview}
+            {busy && quote === null ? t.previewing : t.preview}
           </button>
+        </form>
+        {quote !== null && (
+          <section className="walk-in-price" aria-label={t.priceTitle}>
+            <div className="walk-in-price-top">
+              <h2>{t.priceTitle}</h2>
+              <p>
+                {quote.courtName} ·{' '}
+                {quote.date === today ? t.today(formatDate(quote.date)) : formatDate(quote.date)}
+              </p>
+              <p className="walk-in-time">
+                {quote.startTime}–{quote.endTime}
+              </p>
+              <p className="walk-in-duration">{formatDuration(quote.durationMinutes)}</p>
+            </div>
+            <div className="walk-in-price-bottom">
+              <p className="walk-in-total">
+                <span>{t.total}</span>
+                <strong>{formatVnd(quote.totalPriceVnd)}</strong>
+              </p>
+              <p className="walk-in-note">
+                <Icon name="info" size={18} />
+                {t.noDeposit}
+              </p>
+              <button
+                type="button"
+                className="button-primary"
+                disabled={busy}
+                onClick={() => void create()}
+              >
+                {busy ? t.submitting : t.submit}
+              </button>
+            </div>
+          </section>
         )}
-      </form>
-      {quote !== null && (
-        <section className="summary" aria-label={t.priceTitle}>
-          <h2>{t.priceTitle}</h2>
-          <dl className="details compact">
-            <dt>{t.court}</dt>
-            <dd>{quote.courtName}</dd>
-            <dt>{vi.calendar.date}</dt>
-            <dd>{formatDate(quote.date)}</dd>
-            <dt>{vi.calendar.time}</dt>
-            <dd>
-              {quote.startTime}–{quote.endTime}
-            </dd>
-            <dt>{t.duration}</dt>
-            <dd>{formatDuration(quote.durationMinutes)}</dd>
-            <dt>{t.total}</dt>
-            <dd>{formatVnd(quote.totalPriceVnd)}</dd>
-          </dl>
-          <p className="muted">{t.noDeposit}</p>
-          <div className="actions">
-            <button
-              type="button"
-              className="button-primary"
-              disabled={busy}
-              onClick={() => void create()}
-            >
-              {busy ? t.submitting : t.submit}
-            </button>
-            <Link className="button-secondary" to="/front-desk">
-              {t.back}
-            </Link>
-          </div>
-        </section>
-      )}
+      </div>
     </section>
   );
 }

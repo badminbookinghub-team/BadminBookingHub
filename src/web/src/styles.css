@@ -1,35 +1,44 @@
 /*
- * Design tokens. Colours from the landing page's dealt palette (spec 20, D-35: cool-white-slate);
- * text and control contrast stay at or above PA3 §6.3 row 1 (body 4.5:1, controls 3:1).
- * Sizes in rem (§6.3 row 4).
+ * Design tokens of the Penpot file "UI/UX" (spec 22, D-38): paper, ink, court green for actions,
+ * lime only for the selected range and the ticket, clay for Peak and sky for Weekend.
+ * One typeface, JetBrains Mono, so times and prices line up in columns.
+ * Text and control contrast stay at or above PA3 §6.3 row 1 (body 4.5:1, controls 3:1); sizes in rem.
  */
 :root {
-  --color-primary: #0d7480;
-  --color-primary-dark: #0a5c66;
-  --color-primary-tint: #e2f0f1;
-  --color-text: #1f3038;
-  --color-secondary: #56646b;
-  --color-border: #7b888e;
-  --color-line: #dbe2e5;
-  --color-surface: #ffffff;
-  --color-ground: #f7f9fa;
-  --color-muted: #ecf0f2;
-  --color-ink-panel: #1f3038;
-  --color-ink-panel-2: #2c3c44;
-  --color-on-ink: #f7f9fa;
-  --color-on-ink-muted: #b9c2c6;
-  --color-error: #b42318;
-  --color-error-bg: #fdecea;
-  --color-warning: #8a4a0b;
-  --color-warning-bg: #fdf3e1;
-  --color-info: #0a5c66;
-  --color-info-bg: #e2f0f1;
-  --color-success: #17633a;
-  --color-success-bg: #e3f4ea;
+  --paper: #f4f5ee;
+  --surface: #ffffff;
+  --sunk: #e9ebe1;
+  --line: #d5d9cc;
+  --border: #7a857c;
+  --ink: #0f1f17;
+  --ink-2: #4a5850;
+  --muted: #5f6a63;
+  --court: #0f5c3a;
+  --court-dark: #0a4129;
+  --court-tint: #ddebe2;
+  --lime: #d4f65b;
+  --lime-deep: #b7dd2e;
+  --clay: #a23f16;
+  --clay-tint: #fae8de;
+  --sky: #1d5fa8;
+  --sky-tint: #e1ecf7;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --warn: #8a4a0b;
+  --warn-bg: #fdf1dc;
+  --ok: #17633a;
+  --ok-bg: #e2f2e7;
+  --ink-panel: #0f1f17;
+  --ink-panel-2: #1d3028;
+  --on-ink: #f4f5ee;
+  --on-ink-muted: #aab4ad;
+
+  --radius-sm: 0.375rem;
   --radius: 0.625rem;
-  --radius-lg: 0.875rem;
-  --shadow-card: 0 1px 2px rgb(31 48 56 / 6%), 0 4px 16px rgb(31 48 56 / 5%);
-  --shadow-lift: 0 2px 4px rgb(31 48 56 / 8%), 0 10px 24px rgb(31 48 56 / 8%);
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(15 31 23 / 5%);
+  --shadow-lift: 0 2px 4px rgb(15 31 23 / 6%), 0 12px 28px rgb(15 31 23 / 8%);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -37,20 +46,20 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  --control-height: 2.5rem;
-  --sidebar-width: 15rem;
-  font-family:
-    Nunito,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  color: var(--color-text);
-  background: var(--color-ground);
+  --space-12: 3rem;
+  --control-height: 2.75rem;
+  --sidebar-width: 15.5rem;
+  --header-height: 4.5rem;
+  /* The decorative grid (spec 22 §2): 48 px cells whose lines meet the 16 px and 64 px margins. */
+  --grid-cell: 3rem;
+  --grid-line: rgb(15 31 23 / 6%);
+
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 100%;
+  color: var(--ink);
+  background-color: var(--paper);
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 *,
@@ -61,30 +70,44 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-position: 1rem 1rem;
+  background-attachment: fixed;
 }
 
 h1 {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  margin: 0 0 var(--space-4);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0 0 var(--space-6);
 }
 
 h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.125rem;
+  font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.3;
   margin: 0 0 var(--space-3);
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--court);
+  text-underline-offset: 0.2em;
+}
+
+.icon {
+  flex: none;
 }
 
 /* Visible focus: 3 px ring with a 2 px gap, never removed (§6.3 row 2). */
 :focus-visible {
-  outline: 3px solid var(--color-text);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -103,8 +126,8 @@ a {
   top: -10rem;
   z-index: 100;
   padding: var(--space-2) var(--space-3);
-  background: var(--color-text);
-  color: #fff;
+  background: var(--ink);
+  color: var(--paper);
   border-radius: var(--radius);
 }
 
@@ -113,7 +136,7 @@ a {
 }
 
 main {
-  padding: var(--space-8) var(--space-6) calc(var(--space-8) * 1.5);
+  padding: var(--space-12) var(--space-12) var(--space-12);
 }
 
 main:focus {
@@ -121,24 +144,28 @@ main:focus {
 }
 
 .page {
-  max-width: 72rem;
+  max-width: 84rem;
   margin: 0 auto;
 }
 
-/* Sign-in, registration: one form on a card (SCR-01, SCR-02). */
+.page.wide {
+  max-width: 90rem;
+}
+
+/* Sign-in, registration and success: one card (SCR-01, SCR-02). */
 .page.narrow {
   max-width: 30rem;
-  margin-top: var(--space-4);
   padding: var(--space-8);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
 
-.page.narrow .button-primary {
+.page.narrow > .button-primary,
+.page.narrow form .button-primary {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 3rem;
 }
 
 .stack {
@@ -147,28 +174,37 @@ main:focus {
   gap: var(--space-4);
 }
 
-/* Navigation */
-/* The brand goes back to the landing page (a full page load: "/" is not part of the application). */
+.muted {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ Brand and navigation */
 .brand {
   display: inline-flex;
   align-items: center;
+  gap: 0.625rem;
   min-height: 2.75rem;
-  gap: var(--space-2);
   font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* The landing page's arc mark (spec 20). */
-.brand::before {
-  content: '';
-  width: 1.25rem;
-  height: 1.25rem;
-  background: var(--color-primary);
-  mask: url('/favicon.svg') center / contain no-repeat;
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.brand-mark .icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .public-header {
@@ -176,14 +212,23 @@ main:focus {
   top: 0;
   z-index: 20;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 4rem;
-  padding: var(--space-2) var(--space-6);
+  align-items: stretch;
+  gap: 4.8125rem;
+  min-height: var(--header-height);
+  /* The brand starts where the page content starts (main: 48 px, pages at most 84rem wide). */
+  padding: 0 max(var(--space-12), (100% - 84rem) / 2);
   /* No backdrop-filter: it would become the containing block of the fixed bottom nav (below 768 px). */
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-line);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.public-header .brand {
+  align-self: center;
+}
+
+.top-nav {
+  display: flex;
+  flex: 1;
 }
 
 .top-nav ul,
@@ -195,104 +240,246 @@ main:focus {
 
 .top-nav ul {
   display: flex;
-  gap: var(--space-2);
+  flex: 1;
+  gap: 2.375rem;
 }
 
-.top-nav a,
-.sidebar a {
-  display: block;
-  padding: var(--space-2) var(--space-3);
+/* Desktop: "Đăng nhập" (outlined) and "Đăng ký" (court green) are buttons at the right. */
+.top-nav .nav-auth {
+  display: flex;
+  align-items: center;
+}
+
+.top-nav li:not(.nav-auth) + .nav-auth {
+  margin-left: auto;
+}
+
+.top-nav ul .nav-auth + .nav-auth {
+  margin-left: calc(var(--space-3) - 2.375rem);
+}
+
+.top-nav a.nav-secondary,
+.top-nav a.nav-primary {
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  color: var(--color-text);
-  font-weight: 500;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.top-nav a.nav-secondary.active {
+  border-color: var(--ink);
+}
+
+.top-nav a.nav-primary,
+.top-nav a.nav-primary.active {
+  border-color: var(--court);
+  background: var(--court);
+  color: #fff;
+}
+
+.top-nav a.nav-secondary:hover {
+  background: var(--sunk);
+}
+
+.top-nav a.nav-primary:hover {
+  border-color: var(--court-dark);
+  background: var(--court-dark);
+}
+
+.top-nav .nav-short {
+  display: none;
+}
+
+.top-nav a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition:
-    background-color 160ms var(--ease),
-    color 160ms var(--ease);
+    color 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+
+.top-nav a .icon {
+  display: none;
 }
 
 .top-nav a:hover {
-  background: var(--color-muted);
+  color: var(--ink);
 }
 
 .top-nav a.active {
-  background: var(--color-primary-tint);
-  color: var(--color-primary-dark);
+  color: var(--ink);
+  border-bottom-color: var(--court);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--court-tint);
+  color: var(--court);
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
-.sidebar a {
-  color: var(--color-on-ink-muted);
-}
-
-.sidebar a:hover {
-  background: var(--color-ink-panel-2);
-  color: var(--color-on-ink);
-}
-
-.sidebar a.active {
-  background: var(--color-ink-panel-2);
-  color: var(--color-on-ink);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 #5fc3cd;
-}
-
-.sidebar :focus-visible {
-  outline-color: var(--color-on-ink);
-}
-
+/* Staff and Admin: a dark sidebar the full height of the window (Penpot pages 05 and 06). */
 .layout-backoffice {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .backoffice-header {
-  grid-column: 1 / -1;
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 4rem;
-  padding: var(--space-2) var(--space-6);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-line);
+  display: none;
 }
 
 .sidebar {
   position: sticky;
-  top: 4rem;
-  height: calc(100vh - 4rem);
+  top: 0;
+  height: 100vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-3);
-  background: var(--color-ink-panel);
-  color: var(--color-on-ink);
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-2) 0.875rem;
+  background: var(--ink-panel);
+  color: var(--on-ink);
+}
+
+/*
+ * One column for the mark and the icons (centre 32 px) and one for every label (56 px), as on
+ * Penpot pages 05 – 07: the 8 px sidebar padding, then 8 px to the mark, 12 px to each nav icon.
+ */
+.sidebar .brand {
+  gap: var(--space-2);
+  min-height: 2rem;
+  margin: 0 var(--space-2) 2.5rem;
+  padding: 0;
+  color: var(--on-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.sidebar .brand:hover {
+  background: none;
 }
 
 .sidebar ul {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
-.sidebar .button-secondary {
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: #e4e9e5;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease);
+}
+
+.sidebar li a .icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.sidebar a:hover {
+  background: var(--ink-panel-2);
+}
+
+.sidebar a.active {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.sidebar-group {
+  margin: 0.75rem 0.5rem 0.75rem;
+  color: #8e9a91;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--lime);
+}
+
+.sidebar-user {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0 var(--space-2);
+  padding: 1.1875rem 0 0;
+  border-top: 1px solid var(--ink-panel-2);
+}
+
+.sidebar-user p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.sidebar-user strong {
+  font-weight: 600;
+}
+
+.sidebar-user span {
+  color: var(--on-ink-muted);
+  font-size: 0.75rem;
+}
+
+.sidebar .button-ghost {
+  justify-content: flex-start;
+  gap: 0.875rem;
+  padding-left: 0.375rem;
+  color: #e4e9e5;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.sidebar .button-ghost .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sidebar .button-ghost:hover {
   background: transparent;
-  color: var(--color-on-ink);
-  border-color: #6f7f86;
+  text-decoration: underline;
 }
 
-.sidebar .button-secondary:hover {
-  background: var(--color-ink-panel-2);
-}
-
-/* Controls */
+/* ------------------------------------------------------------------ Controls */
 button,
 input,
 select,
@@ -303,12 +490,13 @@ textarea {
 input,
 select,
 textarea {
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  min-height: 3rem;
+  padding: var(--space-2) 0.875rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 0.875rem;
   transition:
     border-color 160ms var(--ease),
     box-shadow 160ms var(--ease);
@@ -317,20 +505,25 @@ textarea {
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: var(--color-text);
+  border-color: var(--ink);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgb(13 116 128 / 18%);
+  border-color: var(--court);
+  box-shadow: 0 0 0 3px rgb(15 92 58 / 18%);
 }
 
 input[aria-invalid='true'],
 input.input-invalid,
 .input-invalid input {
-  border: 2px solid var(--color-error);
+  border: 2px solid var(--error);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--court);
 }
 
 .button-primary,
@@ -341,57 +534,52 @@ input.input-invalid,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: var(--control-height);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-6);
   border-radius: var(--radius);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
   transition:
     background-color 160ms var(--ease),
     border-color 160ms var(--ease),
-    box-shadow 160ms var(--ease),
+    color 160ms var(--ease),
     transform 120ms var(--ease);
-}
-
-/* Buttons step up on hover and press on click (spec 20 §3). */
-:is(.button-primary, .button-secondary, .button-danger, .menu-button):not(:disabled):hover {
-  transform: translateY(-1px);
 }
 
 :is(.button-primary, .button-secondary, .button-danger, .button-ghost, .menu-button):not(
     :disabled
   ):active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.98);
 }
 
 .button-primary {
-  background: var(--color-primary);
+  background: var(--court);
   color: #fff;
-  box-shadow: 0 1px 2px rgb(13 116 128 / 25%);
 }
 
 .button-primary:hover {
-  background: var(--color-primary-dark);
-  box-shadow: 0 4px 12px rgb(13 116 128 / 25%);
+  background: var(--court-dark);
 }
 
 .button-secondary,
 .menu-button {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-color: var(--color-border);
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .button-secondary:hover,
 .menu-button:hover {
-  border-color: var(--color-text);
-  background: var(--color-ground);
+  background: var(--sunk);
 }
 
 .button-danger {
-  background: var(--color-error);
+  background: var(--error);
   color: #fff;
 }
 
@@ -401,47 +589,123 @@ input.input-invalid,
 
 .button-ghost {
   background: transparent;
-  color: var(--color-primary);
+  color: var(--court);
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
 }
 
 .button-ghost:hover {
-  background: var(--color-primary-tint);
+  background: var(--court-tint);
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
-  box-shadow: none;
+  background: var(--sunk);
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--court);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Penpot selects: the 20 px chevron-down 14 px from the right edge instead of the browser arrow. */
+select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1f17' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1.25rem;
+}
+
+select:disabled {
+  opacity: 0.6;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.375rem;
 }
 
 .field label {
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .field-checkbox {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
+.field-checkbox {
+  gap: 0.375rem var(--space-3);
+}
+
+/* Penpot checkbox: 22 px, radius 5; checked = court green with a white check. */
 .field-checkbox input {
+  flex: none;
+  appearance: none;
   min-height: auto;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.15rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: 0.3125rem;
+  background: var(--surface) center / 1.125rem no-repeat;
+  cursor: pointer;
+}
+
+.field-checkbox input:checked {
+  border-color: var(--court);
+  background-color: var(--court);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+.field-checkbox input[aria-invalid='true'] {
+  border: 2px solid var(--error);
 }
 
 .field-checkbox label {
   flex: 1;
   font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.field-checkbox .link-button {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.field-checkbox .link-button:hover {
+  text-decoration: underline;
 }
 
 .field-checkbox .field-error {
@@ -449,9 +713,25 @@ button:disabled {
 }
 
 .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
   margin: 0;
-  color: var(--color-error);
-  font-size: 0.9375rem;
+  color: var(--error);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.field-error .icon {
+  flex: none;
+  margin-top: 0.0625rem;
+}
+
+.field-hint {
+  margin: 0.375rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 
 /* The show/hide toggle sits inside the field, so the field keeps the full width (SCR-01, SCR-02). */
@@ -461,29 +741,50 @@ button:disabled {
 
 .password-row input {
   width: 100%;
-  padding-right: 9rem;
+  padding-right: 3rem;
 }
 
-.password-row .button-ghost {
+.password-toggle {
   position: absolute;
   top: 50%;
-  right: var(--space-1);
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
   transform: translateY(-50%);
-  min-height: 2rem;
-  padding: var(--space-1) var(--space-2);
-  white-space: nowrap;
-  font-size: 0.875rem;
 }
 
+.password-toggle:hover {
+  color: var(--ink);
+  background: var(--sunk);
+}
+
+/* ------------------------------------------------------------------ Feedback */
 /* Banners: icon + title, never colour alone (§6.3 row 1). */
 .banner {
   display: flex;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: 0.875rem var(--space-4);
   margin-bottom: var(--space-4);
   border-radius: var(--radius);
-  border: 1px solid currentColor;
-  border-left-width: 4px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.banner-icon {
+  display: flex;
+}
+
+.banner-icon .icon {
+  width: 1.375rem;
+  height: 1.375rem;
 }
 
 .banner p {
@@ -491,140 +792,294 @@ button:disabled {
 }
 
 .banner-title {
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.banner-body {
+  margin-top: 0.125rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+.banner-body .button-secondary {
+  margin-top: var(--space-3);
+}
+
+.banner ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+}
+
+.banner ul li + li {
+  margin-top: var(--space-1);
 }
 
 .banner-error {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .banner-warning {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 .banner-info {
-  background: var(--color-info-bg);
-  color: var(--color-info);
+  background: var(--court-tint);
+  color: var(--court);
 }
 
 .banner-success {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--ok-bg);
+  color: var(--ok);
 }
 
-/* Status badges as text (§6.3 row 1). */
+.note-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.8125rem;
+}
+
+/* Status chips: icon + word (§6.3 row 1). */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
+  min-height: 1.75rem;
+  padding: 0 0.75rem 0 0.625rem;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
   white-space: nowrap;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
 }
 
-.badge::before {
-  content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: currentColor;
+.badge-booked {
+  color: var(--court);
+  background: var(--court-tint);
 }
 
-.badge-booked,
 .badge-pending_payment {
-  color: var(--color-info);
-  background: var(--color-info-bg);
+  color: var(--sky);
+  background: var(--sky-tint);
 }
 
-.badge-checked_in,
+.badge-checked_in {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
 .badge-completed {
-  color: var(--color-success);
-  background: var(--color-success-bg);
+  color: var(--ink-2);
+  background: var(--sunk);
 }
 
-.badge-cancelled,
+.badge-cancelled {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
 .badge-no_show {
-  color: var(--color-error);
-  background: var(--color-error-bg);
+  color: var(--warn);
+  background: var(--warn-bg);
 }
 
+/* Price bands (Penpot "Khung giá"): clay for Peak, sky for Weekend. */
+.band {
+  display: inline-block;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.band-normal {
+  background: var(--sunk);
+  color: var(--ink-2);
+}
+
+.band-peak {
+  background: var(--clay-tint);
+  color: var(--clay);
+}
+
+.band-weekend {
+  background: var(--sky-tint);
+  color: var(--sky);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ Dialogs */
 .dialog {
-  max-width: min(32rem, calc(100vw - 2rem));
+  width: min(32.5rem, calc(100vw - 2rem));
   border: none;
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  color: var(--color-text);
-  box-shadow: 0 24px 64px rgb(31 48 56 / 28%);
+  padding: 1.5rem 1.75rem 1.75rem;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgb(15 31 23 / 30%);
 }
 
 .dialog::backdrop {
-  background: rgb(31 48 56 / 55%);
-  backdrop-filter: blur(2px);
+  background: rgb(15 31 23 / 55%);
 }
 
-.dialog-actions {
+.dialog h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.dialog-head {
   display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: 22px;
 }
 
-/* Shared content blocks (modules 15 – 17) */
-.page.wide {
-  max-width: 90rem;
-}
-
-.muted {
-  color: var(--color-secondary);
-}
-
-.field-hint {
-  margin: var(--space-1) 0 0;
-  color: var(--color-secondary);
-  font-size: 0.9375rem;
-}
-
-.link-button {
+.dialog-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.375rem -0.375rem -0.375rem 0;
   padding: 0;
   border: none;
+  border-radius: var(--radius);
   background: none;
-  color: var(--color-primary);
-  text-decoration: underline;
+  color: var(--ink-2);
   cursor: pointer;
-  font: inherit;
 }
 
+.dialog-close:hover {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+/* Penpot: the two choices share the width, the safe one first. */
+.dialog-actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+.dialog-actions > * {
+  min-height: 3.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dialog .dialog-summary + .radio-group {
+  margin-top: 1.25rem;
+}
+
+.dialog-summary-price {
+  margin-top: 0.3125rem !important;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ Shared content blocks */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
 .details {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-2) var(--space-6);
   margin: 0 0 var(--space-4);
+  font-size: 0.9375rem;
 }
 
 .details dt {
-  color: var(--color-secondary);
+  color: var(--muted);
 }
 
 .details dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .details.compact {
+  gap: var(--space-1) var(--space-4);
   margin-bottom: var(--space-3);
+}
+
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-8);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.page-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* SCR-03 (Penpot page 04): a 46 px title, 28 px to the line of facts, 40 px to the cards. */
+.catalog h1 {
+  font-size: 2.875rem;
+  margin-bottom: 1.75rem;
+}
+
+.catalog .page-meta {
+  margin: 0 0 2.5rem;
+}
+
+.page-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
 }
 
 .card-grid,
@@ -633,11 +1088,11 @@ button:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 .card-grid {
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .card {
@@ -645,382 +1100,1024 @@ button:disabled {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition:
-    transform 200ms var(--ease),
-    box-shadow 200ms var(--ease);
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
-}
-
-.card .actions {
-  margin-top: auto;
-  padding-top: var(--space-2);
 }
 
 .card p {
   margin: 0;
 }
 
-.card .button-primary,
-.card .button-danger {
-  align-self: flex-start;
-}
-
 .card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .card-head h2 {
   margin: 0;
-  font-size: 1.25rem;
 }
 
-.tag {
-  padding: 0.125rem 0.625rem;
-  border-radius: 999px;
-  background: var(--color-muted);
-  color: var(--color-text);
+/* SCR-03 court cards: the photograph is cropped to its frame, never stretched (object-fit). */
+.court-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.court-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.card-photo {
+  position: relative;
+  height: 15rem;
+  background: var(--sunk);
+}
+
+.card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-photo .tag {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  padding: 0.3125rem 0.625rem;
+  background: var(--paper);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-6);
+}
+
+.card-body h2 {
+  margin: 0 0 1.5rem;
+  font-size: 2.25rem;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+}
+
+.card-body .rates-title {
+  margin: 1rem 0 0.3125rem;
+  color: var(--ink-2);
   font-size: 0.8125rem;
   font-weight: 600;
-  white-space: nowrap;
 }
 
-.rates,
-.breakdown {
+.card-body > .button-secondary {
+  width: 100%;
+  margin-top: auto;
+  border-color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rates {
   width: 100%;
   border-collapse: collapse;
 }
 
 .rates th,
-.rates td,
-.breakdown th,
-.breakdown td {
+.rates td {
   padding: var(--space-2) 0;
   text-align: left;
   font-weight: 400;
 }
 
 .rates {
-  border-top: 1px solid var(--color-line);
+  margin-bottom: 0.5rem;
 }
 
-.rates tr + tr {
-  border-top: 1px solid var(--color-line);
+.rates tr {
+  height: 3.25rem;
+}
+
+.rates th,
+.rates td {
+  padding: 0;
+  vertical-align: middle;
 }
 
 .rates td {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.rates td,
-.breakdown td {
   text-align: right;
-}
-
-.breakdown tbody tr {
-  border-bottom: 1px solid var(--color-line);
-}
-
-.breakdown td {
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  padding-left: var(--space-3);
 }
 
-.breakdown tfoot th,
-.breakdown tfoot td {
-  padding-top: var(--space-3);
-  font-size: 1.125rem;
+.rates strong {
+  font-size: 1.5rem;
   font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 
-.note-warning {
-  color: var(--color-warning);
-  background: var(--color-warning-bg);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
+.rate-unit {
+  color: var(--ink-2);
+  font-size: 0.75rem;
 }
 
-.empty {
-  padding: var(--space-8) var(--space-6);
-  text-align: center;
-  color: var(--color-secondary);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
+/* Penpot tabs: 14/600 words 32 px apart, the current one ink with a 4 px court bar (SCR-06, SCR-12). */
 .tabs,
 .court-tabs {
   display: flex;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-line);
+  gap: var(--space-8);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
 }
 
 .tabs [role='tab'],
 .court-tabs [role='tab'] {
-  padding: var(--space-2) var(--space-4);
+  min-height: 3rem;
+  padding: 0;
   border: none;
-  border-bottom: 3px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
   background: none;
-  color: var(--color-secondary);
+  color: var(--ink-2);
   font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.45;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 160ms var(--ease);
 }
 
 .tabs [role='tab']:hover,
 .court-tabs [role='tab']:hover {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
-.tabs [aria-selected='true'],
-.court-tabs [aria-selected='true'] {
-  border-bottom-color: var(--color-primary);
-  color: var(--color-primary);
+.tabs [aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--court);
+}
+
+/* ------------------------------------------------------------------ SCR-06 My bookings */
+/* Penpot page 04: the list (760 px) under the tabs, the quota card (400 px) beside the first card. */
+.my-bookings {
+  max-width: 75rem;
+  margin-top: -0.5rem;
+}
+
+.my-bookings h1 {
+  margin-bottom: 2.4375rem;
+}
+
+.bookings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760fr) minmax(0, 400fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.bookings-layout .card-list {
+  gap: var(--space-4);
+}
+
+.booking-card {
+  gap: 0.625rem;
+  padding: 15px;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.booking-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.booking-date {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.booking-time {
+  margin: 0;
+  font-size: 1.875rem;
   font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -1px;
+}
+
+.status-cancelled .booking-time {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.booking-court {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.booking-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
+}
+
+.booking-price {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.booking-code {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.booking-card .button-danger {
+  min-height: 2.75rem;
+  background: var(--surface);
+  color: var(--error);
+  border-color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.booking-card .button-danger:hover {
+  background: var(--error-bg);
+}
+
+.booking-card .note-warning {
+  align-items: flex-start;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.note-warning .icon {
+  flex: none;
 }
 
 .quota {
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  margin-top: 4.5rem;
+  padding: 1.1875rem 1.4375rem 1.4375rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
 }
 
 .quota p {
-  margin: 0 0 var(--space-1);
+  margin: 0;
+}
+
+.quota-label {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.quota-used {
+  margin-top: 0.3125rem !important;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1px;
 }
 
 .quota progress {
+  display: block;
   width: 100%;
-  max-width: 24rem;
-  height: 0.625rem;
+  height: 0.5rem;
+  margin-top: 27px;
   appearance: none;
   border: none;
-  border-radius: 999px;
-  background: var(--color-muted);
+  border-radius: 0.25rem;
+  background: var(--sunk);
   overflow: hidden;
 }
 
 .quota progress::-webkit-progress-bar {
-  background: var(--color-muted);
+  background: var(--sunk);
 }
 
 .quota progress::-webkit-progress-value {
-  background: var(--color-primary);
-  border-radius: 999px;
+  background: var(--court);
+  border-radius: 0.25rem;
 }
 
 .quota progress::-moz-progress-bar {
-  background: var(--color-primary);
-  border-radius: 999px;
+  background: var(--court);
+  border-radius: 0.25rem;
 }
 
-/* SCR-04 calendar */
+/* The cancel confirmation (Penpot "Hủy đặt sân (sheet)"): the booking on a paper card. */
+.dialog-text {
+  margin: 0.5625rem 0 0.9375rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.dialog-summary {
+  padding: 0.875rem 1rem 1.625rem;
+  border-radius: 0.875rem;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.dialog-summary p {
+  margin: 0;
+}
+
+.dialog-summary .booking-time {
+  margin: 0.1875rem 0 1rem;
+}
+
+@media (max-width: 1023px) {
+  .bookings-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .bookings-main {
+    display: contents;
+  }
+
+  .bookings-layout .tabs {
+    order: 1;
+  }
+
+  .bookings-layout .quota {
+    order: 2;
+  }
+
+  .bookings-layout [role='tabpanel'] {
+    order: 3;
+  }
+
+  .my-bookings.tab-past .quota {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .my-bookings {
+    margin-top: -0.25rem;
+  }
+
+  .my-bookings h1 {
+    margin-bottom: 0.875rem;
+    font-size: 1.875rem;
+  }
+
+  .bookings-layout .tabs {
+    gap: 0;
+    margin-bottom: 1rem;
+  }
+
+  .bookings-layout .tabs [role='tab'] {
+    flex: 1;
+  }
+
+  .bookings-layout .quota {
+    margin: 0 0 1rem;
+    padding: 12px 15px 13px;
+    border-radius: 0.875rem;
+  }
+
+  .quota-label {
+    font-size: 0.75rem;
+  }
+
+  .quota-used {
+    margin-top: 0.125rem !important;
+    font-size: 1.1875rem;
+    letter-spacing: 0;
+  }
+
+  .quota progress {
+    margin-top: 18px;
+  }
+
+  .bookings-layout .card-list {
+    gap: 0.75rem;
+  }
+
+  /* Penpot's cancel sheet keeps 52 px under its last button; the deletion sheet keeps 48. */
+  .my-bookings .dialog {
+    padding-bottom: calc(3.25rem + env(safe-area-inset-bottom));
+  }
+
+  /* Dialogs open as a bottom sheet with a handle (Penpot page 03). */
+  .dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 90vh;
+    margin: 0;
+    padding: 1.75rem 1rem calc(3rem + env(safe-area-inset-bottom));
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: none;
+  }
+
+  .dialog::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: calc(50% - 1.25rem);
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .dialog h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+
+  .dialog-close {
+    display: none;
+  }
+
+  .dialog-head {
+    margin-bottom: 0;
+  }
+
+  .dialog-actions {
+    grid-auto-flow: row;
+    gap: 0.75rem;
+    margin-top: 1.3125rem;
+  }
+
+  .dialog-actions > * {
+    width: 100%;
+    min-height: 3.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+/* ------------------------------------------------------------------ SCR-07 My account */
+/* Penpot page 04: the profile card (640 px) beside the actions (400 px). */
+.account-page {
+  max-width: 75rem;
+  margin-top: -0.5rem;
+}
+
+.account-page h1 {
+  margin-bottom: 2.9375rem;
+}
+
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(0, 25rem);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.profile-card {
+  padding: 27px 27px 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.profile-card p {
+  margin: 0;
+}
+
+.profile-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.profile-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--court-tint);
+  color: var(--court);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.profile-name {
+  margin-top: 0.25rem !important;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.profile-role {
+  margin-top: 0.3125rem !important;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.profile-facts {
+  margin: 1.75rem 0 0;
+}
+
+.profile-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 19px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.profile-facts > div:last-child {
+  padding-bottom: 0;
+}
+
+.profile-facts dt {
+  color: var(--ink-2);
+}
+
+.profile-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.account-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.account-actions .button-secondary {
+  min-height: 3.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.account-subhead {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.account-actions .delete-request {
+  min-height: 3rem;
+  border: 1px solid var(--line);
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.account-actions .delete-request:hover {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+
+.account-page .dialog-text {
+  margin: 0.9375rem 0 2.75rem;
+  color: var(--ink);
+}
+
+@media (max-width: 1023px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .account-page {
+    margin-top: -0.25rem;
+  }
+
+  .account-page h1 {
+    margin-bottom: 1.625rem;
+    font-size: 1.875rem;
+  }
+
+  .profile-card {
+    padding: 15px 15px 24px;
+  }
+
+  .profile-head {
+    gap: 1rem;
+  }
+
+  .profile-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1rem;
+  }
+
+  .profile-name {
+    margin-top: 0.125rem !important;
+  }
+
+  .profile-role {
+    margin-top: 1px !important;
+  }
+
+  .profile-facts {
+    margin-top: 1.5rem;
+  }
+
+  .profile-facts > div {
+    align-items: baseline;
+    padding: 13px 0 16px;
+  }
+
+  .profile-facts dt {
+    font-size: 0.8125rem;
+  }
+
+  .account-actions {
+    gap: 0;
+  }
+
+  .account-subhead {
+    margin: 2rem 0 0.5625rem;
+  }
+}
+
+/* ------------------------------------------------------------------ SCR-04 calendar */
+/*
+ * Penpot page 04: the date as the title with the week strip at its right; a timeline card where every
+ * court shares the columns of the earliest opening to the latest closing (D-24), booked runs drawn as
+ * one hatched block and the selection as one lime block; the peak band behind the peak columns.
+ */
+.wide-only {
+  display: inline;
+}
+
+.narrow-only {
+  display: none;
+}
+
+.availability {
+  margin-top: -0.5rem;
+}
+
+.availability h1 {
+  margin: 0;
+}
+
+.availability-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: 2.1875rem;
+}
+
+.availability-meta {
+  min-height: 21px;
+  margin: 1.4375rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
 .week-strip {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  gap: 0.375rem;
 }
 
 .week-strip ul {
   display: flex;
-  flex: 1;
-  gap: var(--space-1);
+  gap: 0.375rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.week-strip li {
-  flex: 1;
+.week-step {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 4.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.week-step:hover {
+  border-color: var(--ink);
 }
 
 .day {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  padding: var(--space-2) 0;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  line-height: 1.3;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 3.25rem;
+  height: 4.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
   cursor: pointer;
-  transition:
-    border-color 160ms var(--ease),
-    background-color 160ms var(--ease),
-    transform 120ms var(--ease);
 }
 
-.day strong,
-.day b {
-  font-size: 1.125rem;
+.day span {
+  color: var(--ink-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.day strong {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.05;
 }
 
 .day:hover:not(.current) {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+  border-color: var(--ink);
 }
 
-.day:active {
-  transform: scale(0.98);
-}
-
-.day.current {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-  box-shadow: 0 4px 12px rgb(13 116 128 / 25%);
+.day.today {
+  border: 2px solid var(--ink);
 }
 
 .day.outside:not(.current) {
-  color: var(--color-secondary);
-  border-style: dashed;
+  border-color: transparent;
+  background: var(--sunk);
+}
+
+.day.outside:not(.current) span,
+.day.outside:not(.current) strong {
+  color: var(--muted);
+}
+
+.day.current {
+  border: 2px solid var(--lime-deep);
+  background: var(--lime);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: 1.25rem;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-6);
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0;
   padding: 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .legend li {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .slot-swatch {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--line);
   border-radius: 0.25rem;
-  border: 1px solid var(--color-border);
+  background: var(--surface);
+  color: var(--ink);
 }
 
-/* The word in each slot says its state, so colour is never the only signal (NFR-08). */
-.slot-swatch.available,
-.slot.available {
-  background: var(--color-surface);
+.slot-swatch.booked {
+  border-color: transparent;
+  background: var(--sunk);
+  color: var(--ink-2);
 }
 
-.slot-swatch.booked,
-.slot.booked {
-  background: repeating-linear-gradient(-45deg, #e6ebee 0 4px, #f3f6f7 4px 8px);
+.slot-swatch.closed {
+  border-color: var(--border);
+  background: var(--paper);
 }
 
-.slot-swatch.closed,
-.slot.closed {
-  background: #dde3e6;
+.slot-swatch.selected {
+  border-color: var(--lime-deep);
+  background: var(--lime);
 }
 
-.slot-swatch.selected,
-.slot.selected {
-  background: var(--color-primary);
+.auto-refresh {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
-.court-tabs {
+.court-tabs,
+.tab-meta {
   display: none;
 }
 
 .calendar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-  overflow-x: auto;
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  --head: 11rem;
+  --gap: 2px;
+  --spare: 6px;
+  --pitch: calc((100% - 46px - var(--head) - var(--spare) + var(--gap)) / var(--cols));
+
+  position: relative;
+  padding: 43px 23px 21px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
-/* All courts share one grid span (D-24), so the rows scroll together and stay aligned. */
-.court-row {
-  width: max-content;
-}
-
-.court-label {
-  position: sticky;
-  left: 0;
-  width: max-content;
-  margin: 0 0 var(--space-2);
-  padding-right: var(--space-2);
-  background: var(--color-surface);
-}
-
-.slots {
-  display: flex;
-  gap: 4px;
-}
-
-.slot {
-  flex: 0 0 4.75rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 3.25rem;
-  padding: var(--space-1);
-  border: 1px solid var(--color-line);
+/* Behind the peak columns of every court (BR-15), 4 px wider than them on each side. */
+.peak-band {
+  position: absolute;
+  top: 13px;
+  bottom: 13px;
+  left: calc(23px + var(--head) + var(--from) * var(--pitch) - 4px);
+  width: calc(var(--len) * var(--pitch) - var(--gap) + 8px);
+  padding: 0.375rem 0.5rem;
   border-radius: 0.5rem;
-  color: var(--color-text);
-  cursor: pointer;
-  transition:
-    border-color 140ms var(--ease),
-    background-color 140ms var(--ease),
-    transform 120ms var(--ease);
-}
-
-.slot.available:not([aria-disabled='true']):hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-}
-
-.slot.available:not([aria-disabled='true']):active {
-  transform: scale(0.96);
-}
-
-.slot-time {
+  background: var(--clay-tint);
+  color: var(--clay);
+  font-size: 0.6875rem;
   font-weight: 600;
-  font-size: 0.875rem;
-}
-
-.slot-word {
-  font-size: 0.75rem;
+  line-height: 1.45;
   white-space: nowrap;
 }
 
-.banner ul {
-  margin: var(--space-1) 0 0;
-  padding-left: 1.25rem;
+.hours,
+.slots {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gap);
 }
 
-.slot.booked .slot-time {
-  text-decoration: line-through;
+.hours {
+  position: relative;
+  margin: 0 var(--spare) 1.5rem var(--head);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.hours span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+.court-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--head) minmax(0, 1fr);
+  padding: 0 var(--spare) 1.625rem 0;
+}
+
+.court-row + .court-row {
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.court-head {
+  padding-top: 2px;
+}
+
+.court-head p {
+  margin: 0;
+}
+
+.court-name {
+  margin-bottom: 0.8125rem !important;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.court-meta {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.slots {
+  grid-auto-rows: 4rem;
+}
+
+.slot-group {
+  display: contents;
+}
+
+.peak-label {
+  display: none;
+}
+
+.slot,
+.run,
+.pick {
+  grid-row: 1;
+}
+
+.slot {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease),
+    background-color 140ms var(--ease);
+}
+
+.slot > * {
+  display: none;
+}
+
+.slot.available:not([aria-disabled='true']):hover {
+  border-color: var(--ink);
+}
+
+.slot.available[aria-disabled='true'] {
+  background: var(--paper);
+}
+
+.slot.closed {
+  border-style: dashed;
+  border-color: var(--border);
+  background: var(--paper);
+}
+
+.slot.booked,
+.slot.selected {
+  border-color: transparent;
+  background: transparent;
 }
 
 .slot.booked,
@@ -1029,82 +2126,1144 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.slot[aria-disabled='true']:not(.selected) {
-  color: var(--color-secondary);
+.slot.selected[aria-disabled='true'] {
+  cursor: pointer;
 }
 
-.slot.selected {
-  color: #fff;
-  border-color: var(--color-primary-dark);
+.run {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 0.625rem, #d2d6ca 0.625rem 0.75rem), var(--sunk);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 
-.selection-panel {
+.pick {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-top: 4px solid var(--color-primary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  max-width: 30rem;
+  gap: 0.5625rem;
+  margin: -4px 0;
+  padding: 0.5rem 0.375rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.05;
+  pointer-events: none;
 }
 
-.selection-panel h2,
-.selection-panel p {
+.pick .icon {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+}
+
+/* The selection bar: ink, the chosen time in lime (Penpot SCR-04). */
+.selection-panel {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 6rem;
+  margin-top: var(--space-8);
+  padding: 0.75rem var(--space-8);
+  background: var(--ink-panel);
+  color: var(--on-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgb(15 31 23 / 25%);
+}
+
+.selection-panel p,
+.selection-panel h2 {
   margin: 0;
 }
 
-.estimate {
-  font-size: 1.375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.sel-label {
+  color: #aeb8b0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
-@media (max-width: 767px) {
+.sel-note {
+  color: #aeb8b0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.sel-time-row,
+.sel-total-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.9375rem;
+}
+
+.sel-time,
+.sel-total {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.sel-time {
+  color: var(--lime);
+}
+
+.sel-duration {
+  font-size: 0.875rem;
+}
+
+.sel-price {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 3.5rem;
+  margin-left: 1.875rem;
+  padding-left: 2rem;
+  border-left: 1px solid rgb(244 245 238 / 20%);
+}
+
+.sel-total-row {
+  column-gap: 2.3125rem;
+}
+
+.sel-breakdown {
+  color: #aeb8b0;
+  font-size: 0.875rem;
+}
+
+.selection-panel .field-error {
+  color: #ffb4a8;
+}
+
+.selection-panel .banner {
+  margin: 0;
+}
+
+.selection-panel .button-primary {
+  flex: none;
+  min-width: 12.5rem;
+  min-height: 3.5rem;
+  margin-left: auto;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.selection-panel .button-primary:hover {
+  background: var(--lime-deep);
+}
+
+.selection-panel .button-primary:disabled {
+  background: var(--ink-panel-2);
+  color: var(--on-ink-muted);
+}
+
+/*
+ * Below 1024 px (Penpot page 03): the arrows move beside the title, one court at a time behind the
+ * segmented tabs, slots as cards in three columns, the peak ones on a clay panel.
+ */
+@media (max-width: 1023px) {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+
+  .availability {
+    margin-top: -0.25rem;
+  }
+
+  .availability h1 {
+    font-size: 2rem;
+  }
+
+  .availability-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 0.375rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .availability-meta {
+    min-height: 0;
+    margin-top: 0.875rem;
+    font-size: 0.75rem;
+  }
+
+  .week-strip {
+    display: contents;
+  }
+
+  .week-step {
+    grid-row: 1;
+    align-self: start;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius);
+  }
+
+  .week-step:first-child {
+    grid-column: 2;
+  }
+
+  .week-step:last-child {
+    grid-column: 3;
+  }
+
+  .week-strip ul {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+  }
+
+  .week-strip li {
+    flex: 1;
+  }
+
+  .day {
+    width: 100%;
+    height: 4rem;
+  }
+
   .court-tabs {
     display: flex;
-    overflow-x: auto;
+    gap: 1px;
+    margin: 0 0 0.75rem;
+    padding: 0.25rem;
+    border: none;
+    border-radius: 0.75rem;
+    background: var(--sunk);
+  }
+
+  .court-tabs [role='tab'] {
+    flex: 1;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0 var(--space-2);
+    border: none;
+    border-radius: 0.5625rem;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .court-tabs [aria-selected='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tab-meta {
+    display: block;
+    margin: 0 0 0.625rem;
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .legend-row {
+    margin-bottom: 1.25rem;
+  }
+
+  .legend {
+    gap: 0.875rem;
+    font-size: 0.6875rem;
+  }
+
+  .legend li {
+    gap: 0.375rem;
+  }
+
+  .slot-swatch {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 3px;
+  }
+
+  .slot-swatch.available {
+    border-color: var(--border);
+  }
+
+  .slot-swatch.selected {
+    border-color: var(--ink);
+  }
+
+  .slot-swatch .icon,
+  .auto-refresh,
+  .peak-band,
+  .hours,
+  .court-head,
+  .run,
+  .pick {
+    display: none;
+  }
+
+  .calendar {
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  .court-row {
+    display: block;
+    padding: 0;
   }
 
   .court-row:not(.active) {
     display: none;
   }
 
-  .calendar {
-    overflow-x: visible;
-  }
-
-  .court-row {
-    width: auto;
+  .court-row + .court-row {
+    padding-top: 0;
+    border-top: none;
   }
 
   .slots {
-    flex-wrap: wrap;
+    display: block;
+  }
+
+  .slot-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .slot-group + .slot-group {
+    margin-top: 0.75rem;
+  }
+
+  .slot-group.peak {
+    margin-inline: -0.5rem;
+    padding: 0.5rem 0.5rem 0.75rem;
+    border-radius: 0.875rem;
+    background: var(--clay-tint);
+  }
+
+  .peak-label {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0 0 0 0.5rem;
+    color: var(--clay);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.45;
   }
 
   .slot {
-    flex-basis: calc((100% - 12px) / 4);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    grid-row: auto;
+    grid-column: auto !important;
+    height: 4.5rem;
+    padding: 0.5625rem 0.6875rem;
+    border-radius: 0.625rem;
+    text-align: left;
+  }
+
+  .slot > * {
+    display: block;
+  }
+
+  .slot-time {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .slot-word {
+    margin-top: 0.625rem;
+    color: var(--ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
+  .slot .icon {
+    position: absolute;
+    top: 0.6875rem;
+    right: 0.6875rem;
+  }
+
+  .slot.booked {
+    background: var(--sunk);
+  }
+
+  .slot.booked .slot-time {
+    text-decoration: line-through;
+  }
+
+  .slot.booked > *,
+  .slot.available[aria-disabled='true'] > * {
+    color: var(--muted);
+  }
+
+  .slot.selected {
+    border: 2px solid var(--lime-deep);
+    background: var(--lime);
+    padding: 0.5rem 0.625rem;
+  }
+
+  .slot.selected .slot-word {
+    color: var(--ink);
+  }
+
+  .slot.selected .icon {
+    top: 0.5rem;
+    right: 0.625rem;
   }
 
   .selection-panel {
-    max-width: none;
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    gap: var(--space-3);
+    min-height: 5.5rem;
+    margin: var(--space-8) -0.5rem 0;
+    padding: 0.75rem 1rem 0.25rem;
   }
 
-  .week-strip .button-secondary {
-    padding: var(--space-2);
+  .sel-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .selection-panel:not(.is-empty) .sel-when .sel-label,
+  .sel-time-row {
+    display: contents;
+  }
+
+  .sel-time {
+    flex-basis: 100%;
+    margin-bottom: 0.75rem;
+    font-size: 1.375rem;
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+
+  .sel-court {
+    order: 1;
+  }
+
+  .sel-date {
+    display: none;
+  }
+
+  .sel-duration {
+    order: 2;
+  }
+
+  .sel-duration::before {
+    content: '\00a0·\00a0';
+  }
+
+  .sel-court,
+  .sel-duration {
+    color: #c9d1cb;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .selection-panel:not(.is-empty) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+  }
+
+  .selection-panel:not(.is-empty) .button-primary {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .sel-price {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    justify-content: flex-start;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    border: none;
+  }
+
+  .sel-total-row {
+    display: inline;
+  }
+
+  .sel-price .sel-label,
+  .sel-total-row,
+  .sel-total {
+    color: var(--paper);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+
+  .sel-breakdown {
+    display: none;
+  }
+
+  .sel-note {
+    font-size: 0.75rem;
+  }
+
+  .selection-panel .button-primary {
+    min-width: 8.25rem;
+    min-height: 3.25rem;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
   }
 }
 
-/* Staff screens (SCR-08, SCR-09) */
+/* ------------------------------------------------------------------ SCR-05 confirmation */
+/*
+ * Penpot page 04: back link, title, then the lime ticket (620 px) beside the price card (540 px).
+ * Below 768 px (page 03) the two become one ticket with a perforation, under a bar with a back link,
+ * and the button sits in a bar at the bottom of the screen.
+ */
+.confirm-page {
+  max-width: 75rem;
+  margin-top: -7px;
+}
+
+.confirm-page .back-link {
+  gap: 0.25rem;
+  margin-bottom: 0.6875rem;
+  color: var(--court);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.confirm-page h1 {
+  margin: 0 0 2.9375rem;
+}
+
+.confirm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 620fr) minmax(0, 540fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* The ticket: lime, the time in scoreboard size (Penpot SCR-05). */
+.ticket {
+  position: relative;
+  min-height: 22.5rem;
+  padding: 2rem 2.25rem 2.25rem;
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: var(--radius-xl);
+}
+
+.ticket p {
+  margin: 0;
+}
+
+.ticket-date {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.ticket-time {
+  margin-top: 0.625rem !important;
+  font-size: 5.375rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -3px;
+  white-space: nowrap;
+}
+
+.ticket-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: 2.4375rem;
+}
+
+.ticket-foot > div {
+  align-self: flex-start;
+  padding-top: 0.625rem;
+}
+
+.ticket-court {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.ticket-court strong {
+  font-weight: 700;
+}
+
+.ticket-meta {
+  margin-top: 1.375rem !important;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.ticket-photo {
+  flex: none;
+  width: 11.25rem;
+  height: 7.75rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+.panel.price-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 27px;
+  border-radius: var(--radius-xl);
+}
+
+.price-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.price-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 1.3125rem;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.price-lines li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  row-gap: 0.5rem;
+}
+
+.price-lines .band {
+  grid-column: 1;
+  justify-self: start;
+  min-height: 1.5rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.375rem;
+}
+
+.line-amount {
+  grid-column: 2;
+  justify-self: end;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.line-desc {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.price-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  margin: 0;
+}
+
+.price-total span {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.price-total strong {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -1px;
+}
+
+.policy-box {
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.policy-box h3 {
+  margin: 0 0 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.policy-box ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.policy-box li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.policy-box .icon {
+  flex: none;
+  color: var(--court);
+}
+
+.confirm-actions .button-primary {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* SCR-05 done (Penpot "Đặt sân thành công"): one lime ticket, then the two actions. */
+.page.narrow.success-page {
+  max-width: 36rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.success-ticket {
+  min-height: 0;
+  padding: 1.25rem 1.25rem 1.75rem;
+  border-radius: 1.125rem;
+}
+
+.success-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.success-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.success-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.success-ticket .ticket-date {
+  font-size: 0.875rem;
+}
+
+.success-ticket .ticket-time {
+  margin: 0.1875rem 0 1.4375rem !important;
+  font-size: 3.25rem;
+  letter-spacing: -2px;
+}
+
+.success-ticket .ticket-court {
+  margin-bottom: 1.375rem !important;
+  font-size: 1.1875rem;
+  letter-spacing: 0;
+}
+
+.success-ticket .badge {
+  min-height: 1.75rem;
+  padding: 0 0.75rem 0 0.625rem;
+  font-weight: 600;
+}
+
+.success-ticket .ticket-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.25rem 0 0 !important;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(15 31 23 / 30%);
+}
+
+.success-ticket .ticket-total span {
+  font-size: 0.875rem;
+}
+
+.success-ticket .ticket-total strong {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.ticket-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-top: 1.875rem;
+  padding: 0.875rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.ticket-note .icon {
+  flex: none;
+  color: var(--court);
+}
+
+.ticket-note p + p {
+  margin-top: 0.125rem;
+  color: var(--ink-2);
+}
+
+.ticket-note strong {
+  font-weight: 600;
+}
+
+.success-page .actions.stacked {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 1023px) {
+  .confirm-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .confirm-layout .ticket {
+    padding: var(--space-6);
+  }
+
+  .ticket-time {
+    font-size: 3.25rem;
+    letter-spacing: -2px;
+  }
+
+  .ticket-photo {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The flow bar replaces the header and the bottom nav (Penpot page 03, SCR-05). */
+  .layout-public:has(.confirm-page) .public-header {
+    display: none;
+  }
+
+  .layout-public:has(.confirm-page) {
+    padding-bottom: 6.25rem;
+  }
+
+  .confirm-page {
+    margin-top: 0;
+  }
+
+  .confirm-page::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .confirm-page .back-link {
+    position: absolute;
+    top: 1.125rem;
+    left: 0.75rem;
+    z-index: 1;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 0;
+  }
+
+  .confirm-page .back-link .icon {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .confirm-page h1 {
+    position: absolute;
+    top: 1.125rem;
+    left: 2.75rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .confirm-page > .banner:first-of-type,
+  .confirm-layout {
+    margin-top: 3.5rem;
+  }
+
+  .confirm-page > .banner + .confirm-layout {
+    margin-top: 0;
+  }
+
+  .confirm-layout {
+    display: block;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.125rem;
+  }
+
+  .confirm-layout > .ticket {
+    min-height: 0;
+    padding: 1.1875rem 1.25rem 1.3125rem;
+    border-radius: 0;
+  }
+
+  .ticket-date {
+    font-size: 0.875rem;
+  }
+
+  .ticket-time {
+    margin-top: 0.3125rem !important;
+    font-size: 3.25rem;
+  }
+
+  .ticket-foot {
+    margin-top: 1.8125rem;
+  }
+
+  .ticket-foot > div {
+    padding-top: 0;
+  }
+
+  .confirm-layout .ticket-court {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .confirm-layout .ticket-court strong {
+    font-size: 1.1875rem;
+    line-height: 1.05;
+  }
+
+  .ticket-sep {
+    width: 1px;
+    height: 1.25rem;
+    overflow: hidden;
+    background: rgb(15 31 23 / 40%);
+    color: transparent;
+  }
+
+  .ticket-meta {
+    margin-top: 1.375rem !important;
+    color: #33402f;
+    font-size: 0.75rem;
+  }
+
+  /* The perforation between the ticket and the price, with a notch at each edge. */
+  .confirm-layout > .panel.price-panel {
+    position: relative;
+    gap: 0;
+    margin-top: 0;
+    padding: 2.25rem 1.25rem 1.5625rem;
+    border: none;
+    border-radius: 0;
+  }
+
+  .confirm-layout > .price-panel > h2::before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    right: 1rem;
+    border-top: 2px dashed var(--line);
+  }
+
+  .confirm-layout > .price-panel::before,
+  .confirm-layout > .price-panel::after {
+    content: '';
+    position: absolute;
+    top: 0.0625rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .confirm-layout > .price-panel::before {
+    left: -0.75rem;
+  }
+
+  .confirm-layout > .price-panel::after {
+    right: -0.75rem;
+  }
+
+  .price-panel h2 {
+    margin-bottom: 0.6875rem;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  .price-lines {
+    gap: var(--space-4);
+    padding-bottom: 1.125rem;
+  }
+
+  .price-total {
+    margin-top: 0.375rem;
+  }
+
+  .policy-box {
+    margin-top: 2rem;
+  }
+
+  .price-lines li {
+    row-gap: 0;
+  }
+
+  .price-lines .band {
+    margin-bottom: 0.625rem;
+  }
+
+  .line-desc {
+    display: contents;
+  }
+
+  .line-time,
+  .line-amount {
+    grid-row: 2;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .line-time {
+    grid-column: 1;
+    white-space: nowrap;
+  }
+
+  .line-sep {
+    display: none;
+  }
+
+  .line-blocks {
+    grid-column: 1 / -1;
+    margin-top: 0.5625rem;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .price-total {
+    min-height: 2.125rem;
+  }
+
+  .price-total span {
+    font-size: 0.875rem;
+  }
+
+  .price-total strong {
+    font-size: 1.875rem;
+  }
+
+  .policy-box {
+    padding: 0.75rem;
+  }
+
+  .policy-box h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .policy-box ul {
+    gap: 0.5rem;
+  }
+
+  .policy-box li {
+    font-size: 0.75rem;
+  }
+
+  .confirm-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  .confirm-actions .button-primary {
+    min-height: 3.25rem;
+  }
+
+  .success-page {
+    margin-top: -0.25rem;
+  }
+}
+
+/* ------------------------------------------------------------------ Staff screens (SCR-08, SCR-09) */
 .page-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 .page-head h1 {
@@ -1115,42 +3274,168 @@ button:disabled {
   margin-bottom: var(--space-4);
 }
 
+/* SCR-08 (Penpot page 05): title and date at the left, the day controls and the walk-in button at the right. */
+.layout-backoffice main {
+  padding: 2.5rem 3rem 3rem;
+}
+
+.schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: 25px;
+}
+
+.schedule-head h1 {
+  margin: 0;
+}
+
+.schedule-date {
+  margin: 1.4375rem 0 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.schedule-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 0.75rem;
+}
+
+.schedule-tools .button-primary {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.date-toolbar {
+  margin: 0;
+}
+
+.date-toolbar .date-row {
+  flex-wrap: nowrap;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--sunk);
+}
+
+.date-input {
+  position: relative;
+}
+
+.date-toolbar .date-input input {
+  width: 10.5rem;
+  min-height: 2.75rem;
+  padding: 0 2.75rem 0 0.8125rem;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.date-today {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.date-today:hover:not(:disabled) {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+.date-today:disabled {
+  background: none;
+  color: var(--ink-2);
+  cursor: default;
+}
+
 .date-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .date-row input {
-  width: 9rem;
+  width: 10rem;
   text-align: center;
 }
 
 .court-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 1.5rem;
   padding: 0;
 }
 
 .court-status li {
-  padding: var(--space-2) var(--space-4);
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 5.75rem;
+  padding: 15px 19px;
+  border-radius: 0.875rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.court-status strong {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.court-state {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--court);
+  font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1.45;
 }
 
 .court-status .in-use {
-  color: var(--color-success);
-  background: var(--color-success-bg);
+  background: var(--court);
+  border-color: var(--court);
+  color: var(--surface);
 }
 
-.court-status .free {
-  color: var(--color-text);
-  background: var(--color-muted);
+.court-status .in-use .court-state {
+  color: var(--lime);
 }
 
 /* Tables sit on one white card: rounded corners need separate borders. */
@@ -1158,66 +3443,135 @@ button:disabled {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
+  font-size: 0.875rem;
 }
 
 .schedule th,
 .schedule td {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   text-align: left;
   vertical-align: middle;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Short values (area, hours, status, actions) stay on one line; only the first column may wrap. */
+.schedule th,
+.schedule td:not(:first-child) {
+  white-space: nowrap;
 }
 
 .schedule tbody tr:last-child > * {
   border-bottom: none;
 }
 
-.schedule tbody tr {
-  transition: background-color 140ms var(--ease);
+.schedule tbody tr:hover {
+  background: #fafbf7;
 }
 
-.schedule tbody tr:hover {
-  background: var(--color-ground);
+.schedule tbody tr.just-changed {
+  background: rgb(212 246 91 / 25%);
 }
 
 .schedule thead th {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-secondary);
-  background: var(--color-ground);
+  color: var(--ink-2);
+  background: var(--sunk);
 }
 
-.schedule .tag {
-  margin-left: var(--space-2);
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.badge-walk-in {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* SCR-08 columns at the Penpot x positions: 24 px in, then 16 px before every column. */
+.schedule-day {
+  table-layout: fixed;
+}
+
+.schedule-day th,
+.schedule-day td {
+  height: 64px;
+  padding: 0 0 0 1rem;
+}
+
+.schedule-day thead th {
+  height: 47px;
+  border-bottom: none;
+}
+
+.schedule-day th:first-child,
+.schedule-day td:first-child {
+  width: 5.5rem;
+  padding-left: 1.5rem;
+  font-weight: 600;
+}
+
+.schedule-day th:nth-child(2) {
+  width: 7.75rem;
+}
+
+.schedule-day th:nth-child(3) {
+  width: 10rem;
+}
+
+.schedule-day th:nth-child(4) {
+  width: 7.75rem;
+}
+
+.schedule-day th:nth-child(5) {
+  width: 12.75rem;
+}
+
+.schedule-day th:last-child {
+  padding-left: 1.75rem;
 }
 
 .row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 0.25rem;
 }
 
 .row-actions button {
-  min-height: 2.25rem;
-  padding: var(--space-1) var(--space-3);
-  font-size: 0.875rem;
+  min-height: 2rem;
+  padding: 0 0.6875rem;
+  border-width: 1.5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.row-actions .button-secondary {
+  border-color: var(--ink);
 }
 
 /* In a row of actions the destructive one is outlined, so the table does not shout; its dialog confirms. */
 .row-actions .button-danger {
-  background: var(--color-surface);
-  color: var(--color-error);
-  border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+  background: var(--surface);
+  color: var(--error);
+  border-color: var(--error);
 }
 
 .row-actions .button-danger:hover {
-  background: var(--color-error-bg);
-  border-color: var(--color-error);
+  background: var(--error-bg);
+}
+
+.row-actions button:disabled {
+  background: transparent;
+  border-color: transparent;
+  color: #9aa39c;
+  font-weight: 600;
 }
 
 .radio-group {
@@ -1227,21 +3581,75 @@ button:disabled {
 }
 
 .radio-group legend {
+  margin-bottom: 0.4375rem;
+  padding: 0;
+  font-size: 0.875rem;
   font-weight: 600;
-  margin-bottom: var(--space-1);
+  line-height: 1.45;
+}
+
+/* Penpot SCR-08 cancel dialog: the choices on one bordered card, red while a choice is missing. */
+.radio-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 17px 14.5px;
+  border: 1.5px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.radio-group:has([aria-invalid='true']) .radio-options {
+  border-color: var(--error);
+}
+
+.radio-group .field-error {
+  margin-top: 0.25rem;
 }
 
 .radio {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
+  gap: 0.625rem;
+  min-height: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
 }
 
 .radio input {
-  min-height: auto;
-  width: 1.125rem;
-  height: 1.125rem;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.radio input::after {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--court);
+  transform: scale(0);
+  transition: transform 120ms var(--ease);
+}
+
+.radio input:checked {
+  border-color: var(--court);
+}
+
+.radio input:checked::after {
+  transform: scale(1);
 }
 
 .two-columns {
@@ -1254,68 +3662,365 @@ button:disabled {
 .summary {
   margin-top: var(--space-4);
   padding: var(--space-4) var(--space-6);
-  background: var(--color-ground);
-  border: 1px solid var(--color-line);
-  border-left: 4px solid var(--color-primary);
+  background: var(--lime);
   border-radius: var(--radius);
+  font-size: 0.875rem;
 }
 
-/* Admin screens (SCR-10 – SCR-13) */
+/* ------------------------------------------------------------------ Admin screens (SCR-10 – SCR-13) */
 .admin-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--space-8);
   align-items: start;
 }
 
 .panel {
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  padding: var(--space-6) var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .holiday-list,
 .booking-list {
   list-style: none;
-  margin: 0 0 var(--space-4);
-  padding: 0;
+  margin: 0 0 var(--space-6);
+  padding: 4px 16px;
+  background: var(--paper);
+  border-radius: 0.75rem;
 }
 
 .holiday-list li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--color-muted);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
 }
 
+.holiday-list li:last-child,
+.booking-list li:last-child {
+  border-bottom: none;
+}
+
+.holiday-list .button-ghost {
+  color: var(--error);
+  font-size: 0.8125rem;
+}
+
+/* Penpot page 06: date, time, customer and status on one 52 px line. */
 .booking-list li {
-  padding: var(--space-1) 0;
+  display: grid;
+  grid-template-columns: 6rem 8.4375rem 8.4375rem minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.booking-list .visually-hidden {
+  position: absolute;
+}
+
+.bl-date {
+  font-weight: 600;
+}
+
+.bl-time {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.bl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .compare {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: 0.875rem;
 }
 
 .compare th,
 .compare td {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
   text-align: left;
-  border-bottom: 1px solid var(--color-muted);
+  border-bottom: 1px solid var(--line);
 }
 
 .compare tr.changed td:last-child {
   font-weight: 700;
-  color: var(--color-primary-dark);
+  color: var(--court);
 }
 
+.policies .field input {
+  max-width: 12rem;
+}
+
+/* ------------------------------------------------------------------ SCR-01 / SCR-02 frame */
+/*
+ * Penpot pages 03 and 04: no header on desktop; the photograph fills the left 620 px (brand at the
+ * top, the caption 96 px above the bottom) and the 480 px form stands 140 px to its right, centred
+ * down the column (D-40); the padding is its smallest gutter on a short window.
+ */
+.is-auth main {
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .is-auth .public-header {
+    display: none;
+  }
+}
+
+.auth {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38.75rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.auth-photo {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.auth-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--grid-cell)
+      var(--grid-cell),
+    linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px) 1rem 1rem / var(--grid-cell)
+      var(--grid-cell),
+    linear-gradient(180deg, rgb(15 31 23 / 20%), rgb(15 31 23 / 80%));
+}
+
+.auth-photo .brand {
+  position: absolute;
+  top: 1.75rem;
+  left: var(--space-12);
+  z-index: 1;
+  min-height: 0;
+  color: var(--paper);
+}
+
+.auth-caption {
+  position: absolute;
+  left: var(--space-12);
+  bottom: 6rem;
+  z-index: 1;
+  margin: 0;
+  color: var(--paper);
+  font-size: 2.875rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.auth-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 6rem var(--space-12);
+}
+
+.auth-form {
+  max-width: 30rem;
+}
+
+/* D-40: the form sits in the middle of the column, across and down. The explicit width keeps the
+   480 px block of the frame whatever the fields inside it measure, so sign-in and registration
+   line up with each other; auto margins never push it out of view, so a window too short or too
+   narrow still scrolls instead of clipping. */
+.auth-main > .auth-form {
+  width: 100%;
+  margin: auto;
+}
+
+.auth-form h1 {
+  margin: 0 0 2.8125rem;
+}
+
+.auth-form .stack {
+  gap: 1.125rem;
+}
+
+.auth-form .banner {
+  margin-bottom: 1.125rem;
+}
+
+.auth-form .button-primary {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.auth-switch {
+  margin: 1.125rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.auth-switch a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.auth-back,
+.auth-bar-title {
+  display: none;
+}
+
+/* SCR-01 done (Penpot "Đăng ký (thành công)"): a lime check, the title, the account on a card. */
+.success-mark {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.register-done h1 {
+  margin-bottom: 1.8125rem;
+  font-size: 1.5rem;
+}
+
+.account-card {
+  padding: 1.4375rem 0.9375rem 0.8125rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.account-card dl {
+  margin: 0;
+}
+
+.account-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: 0.8125rem;
+  margin-bottom: 0.8125rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-card dt {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.account-card dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.account-card dl > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+  margin-bottom: 0.6875rem;
+}
+
+.consent-recorded {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.125rem;
+  margin: 0;
+  padding: 0 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.register-done > p {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.register-done .actions.stacked {
+  margin-top: 0.1875rem;
+}
+
+.actions.stacked {
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.actions.stacked > * {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.actions.stacked > .button-secondary {
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ Below 1024 px */
 /* Tables become stacked cards below 1024 px (PA3 §6.3 row 4). */
 @media (max-width: 1023px) {
+  :root {
+    --control-height: 2.75rem;
+  }
+
+  main {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .public-header {
+    gap: var(--space-8);
+    padding: 0 var(--space-6);
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .schedule thead {
     position: absolute;
     width: 1px;
@@ -1335,17 +4040,15 @@ button:disabled {
   .schedule {
     background: none;
     border: none;
-    box-shadow: none;
     overflow: visible;
   }
 
   .schedule tr {
     margin-bottom: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
   }
 
   .schedule td {
@@ -1354,11 +4057,12 @@ button:disabled {
     gap: var(--space-2);
     padding: var(--space-1) 0;
     border: none;
+    white-space: normal;
   }
 
   .schedule td::before {
     content: attr(data-label);
-    color: var(--color-secondary);
+    color: var(--muted);
   }
 
   .schedule td > * {
@@ -1368,82 +4072,45 @@ button:disabled {
   .two-columns {
     grid-template-columns: 1fr;
   }
-}
 
-/* Player mobile: bottom navigation below 768 px (D-29). */
-@media (max-width: 767px) {
-  :root {
-    --control-height: 2.75rem;
+  .auth {
+    grid-template-columns: 22rem minmax(0, 1fr);
   }
 
-  .layout-public {
-    padding-bottom: 4.5rem;
+  .auth-main {
+    padding: 6rem var(--space-12);
   }
 
-  main {
-    padding: var(--space-6) var(--space-4) var(--space-8);
-  }
-
-  .public-header {
-    padding: var(--space-2) var(--space-4);
-  }
-
-  .page.narrow {
-    padding: var(--space-6) var(--space-4);
-  }
-
-  .top-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 10;
-    padding: var(--space-1) var(--space-1) max(var(--space-1), env(safe-area-inset-bottom));
-    background: var(--color-surface);
-    border-top: 1px solid var(--color-line);
-    box-shadow: 0 -4px 16px rgb(31 48 56 / 6%);
-  }
-
-  .top-nav ul {
-    justify-content: space-around;
-    gap: 0;
-  }
-
-  .top-nav li {
-    flex: 1;
-  }
-
-  .top-nav a {
-    padding: var(--space-2) var(--space-1);
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    text-align: center;
-  }
-}
-
-/* The menu button exists only below 1024 px; this rule follows the button rules so it wins. */
-@media (min-width: 1024px) {
-  .menu-button {
-    display: none;
-  }
-}
-
-/* Staff / Admin: the sidebar collapses behind the menu button below 1024 px (§6.3 row 4). */
-@media (max-width: 1023px) {
-  :root {
-    --control-height: 2.75rem;
-  }
-
+  /* Staff / Admin: the sidebar collapses behind the menu button (§6.3 row 4). */
   .layout-backoffice {
     grid-template-columns: 1fr;
-  }
-
-  .menu-button {
-    display: inline-flex;
+    grid-template-rows: auto 1fr;
   }
 
   .backoffice-header {
-    padding: var(--space-2) var(--space-4);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    padding: var(--space-2) var(--space-6);
+    background: var(--ink-panel);
+  }
+
+  .backoffice-header .brand {
+    color: var(--on-ink);
+  }
+
+  .menu-button {
+    background: transparent;
+    color: var(--on-ink);
+    border-color: var(--on-ink-muted);
+  }
+
+  .menu-button:hover {
+    background: var(--ink-panel-2);
   }
 
   .sidebar {
@@ -1452,7 +4119,1655 @@ button:disabled {
     height: auto;
   }
 
+  .sidebar .brand {
+    display: none;
+  }
+
   .menu-open .sidebar {
     display: flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-button {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Player mobile, below 768 px */
+/* Bottom navigation with icons; the current tab sits on a lime pill (D-29, Penpot page 03). */
+@media (max-width: 767px) {
+  :root {
+    --control-height: 3rem;
+  }
+
+  .layout-public {
+    padding-bottom: 5rem;
+  }
+
+  main {
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  h1 {
+    margin-bottom: var(--space-4);
+  }
+
+  .public-header {
+    gap: var(--space-4);
+    min-height: 3.75rem;
+    padding: 0 var(--space-4);
+  }
+
+  .user-chip {
+    display: none;
+  }
+
+  .page.narrow {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  /* Penpot page 03 "Bottom nav": 72 px, four equal tabs, a 24 px icon on a 37 × 30 lime pill. */
+  .top-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  .top-nav ul {
+    flex: 1;
+    gap: 0;
+  }
+
+  .top-nav li,
+  .top-nav li:not(.nav-auth) + .nav-auth,
+  .top-nav ul .nav-auth + .nav-auth {
+    flex: 1;
+    margin: 0;
+  }
+
+  .top-nav a,
+  .top-nav a.nav-secondary,
+  .top-nav a.nav-primary {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.375rem;
+    width: 100%;
+    height: 4.5rem;
+    padding: 0.5rem 0 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .top-nav a.active {
+    color: var(--ink);
+  }
+
+  .top-nav a .icon {
+    display: block;
+    flex: none;
+    width: 2.3125rem;
+    height: 1.875rem;
+    padding: 0.1875rem 0.375rem;
+    border-radius: 999px;
+  }
+
+  .top-nav a.active .icon {
+    background: var(--lime);
+  }
+
+  .top-nav a:has(.nav-short) .nav-label {
+    display: none;
+  }
+
+  .top-nav .nav-short {
+    display: inline;
+  }
+
+  .brand-mark .icon {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  /*
+   * SCR-02 at 390: the photograph becomes a 220 px band holding the brand and the title; the bottom
+   * nav stays. SCR-01 at 390: no photograph and no bottom nav; a 60 px bar with a back link.
+   */
+  .is-auth-login .public-header {
+    position: static;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .is-auth-login .public-header > .brand,
+  .is-auth-register .public-header {
+    display: none;
+  }
+
+  .is-auth-register.layout-public {
+    padding-bottom: 0;
+  }
+
+  .auth {
+    display: block;
+    min-height: 0;
+  }
+
+  .auth-photo {
+    position: relative;
+    height: 13.75rem;
+  }
+
+  .auth-photo .brand {
+    top: 1.25rem;
+    left: var(--space-4);
+  }
+
+  .auth-caption {
+    display: none;
+  }
+
+  .auth-main {
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  .auth-login .auth-main {
+    position: static;
+  }
+
+  .auth-login .auth-form > h1 {
+    position: absolute;
+    top: 9.375rem;
+    left: var(--space-4);
+    z-index: 1;
+    margin: 0;
+    color: var(--paper);
+    font-size: 2.25rem;
+  }
+
+  .auth-register .auth-photo {
+    display: none;
+  }
+
+  .auth-register .auth-main {
+    padding-top: 5.25rem;
+  }
+
+  .auth-register .auth-main::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .auth-back {
+    position: absolute;
+    top: 1.125rem;
+    left: 0.75rem;
+    display: flex;
+    color: var(--ink);
+  }
+
+  .auth-bar-title {
+    position: absolute;
+    top: 1.125rem;
+    left: 2.75rem;
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .auth-register .auth-form:not(.register-done) > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .register-done {
+    padding-top: 0.75rem;
+  }
+
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem;
+  }
+
+  /* SCR-03 at 390 (Penpot page 03): one line of meta, facts on one row, no price heading. */
+  .catalog h1 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .catalog .page-meta {
+    gap: 0;
+    margin-bottom: 1.125rem;
+    font-size: 0.75rem;
+  }
+
+  .catalog .page-meta strong {
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+
+  .catalog .page-meta span {
+    gap: 0;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .catalog .page-meta span::before {
+    content: '\00a0·\00a0';
+  }
+
+  .catalog .page-meta .icon {
+    display: none;
+  }
+
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .card-photo {
+    height: 11rem;
+  }
+
+  .card-photo .tag {
+    top: var(--space-3);
+    left: var(--space-3);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.6875rem;
+  }
+
+  .card-body {
+    padding: 0.875rem var(--space-4) 1.25rem;
+  }
+
+  .card-body h2 {
+    margin-bottom: 1.125rem;
+    font-size: 1.75rem;
+  }
+
+  .facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    padding-bottom: 1.1875rem;
+    font-size: 0.8125rem;
+  }
+
+  .facts dd {
+    gap: 0.25rem;
+  }
+
+  .facts .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .rates-title {
+    display: none;
+  }
+
+  .rates {
+    margin: 0.625rem 0 0.75rem;
+  }
+
+  .card-body > .button-secondary {
+    min-height: 2.75rem;
+  }
+
+  .rates tr {
+    height: 2.5rem;
+  }
+
+  .rates strong {
+    font-size: 1.375rem;
+    letter-spacing: 0;
+  }
+
+  .rate-unit {
+    font-size: 0.6875rem;
+  }
+
+  .page-meta span {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+/* SCR-08 cancel dialog (Penpot page 05): the booking card is a little looser than SCR-06's. */
+.schedule-page .dialog-summary {
+  padding-bottom: 23px;
+}
+
+.schedule-page .dialog-summary .booking-time {
+  margin-bottom: 1.125rem;
+}
+
+.schedule-page .dialog-summary p:not(.booking-date, .booking-time) {
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ Back office below 1024 px */
+/* Penpot "SCR-08 – 768": the menu button at the left of a 64 px bar, each booking on one card. */
+@media (max-width: 1023px) {
+  .layout-backoffice main {
+    padding: 1.75rem 1.5rem 3rem;
+  }
+
+  .backoffice-header {
+    padding: 0 1rem;
+  }
+
+  .backoffice-header .menu-button {
+    order: -1;
+    min-height: 2.75rem;
+    padding: 0 0.875rem 0 0.75rem;
+    border-color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .schedule-head h1 {
+    font-size: 2rem;
+  }
+
+  .schedule-date {
+    margin-top: 1.125rem;
+    font-size: 0.875rem;
+  }
+
+  .schedule-head > div:first-child {
+    flex-basis: 100%;
+  }
+
+  .schedule-tools {
+    flex: 1;
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+
+  .schedule-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .court-status {
+    margin-bottom: 1.25rem;
+  }
+
+  .schedule-day tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .schedule.schedule-day tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    /* Half of Penpot's 18 px: the zero-height break item sits between two gaps. */
+    row-gap: 9px;
+    margin: 0;
+    padding: 13px 15px 15px;
+    border-radius: 0.875rem;
+  }
+
+  /* The break between the time line and the customer line. */
+  .schedule-day tr::before {
+    content: '';
+    order: 4;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .schedule.schedule-day td {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-weight: 400;
+  }
+
+  .schedule.schedule-day td::before {
+    content: none;
+  }
+
+  .schedule.schedule-day td:nth-child(2) {
+    order: 1;
+    align-self: flex-start;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .schedule.schedule-day td:nth-child(1) {
+    order: 2;
+    align-self: flex-start;
+    margin: 3px 0 0 0.625rem;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .schedule.schedule-day td:nth-child(5) {
+    order: 3;
+    align-self: flex-start;
+    margin: 4px 0 0 auto;
+  }
+
+  .schedule.schedule-day td:nth-child(3) {
+    order: 5;
+  }
+
+  .schedule.schedule-day td:nth-child(4) {
+    order: 6;
+  }
+
+  .schedule.schedule-day td:nth-child(4)::before {
+    content: ' · ';
+    white-space: pre;
+  }
+
+  .schedule.schedule-day td:nth-child(6) {
+    order: 7;
+    margin-left: auto;
+  }
+
+  .schedule-day .row-actions {
+    flex-wrap: nowrap;
+  }
+}
+
+.schedule-page > .banner {
+  margin: 0 0 22px;
+}
+
+/* ------------------------------------------------------------------ SCR-09 Walk-in (Penpot page 05) */
+/* The form card (600 px) and, once priced, the lime price card (456 px) 40 px to its right. */
+.walk-in-page {
+  max-width: 68.5rem;
+  margin: -0.25rem 0 0;
+}
+
+.walk-in-page .back-link {
+  min-height: 21px;
+  gap: 0.25rem;
+  margin-bottom: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.walk-in-page h1 {
+  margin-bottom: 2.6875rem;
+}
+
+.walk-in-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 600fr) minmax(0, 456fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.walk-in-form {
+  gap: 1.25rem;
+  padding: 27px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.walk-in-form .two-columns {
+  gap: 1rem;
+}
+
+.field-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.readonly-value {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0 0.8125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--sunk);
+  font-size: 0.875rem;
+}
+
+.form-divider {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+.walk-in-form .preview-button {
+  align-self: flex-start;
+  min-width: 10rem;
+  min-height: 2.75rem;
+  border-width: 1.5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.walk-in-price {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.125rem;
+  background: var(--surface);
+}
+
+.walk-in-price p,
+.walk-in-price h2 {
+  margin: 0;
+}
+
+.walk-in-price-top {
+  min-height: 12.25rem;
+  padding: 23px 27px 22px;
+  background: var(--lime);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.walk-in-price-top h2 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.walk-in-price-top h2 + p {
+  margin-top: 0.4375rem;
+}
+
+.walk-in-time {
+  margin-top: 0.4375rem !important;
+  font-size: 2.875rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -1px;
+}
+
+.walk-in-duration {
+  margin-top: 23px !important;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.walk-in-price-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 24px 27px 27px;
+}
+
+.walk-in-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+}
+
+.walk-in-total span {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.walk-in-total strong {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -1px;
+}
+
+.walk-in-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.walk-in-note .icon {
+  flex: none;
+  color: var(--court);
+}
+
+.walk-in-price-bottom .button-primary {
+  min-height: 3.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .walk-in-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .walk-in-form .two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .walk-in-form {
+    padding: 15px;
+  }
+
+  .walk-in-price-top {
+    padding: 19px 19px 18px;
+  }
+
+  .walk-in-price-bottom {
+    padding: 20px 19px 19px;
+  }
+}
+
+/* ------------------------------------------------------------------ Admin (Penpot page 06) */
+/* A note on court tint under the title; the table columns at the Penpot x positions. */
+.note-info {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  margin: 0 0 1.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--court-tint);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.note-info .icon {
+  flex: none;
+  color: var(--court);
+}
+
+.layout-backoffice .page-head {
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+.layout-backoffice .page-head .button-primary {
+  min-width: 12.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.courts-table {
+  table-layout: fixed;
+}
+
+.courts-table th,
+.courts-table td {
+  height: 72px;
+  padding: 0 0 0 1rem;
+}
+
+.courts-table thead th {
+  height: 47px;
+  border-bottom: none;
+}
+
+.courts-table th:first-child,
+.courts-table td:first-child {
+  width: 9rem;
+  padding-left: 1.5rem;
+}
+
+.courts-table td:first-child strong {
+  font-weight: 600;
+}
+
+.courts-table th:nth-child(2),
+.courts-table th:nth-child(3) {
+  width: 5.75rem;
+}
+
+.courts-table th:nth-child(4) {
+  width: 7.25rem;
+}
+
+.courts-table th:nth-child(5) {
+  width: 8rem;
+}
+
+.courts-table th:nth-child(6) {
+  width: 10.75rem;
+}
+
+.courts-table th:last-child {
+  padding-left: 1.75rem;
+}
+
+.courts-table .row-actions {
+  gap: 6px;
+}
+
+/* SCR-10 dialogs (Penpot page 06). */
+.dialog-wide {
+  width: min(35rem, calc(100vw - 2rem));
+}
+
+.dialog-subtitle {
+  margin: 0.5625rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 21px;
+}
+
+.dialog-head:has(.dialog-subtitle) {
+  margin-bottom: 18px;
+}
+
+.court-form-dialog .stack {
+  gap: 1.125rem;
+}
+
+.dialog .two-columns {
+  gap: 1rem;
+}
+
+.court-form-dialog .dialog-actions {
+  margin-top: 61px;
+}
+
+.hours-row {
+  display: grid;
+  grid-template-columns: 10rem 10rem 7.25rem;
+  align-items: end;
+  gap: 1rem;
+}
+
+.hours-row .button-secondary {
+  min-height: 3rem;
+  border-width: 1.5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hours-dialog .stack {
+  gap: 21px;
+}
+
+.hours-kept {
+  margin: 0 0 11px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.hours-impact .booking-list {
+  margin-bottom: 24px;
+}
+
+.hours-impact .note-warning {
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.hours-dialog .dialog-actions {
+  margin-top: 35px;
+}
+
+.status-dialog .dialog-head {
+  margin-bottom: 11px;
+}
+
+.status-dialog .dialog-text {
+  margin: 0;
+  color: var(--ink);
+}
+
+.status-dialog .banner {
+  margin: 20px 0 14px;
+}
+
+.status-dialog .booking-list {
+  margin: 0;
+}
+
+.court-form-dialog .dialog-head {
+  margin-bottom: 26px;
+}
+
+/* SCR-11 (Penpot page 06): two 528 px panels; holidays on a paper list; the rate change as one line. */
+.prices-page h1 {
+  margin-bottom: 51px;
+}
+
+.prices-page .admin-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+
+.prices-page .panel {
+  padding: 27px;
+}
+
+.prices-page .panel h2 {
+  margin: 0 0 20px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.prices-page .panel:first-child .stack {
+  gap: 20px;
+}
+
+.prices-page .panel:first-child .stack > .field:not(:first-child) {
+  min-height: 75px;
+}
+
+.prices-page .panel:first-child .button-primary {
+  align-self: flex-start;
+  min-width: 11.25rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.peak-period {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.peak-period .icon {
+  color: var(--clay);
+}
+
+.prices-page .panel:last-child h2 {
+  margin-bottom: 16px;
+}
+
+.prices-page .holiday-list {
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.prices-page .holiday-list li {
+  justify-content: flex-start;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0;
+}
+
+.holiday-date {
+  flex: none;
+  width: 7.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.holiday-name {
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.holiday-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  margin-left: auto;
+  padding: 0 0.6875rem;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--error);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.holiday-remove:hover {
+  background: var(--error-bg);
+}
+
+.holiday-form {
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.holiday-form h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.holiday-fields {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.holiday-form .button-secondary {
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-width: 1.5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rate-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rate-changes li {
+  display: grid;
+  grid-template-columns: 7rem 8rem 1.5rem auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  white-space: nowrap;
+  min-height: 4rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.rate-changes .band {
+  justify-self: start;
+}
+
+.rate-from,
+.rate-to {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.rate-from {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.rates-effect {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.rates-dialog .dialog-head {
+  margin-bottom: 16px;
+}
+
+.rates-dialog .dialog-actions {
+  margin-top: 46px;
+}
+
+@media (max-width: 1023px) {
+  .prices-page .admin-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.prices-page .panel h2,
+.dialog h2 {
+  line-height: 27px;
+}
+
+/* SCR-12 (Penpot page 06): role chips, the two tables, the deletion dialog. */
+.users-page .page-head {
+  margin-bottom: 28px;
+}
+
+.role-admin {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.role-staff {
+  background: var(--court-tint);
+  color: var(--court);
+}
+
+.role-player {
+  background: var(--sunk);
+  color: var(--ink-2);
+}
+
+.users-table,
+.requests-table {
+  table-layout: fixed;
+}
+
+.users-table th,
+.users-table td,
+.requests-table th,
+.requests-table td {
+  height: 64px;
+  padding: 0 0 0 1rem;
+}
+
+.users-table thead th,
+.requests-table thead th {
+  height: 47px;
+  border-bottom: none;
+}
+
+.users-table :is(th, td):first-child,
+.requests-table :is(th, td):first-child {
+  padding-left: 1.5rem;
+}
+
+.users-table td:first-child strong,
+.requests-table td:first-child strong {
+  font-weight: 600;
+}
+
+.users-table th:nth-child(1) {
+  width: 14.25rem;
+}
+
+.users-table th:nth-child(2) {
+  width: 16.75rem;
+}
+
+.users-table th:nth-child(3) {
+  width: 10.625rem;
+}
+
+.users-table th:nth-child(4) {
+  width: 13.625rem;
+}
+
+.users-table th:last-child,
+.requests-table th:last-child {
+  padding-left: 1.75rem;
+}
+
+.requests-table th:nth-child(1) {
+  width: 11rem;
+}
+
+.requests-table th:nth-child(2) {
+  width: 14rem;
+}
+
+.requests-table th:nth-child(3) {
+  width: 8.75rem;
+}
+
+.requests-table th:nth-child(4) {
+  width: 10.5rem;
+}
+
+.requests-table th:nth-child(5) {
+  width: 12.5rem;
+}
+
+.approve-dialog {
+  width: min(33.75rem, calc(100vw - 2rem));
+}
+
+.approve-dialog .dialog-head {
+  margin-bottom: 21px;
+}
+
+.account-summary {
+  padding: 14px 16px;
+  border-radius: 0.75rem;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.account-summary p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.account-summary .account-summary-name {
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.danger-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 16px 0 0;
+  padding: 12px 12px 12px;
+  border-radius: var(--radius);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.danger-note .icon {
+  flex: none;
+}
+
+.approve-dialog .dialog-actions {
+  margin-top: 31px;
+}
+
+/*
+ * Below 1024 px the selection bar keeps the height of a chosen range (88 px) in every state: when a
+ * hint or an error takes the price line, the court · duration line gives way (the chosen time stays)
+ * and the message holds to two lines.
+ */
+@media (max-width: 1023px) {
+  .selection-panel:has(.sel-price :is(.sel-note:not([role]), .field-error, .banner))
+    :is(.sel-court, .sel-duration) {
+    display: none;
+  }
+
+  .sel-price :is(.sel-note, .field-error, .banner-title) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .sel-price .field-error {
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .selection-panel .banner {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #ffb4a8;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .selection-panel .banner-icon {
+    display: none;
+  }
+}
+
+/* SCR-13 (Penpot page 06): one 560 px card of rows (icon, label, 140 px input); the comparison box. */
+.policies-page h1 {
+  margin-bottom: 51px;
+}
+
+.policies-page > .banner {
+  max-width: 35rem;
+  margin: -27px 0 24px;
+}
+
+.panel.policies {
+  max-width: 35rem;
+  padding: 7px 27px 27px;
+}
+
+.policy-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 19px 0 20px;
+  border-top: 1px solid var(--line);
+}
+
+.policy-row:first-child {
+  padding-top: 20px;
+  border-top: none;
+}
+
+.policy-row > .icon {
+  flex: none;
+  margin-top: 12px;
+  color: var(--court);
+}
+
+.policy-row .field {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 8.75rem;
+  align-items: center;
+  column-gap: 1rem;
+  min-width: 0;
+}
+
+.policy-row .field label {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.policies .policy-row .field input {
+  max-width: none;
+  min-height: 3rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.policy-row .field-error {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.panel.policies .button-primary {
+  min-width: 8.75rem;
+  min-height: 2.75rem;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.policies-dialog {
+  width: min(35rem, calc(100vw - 2rem));
+}
+
+.policies-dialog .dialog-head {
+  margin-bottom: 21px;
+}
+
+.policies-dialog .compare {
+  margin: 0;
+  border-radius: 0.75rem;
+  background: var(--paper);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  overflow: hidden;
+}
+
+.policies-dialog .compare thead th {
+  height: 36px;
+  padding: 4px 0 0;
+  border: none;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.policies-dialog .compare th:first-child {
+  width: 18.75rem;
+  padding-left: 1rem;
+}
+
+.policies-dialog .compare th:nth-child(2) {
+  width: 6.875rem;
+}
+
+.policies-dialog .compare tbody th,
+.policies-dialog .compare td {
+  height: 48px;
+  padding: 0;
+  border: none;
+}
+
+.policies-dialog .compare tbody th {
+  padding-left: 1rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.policies-dialog .compare td {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.policies-dialog .compare tbody tr:last-child :is(th, td) {
+  height: 52px;
+  padding-bottom: 4px;
+}
+
+.policies-dialog .compare tr.changed :is(th, td) {
+  background: var(--lime);
+}
+
+.policies-dialog .compare tr.changed th {
+  font-weight: 600;
+}
+
+.policies-dialog .compare tr.changed td:last-child {
+  color: var(--ink);
+}
+
+.policies-dialog .compare del {
+  color: var(--ink-2);
+}
+
+.policies-dialog .dialog-text {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.policies-dialog .dialog-actions {
+  margin-top: 29px;
+}
+
+/* Below 768 px the users' tables are cards (label, value rows) and the policy inputs narrow. */
+@media (max-width: 767px) {
+  .users-table td,
+  .requests-table td,
+  .users-table td:first-child,
+  .requests-table td:first-child {
+    height: auto;
+    padding: var(--space-1) 0;
+  }
+
+  .users-table .row-actions button,
+  .requests-table .row-actions button {
+    white-space: nowrap;
+  }
+
+  .policy-row .field {
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    column-gap: 0.75rem;
+  }
+
+  .policy-row {
+    gap: 0.75rem;
+  }
+}
+
+/* 403 / 404 (Penpot page 07): the code on a half court (310 × 300), the message, a full-width button. */
+.status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 20.375rem;
+  margin: 0 auto;
+  padding-top: 16px;
+  text-align: center;
+}
+
+.status-court {
+  display: flex;
+  justify-content: center;
+  width: 19.375rem;
+  max-width: 100%;
+  height: 300px;
+  padding-top: 68px;
+  border: 2px solid var(--line);
+  background:
+    linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 88px / 100% 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 147px / 100% 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 206px / 100% 2px no-repeat;
+}
+
+.status-court span {
+  color: var(--court);
+  font-size: 6.3125rem;
+  font-weight: 700;
+  line-height: 114px;
+  letter-spacing: -0.02em;
+}
+
+.status-page h1 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 51px;
+  margin: 40px 0 49px;
+  font-size: 1.5rem;
+  line-height: 1.06;
+  letter-spacing: 0;
+}
+
+.status-page .button-primary {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Penpot page 07: empty tickets ("--:--" on a dashed card), skeletons while loading, retry below the banner. */
+.empty-ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px dashed var(--border);
+  border-radius: 1.125rem;
+  text-align: center;
+}
+
+.empty-mark {
+  color: var(--line);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.bookings-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 24px;
+}
+
+.bookings-empty .empty-ticket {
+  height: 200px;
+  padding-top: 50px;
+}
+
+.bookings-empty .empty-mark {
+  font-size: 3.25rem;
+  line-height: 59px;
+}
+
+.empty-title {
+  margin: 24px 0 36px;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+.bookings-empty .button-primary {
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.schedule-empty {
+  height: 320px;
+  padding-top: 88px;
+  border-radius: 1rem;
+}
+
+.schedule-empty .empty-mark {
+  font-size: 3.9375rem;
+  line-height: 71px;
+}
+
+.schedule-empty p {
+  margin: 49px 0 0;
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.retry-button {
+  min-width: 8.75rem;
+  min-height: 2.75rem;
+  margin-top: 8px;
+  border-width: 1.5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.catalog > .banner {
+  margin: 4px 0 0;
+}
+
+.catalog > .retry-button {
+  margin-top: 15px;
+}
+
+.skeleton-line,
+.skeleton-bar,
+.skeleton-slots span {
+  display: block;
+  background: var(--sunk);
+}
+
+.skeleton-line {
+  width: 10rem;
+  height: 16px;
+  margin-top: 12px;
+  border-radius: 6px;
+}
+
+.skeleton-bar {
+  height: 48px;
+  border-radius: 0.75rem;
+}
+
+.skeleton-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin-top: 24px;
+}
+
+.skeleton-slots span {
+  height: 72px;
+  border-radius: 0.75rem;
+}
+
+.loading-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 22px 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 1023px) {
+  .availability-head:has(.skeleton-days) {
+    margin-bottom: 0;
+  }
+
+  .availability-head:has(.skeleton-days) + * + .skeleton,
+  .skeleton {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .skeleton-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .catalog > .retry-button {
+    width: 100%;
+    min-height: 3.25rem;
+  }
+}
+
+.skeleton-title,
+.skeleton-days span {
+  display: block;
+  background: var(--sunk);
+}
+
+.skeleton-title {
+  width: 13.75rem;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.skeleton-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.skeleton-days span {
+  height: 60px;
+  border-radius: 10px;
+}
+
+.availability-head:has(.skeleton-days) {
+  flex-wrap: wrap;
+}
+
+.skeleton-days {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+}
+
+.skeleton-title {
+  margin-top: 4px;
+}
+
+@media (min-width: 1024px) {
+  .skeleton-days {
+    max-width: 30rem;
+    margin-top: 0;
   }
 }

@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { homeOf, useSession } from '../../app/session';
+import { AuthFrame } from '../../components/AuthFrame';
 import { Banner } from '../../components/Banner';
 import { focusFirstInvalid, PasswordField, TextField } from '../../components/fields';
 import { usePageTitle } from '../../components/usePageTitle';
@@ -82,47 +83,49 @@ export function LoginScreen() {
   };
 
   return (
-    <section className="page narrow">
-      <h1>{vi.login.title}</h1>
-      {outcome.kind === 'invalid' && (
-        <Banner kind="error" title={vi.login.invalidTitle}>
-          {vi.login.invalidHint}
-        </Banner>
-      )}
-      {locked && (
-        <Banner kind="warning" title={vi.login.lockedTitle}>
-          {vi.login.lockedHint}
-        </Banner>
-      )}
-      {outcome.kind === 'service' && <Banner kind="error" title={vi.login.serviceError} />}
-      <form ref={form} noValidate onSubmit={(e) => void onSubmit(e)} className="stack">
-        <TextField
-          label={vi.login.email}
-          type="email"
-          autoComplete="email"
-          value={email}
-          error={errors.email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-          }}
-        />
-        <PasswordField
-          label={vi.login.password}
-          autoComplete="current-password"
-          value={password}
-          error={errors.password}
-          className={outcome.kind === 'invalid' ? 'input-invalid' : undefined}
-          onChange={(e) => {
-            setPassword(e.target.value);
-          }}
-        />
-        <button type="submit" className="button-primary" disabled={busy || locked}>
-          {busy ? vi.login.submitting : vi.login.submit}
-        </button>
-      </form>
-      <p>
-        {vi.login.noAccount} <Link to="/register">{vi.login.registerLink}</Link>
-      </p>
-    </section>
+    <AuthFrame variant="login">
+      <section className="auth-form">
+        <h1>{vi.login.title}</h1>
+        {outcome.kind === 'invalid' && (
+          <Banner kind="error" title={vi.login.invalidTitle}>
+            {vi.login.invalidHint}
+          </Banner>
+        )}
+        {locked && (
+          <Banner kind="warning" title={vi.login.lockedTitle}>
+            {vi.login.lockedHint}
+          </Banner>
+        )}
+        {outcome.kind === 'service' && <Banner kind="error" title={vi.login.serviceError} />}
+        <form ref={form} noValidate onSubmit={(e) => void onSubmit(e)} className="stack">
+          <TextField
+            label={vi.login.email}
+            type="email"
+            autoComplete="email"
+            value={email}
+            error={errors.email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+            }}
+          />
+          <PasswordField
+            label={vi.login.password}
+            autoComplete="current-password"
+            value={password}
+            error={errors.password}
+            className={outcome.kind === 'invalid' ? 'input-invalid' : undefined}
+            onChange={(e) => {
+              setPassword(e.target.value);
+            }}
+          />
+          <button type="submit" className="button-primary" disabled={busy || locked}>
+            {busy ? vi.login.submitting : vi.login.submit}
+          </button>
+        </form>
+        <p className="auth-switch">
+          {vi.login.noAccount} <Link to="/register">{vi.login.registerLink}</Link>
+        </p>
+      </section>
+    </AuthFrame>
   );
 }

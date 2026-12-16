@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
 import { vi } from '../i18n/vi';
+import { Icon } from './Icon';
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'children'> {
   readonly label: string;
@@ -22,6 +23,7 @@ export function TextField({ label, error, className, ...input }: FieldProps) {
       />
       {error !== undefined && (
         <p id={errorId} className="field-error">
+          <Icon name="alert" size={16} />
           {error}
         </p>
       )}
@@ -47,17 +49,20 @@ export function PasswordField({ label, error, ...input }: FieldProps) {
         />
         <button
           type="button"
-          className="button-ghost"
+          className="password-toggle"
           aria-pressed={visible}
+          aria-label={visible ? vi.login.hidePassword : vi.login.showPassword}
+          title={visible ? vi.login.hidePassword : vi.login.showPassword}
           onClick={() => {
             setVisible((v) => !v);
           }}
         >
-          {visible ? vi.login.hidePassword : vi.login.showPassword}
+          <Icon name={visible ? 'eyeOff' : 'eye'} />
         </button>
       </div>
       {error !== undefined && (
         <p id={errorId} className="field-error">
+          <Icon name="alert" size={16} />
           {error}
         </p>
       )}
@@ -86,6 +91,7 @@ export function CheckboxField({ label, error, ...input }: CheckboxProps) {
       <label htmlFor={id}>{label}</label>
       {error !== undefined && (
         <p id={errorId} className="field-error">
+          <Icon name="alert" size={16} />
           {error}
         </p>
       )}
@@ -121,6 +127,7 @@ export function SelectField({ label, error, children, ...select }: SelectProps) 
       </select>
       {error !== undefined && (
         <p id={errorId} className="field-error">
+          <Icon name="alert" size={16} />
           {error}
         </p>
       )}
@@ -149,24 +156,27 @@ export function RadioGroup<T extends string>({
   return (
     <fieldset className="field radio-group">
       <legend>{legend}</legend>
-      {options.map((option) => (
-        <label key={option.value} className="radio">
-          <input
-            type="radio"
-            name={name}
-            value={option.value}
-            checked={value === option.value}
-            aria-invalid={error === undefined ? undefined : true}
-            aria-describedby={error === undefined ? undefined : errorId}
-            onChange={() => {
-              onChange(option.value);
-            }}
-          />
-          {option.label}
-        </label>
-      ))}
+      <div className="radio-options">
+        {options.map((option) => (
+          <label key={option.value} className="radio">
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              aria-invalid={error === undefined ? undefined : true}
+              aria-describedby={error === undefined ? undefined : errorId}
+              onChange={() => {
+                onChange(option.value);
+              }}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
       {error !== undefined && (
         <p id={errorId} className="field-error">
+          <Icon name="alert" size={16} />
           {error}
         </p>
       )}

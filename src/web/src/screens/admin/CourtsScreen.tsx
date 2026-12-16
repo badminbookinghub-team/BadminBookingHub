@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminApi, type AdminCourt, type CourtBooking, type CourtInput } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Dialog } from '../../components/Dialog';
 import { TextField } from '../../components/fields';
@@ -25,7 +26,14 @@ function BookingList({ bookings }: { readonly bookings: readonly CourtBooking[] 
     <ul className="booking-list">
       {bookings.map((b) => (
         <li key={b.bookingId}>
-          {formatDate(b.date)} · {b.startTime}–{b.endTime} · {b.customerName ?? '—'} ·{' '}
+          <span className="bl-date">{formatDate(b.date)}</span>
+          <span className="visually-hidden">{' · '}</span>
+          <span className="bl-time">
+            {b.startTime}–{b.endTime}
+          </span>
+          <span className="visually-hidden">{' · '}</span>
+          <span className="bl-name">{b.customerName ?? '—'}</span>
+          <span className="visually-hidden">{' · '}</span>
           <StatusBadge status={b.status} />
         </li>
       ))}
@@ -48,6 +56,8 @@ export function CourtsScreen() {
   const [impact, setImpact] = useState<readonly CourtBooking[] | null>(null);
   const [hoursError, setHoursError] = useState<string | null>(null);
   const [status, setStatus] = useState<AdminCourt | null>(null);
+  /** A refused status change stays in its dialog with the bookings in the way (Penpot SCR-10). */
+  const [statusError, setStatusError] = useState<Result | null>(null);
 
   const fetchCourts = useCallback(() => {
     adminApi.courts().then(
@@ -125,7 +135,7 @@ export function CourtsScreen() {
     if (status === null) return;
     const court = status;
     setBusy(true);
-    setStatus(null);
+    setStatusError(null);
     try {
       if (court.status === 'ACTIVE') {
         await adminApi.deactivate(court.id);
@@ -134,8 +144,9 @@ export function CourtsScreen() {
         await adminApi.activate(court.id);
         setResult({ ok: true, message: t.activated });
       }
+      setStatus(null);
     } catch (error) {
-      setResult(failure(error));
+      setStatusError(failure(error));
     } finally {
       setBusy(false);
       fetchCourts();
@@ -170,7 +181,10 @@ export function CourtsScreen() {
           {t.add}
         </button>
       </div>
-      <p className="muted">{t.note}</p>
+      <p className="note-info">
+        <Icon name="info" size={20} />
+        {t.note}
+      </p>
       {result !== null && (
         <Banner kind={result.ok ? 'success' : 'error'} title={result.message}>
           {result.bookings !== undefined && <BookingList bookings={result.bookings} />}
@@ -179,7 +193,7 @@ export function CourtsScreen() {
       {loadError && <Banner kind="error" title={vi.catalog.loadError} />}
       {courts === null && !loadError && <p role="status">{vi.loading}</p>}
       {courts !== null && (
-        <table className="schedule">
+        <table className="schedule courts-table">
           <thead>
             <tr>
               <th scope="col">{t.name}</th>
@@ -206,8 +220,9 @@ export function CourtsScreen() {
                 <td data-label={t.status}>
                   <span>
                     <span
-                      className={`badge ${c.status === 'ACTIVE' ? 'badge-completed' : 'badge-cancelled'}`}
+                      className={`badge ${c.status === 'ACTIVE' ? 'badge-checked_in' : 'badge-completed'}`}
                     >
+                      <Icon name={c.status === 'ACTIVE' ? 'check' : 'x'} size={16} />
                       {c.status === 'ACTIVE' ? t.active : t.inactive}
                     </span>
                   </span>
@@ -252,6 +267,7 @@ export function CourtsScreen() {
                       aria-label={`${c.status === 'ACTIVE' ? t.deactivate : t.activate} ${c.name}`}
                       onClick={() => {
                         setResult(null);
+                        setStatusError(null);
                         setStatus(c);
                       }}
                     >
@@ -267,6 +283,7 @@ export function CourtsScreen() {
 
       <Dialog
         title={form?.id === null ? t.addTitle : t.editTitle}
+        className="court-form-dialog"
         open={form !== null}
         onClose={() => {
           setForm(null);
@@ -275,8 +292,10 @@ export function CourtsScreen() {
         <div className="stack">
           {field('name', t.name)}
           {field('location', t.location)}
-          {field('capacity', t.capacity, 'number')}
-          {field('surfaceType', t.surface)}
+          <div className="two-columns">
+            {field('capacity', t.capacity, 'number')}
+            {field('surfaceType', t.surface)}
+          </div>
         </div>
         <div className="dialog-actions">
           <button
@@ -301,7 +320,9 @@ export function CourtsScreen() {
       </Dialog>
 
       <Dialog
-        title={`${t.hoursTitle}${hours === null ? '' : ` – ${hours.court.name}`}`}
+        title={t.hoursTitle}
+        subtitle={hours?.court.name}
+        className="dialog-wide hours-dialog"
         open={hours !== null}
         onClose={() => {
           setHours(null);
@@ -309,7 +330,7 @@ export function CourtsScreen() {
       >
         {hours !== null && (
           <div className="stack">
-            <div className="two-columns">
+            <div className="hours-row">
               <TextField
                 label={t.open}
                 inputMode="numeric"
@@ -330,13 +351,23 @@ export function CourtsScreen() {
                   setHours({ ...hours, close: e.target.value });
                 }}
               />
+              <button
+                type="button"
+                className="button-secondary"
+                onClick={() => void previewHours()}
+              >
+                {t.preview}
+              </button>
             </div>
             {hoursError !== null && <Banner kind="error" title={hoursError} />}
             {impact !== null && (
-              <div>
-                {impact.length === 0 ? <p>{t.noneAffected}</p> : <p>{t.kept}</p>}
+              <div className="hours-impact">
+                <p className="hours-kept">{impact.length === 0 ? t.noneAffected : t.kept}</p>
                 {impact.length > 0 && <BookingList bookings={impact} />}
-                <p className="muted">{t.hoursEffect}</p>
+                <p className="note-warning">
+                  <Icon name="info" size={18} />
+                  {t.hoursEffect}
+                </p>
               </div>
             )}
           </div>
@@ -352,37 +383,36 @@ export function CourtsScreen() {
           >
             {vi.admin.back}
           </button>
-          {impact === null ? (
-            <button type="button" className="button-primary" onClick={() => void previewHours()}>
-              {t.preview}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="button-primary"
-              disabled={busy}
-              onClick={() => void saveHours()}
-            >
-              {vi.admin.confirm}
-            </button>
-          )}
+          <button
+            type="button"
+            className="button-primary"
+            disabled={busy || impact === null}
+            onClick={() => void saveHours()}
+          >
+            {vi.admin.confirm}
+          </button>
         </div>
       </Dialog>
 
       <ConfirmDialog
         title={status?.status === 'ACTIVE' ? t.deactivateTitle : t.activateTitle}
+        subtitle={status?.name}
+        className="dialog-wide status-dialog"
         open={status !== null}
         danger={status?.status === 'ACTIVE'}
+        confirmLabel={status?.status === 'ACTIVE' ? t.deactivate : t.activate}
         busy={busy}
         onClose={() => {
           setStatus(null);
+          setStatusError(null);
         }}
         onConfirm={() => void toggleStatus()}
       >
-        <p>
-          <strong>{status?.name}</strong>
+        <p className="dialog-text">
+          {status?.status === 'ACTIVE' ? t.deactivateText : t.activateText}
         </p>
-        <p>{status?.status === 'ACTIVE' ? t.deactivateText : t.activateText}</p>
+        {statusError !== null && <Banner kind="error" title={statusError.message} />}
+        {statusError?.bookings !== undefined && <BookingList bookings={statusError.bookings} />}
       </ConfirmDialog>
     </section>
   );

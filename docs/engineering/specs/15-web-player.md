@@ -8,15 +8,15 @@
 SCR-02 was built in module 14 (D-29).
 
 ## 1. API additions (D-30)
-- `GET /api/v1/booking-policy` (public, `no-store`): `{policy: {now, today, currentTime, advanceWindowDays, quotaMinutes, cancellationDeadlineMinutes, leadTimeMinutes, minDurationMinutes, slotMinutes, checkInOpensBeforeMinutes, checkInClosesAfterMinutes}}` in venue time. SCR-04 uses it to disable dates outside the window and start slots inside the lead time; SCR-05 shows the cancellation deadline in force (row 5). The server still enforces every rule.
+- `GET /api/v1/booking-policy` (public, `no-store`): `{policy: {now, today, currentTime, advanceWindowDays, quotaMinutes, cancellationDeadlineMinutes, leadTimeMinutes, minDurationMinutes, slotMinutes, checkInOpensBeforeMinutes, checkInClosesAfterMinutes, peakStart, peakEnd}}` in venue time (`peakStart`/`peakEnd` "HH:MM", added by D-39 for the peak band of SCR-04). SCR-04 uses it to disable dates outside the window and start slots inside the lead time; SCR-05 shows the cancellation deadline in force (row 5). The server still enforces every rule.
 - `GET /auth/me` and `POST /auth/login` also return the caller's own `phone` (SCR-07 row 2).
 
 ## 2. Routes
 | Path | Screen | Access |
 |---|---|---|
 | `/register` | SCR-01 Register | Guest only (a logged-in user → role home) |
-| `/courts` | SCR-03 Court Catalog | public |
-| `/availability?date=&court=` | SCR-04 Availability Calendar | public |
+| `/courts` | SCR-03 Court Catalog | public (Staff and Admin read it too, D-41) |
+| `/availability?date=&court=` | SCR-04 Availability Calendar | public (Staff and Admin read it too, D-41) |
 | `/book?court=&date=&start=&end=` | SCR-05 Booking Confirmation | Player |
 | `/my-bookings` | SCR-06 My Bookings | Player |
 | `/account` | SCR-07 My Account | Player |
@@ -27,6 +27,10 @@ SCR-02 was built in module 14 (D-29).
 **SCR-03 Court Catalog** (UC-04): heading, "{n} sân đang hoạt động", note "Giá tính theo từng 30 phút"; one card per court: name, surface badge, location, "{capacity} người", hours "05:00 – 23:00", rates Thường / Cao điểm / Cuối tuần, lễ as "80.000 VND/giờ", link "Xem lịch trống" to `/availability?court=…`. Empty: "Hiện chưa có sân nào hoạt động". Error: "Không thể tải danh sách sân lúc này" with "Thử lại"; never a partial list.
 
 **SCR-04 Availability Calendar** (UC-05, UC-06 steps 1 – 6):
+- Staff and Admin (D-41): the selection bar shows the court, the day and the duration but no price and
+  no sign-in prompt. Its action is "Tạo booking tại quầy" → `/front-desk/walk-in?court=&start=&minutes=`
+  when the day is today, otherwise "Mở lịch ngày DD/MM" → `/front-desk?date=`, with the note
+  "Quầy chỉ tạo được booking cho hôm nay".
 - Week strip (‹ ›, Mon–Sun, "T2 09"); default date today (from the policy). Any date can be browsed; dates outside today … today + N are marked "Ngoài thời gian đặt" and their slots cannot be selected.
 - Legend Trống / Đã đặt / Đóng / Đang chọn. Desktop: one row per court; below 768 px court tabs. Each court shows "Sân 01 · 05:00–23:00". Slots are buttons named "Sân 01 18:00–18:30 Trống"; Booked slots are struck through; Closed and Booked are disabled; start slots before now + lead time are disabled.
 - Selection: first slot = start; another slot on the same court = end (inclusive); a range with a non-Available slot → "Khung giờ đã chọn có ô không trống"; another court starts again. One slot → hint "Chọn thêm ít nhất 1 ô liền kề: thời lượng tối thiểu 60 phút, theo bước 30 phút". Summary: court, date, time, duration.
@@ -58,3 +62,4 @@ SCR-02 was built in module 14 (D-29).
 | S15-7 | SCR-06: tabs, quota, ALLOWED / CONTACT_VENUE / NONE; cancel dialog focuses Quay lại, confirm cancels and reloads | AC-03.7, AC-03.8, AC-05.9, AC-05.10 |
 | S15-8 | SCR-07: shows own data; deletion request success and refusal messages; logout | UC-24, UC-03 |
 | S15-9 | Lint, typecheck, tests, build; screenshots at 390 and 1440 px reviewed | NFR-08 |
+| S15-10 | SCR-04 as Staff or Admin (D-41): no price and no sign-in prompt; a selection on today opens SCR-09 with the court, start and duration filled in; a selection on another day opens SCR-08 on that date | D-41 |

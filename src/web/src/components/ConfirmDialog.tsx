@@ -5,6 +5,8 @@ import { Dialog } from './Dialog';
 /** "State the effect, then confirm" step of UC-18 – UC-23; opens on the safe button. */
 export function ConfirmDialog({
   title,
+  subtitle,
+  className,
   open,
   busy = false,
   danger = false,
@@ -14,6 +16,8 @@ export function ConfirmDialog({
   children,
 }: {
   readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly className?: string | undefined;
   readonly open: boolean;
   readonly busy?: boolean;
   readonly danger?: boolean;
@@ -23,7 +27,7 @@ export function ConfirmDialog({
   readonly children: ReactNode;
 }) {
   return (
-    <Dialog title={title} open={open} onClose={onClose}>
+    <Dialog title={title} subtitle={subtitle} className={className} open={open} onClose={onClose}>
       {children}
       <div className="dialog-actions">
         <button type="button" className="button-secondary" data-autofocus onClick={onClose}>

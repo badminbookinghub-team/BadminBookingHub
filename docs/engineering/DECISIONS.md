@@ -319,7 +319,7 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Domain | PA3 needs a public HTTPS name and does not choose one | `badminbookinghub.duckdns.org` (free DuckDNS). The EC2 has an Elastic IP. `deploy/duckdns-update.sh` points the name at it at bootstrap and every 5 minutes after. `DUCKDNS_TOKEN` sits in `/opt/bbh/.env` |
 | Instance type | PA3 §3.5: t3.medium (2 vCPU, 4 GiB) | The AWS account is on the Free plan, which refuses t3.medium. `c7i-flex.large` has the same 2 vCPU and 4 GiB, is Free Tier eligible, and is used instead |
 | AWS resources | PA3 §3.5 names EC2, ECR, SSM, the EBS volume and OIDC | Region `ap-southeast-1`; ECR repositories `bbh-api` and `bbh-web` keep the last 10 images; IAM role `bbh-github-deploy`, trusted only for the GitHub environment `production` of this repository (the repository uses GitHub's immutable OIDC subject `repo:badminbookinghub-team@342774796/BadminBookingHub@1417216217:environment:production`; the classic form is also allowed), which allows deployments only from `main`; instance role `bbh-ec2` (SSM core + ECR read); security group with 80 and 443 only; IMDSv2 required; 30 GiB encrypted gp3 root volume |
-| Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). The team adds courts, prices and accounts through the Admin screens |
+| Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). Its starting data is then loaded through the Admin API by `npm run trial:config` (D-36, spec 21) |
 
 ## D-35 Landing page and look of the application — Assumed (requested by the team, 14/12/2026)
 | Item | Docs | Decision |
@@ -330,5 +330,97 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Design system | PA3 mockups give layouts, not a visual system | `design-taste-frontend` (tasteskill 2.5): place kind, short page. Dealt: palette `cool-white-slate`, type Nunito, nav split, footer visit with a brand-colour band, solid buttons, arc mark, the `picture-develops` moment. The kit is copied as it is into `src/web/public/assets`, outside lint and format |
 | Money format | Mockups write "80.000đ" | BR-36 / D-29 "80.000 VND" everywhere, landing page included |
 
+## D-36 Starting configuration of the trial — Assumed (requested by the team, 14/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Courts | PA4 Table 2.5-C baseline | Sân 01, Sân 02 (Thảm PVC), Sân 03 (Gỗ thảm) in Khu A, Active, and "Sân Bảo Trì" (Khu B, Thảm PVC) Inactive. All have capacity 4, hours 05:00 – 23:00 and the BR-16 default rates. The list is `SEED_COURTS`, shared with `db:seed`. The team chose this over courts invented for the trial |
+| Accounts | PA4 Table 2.5-B: "all passwords are test values used only in test environments" | The team chose to load all 26 PA4 accounts into the public trial with `abc12345`, `admin@example.com` (Admin) included, so the PA4 test cases can be run there. **Accepted risk:** anyone who knows PA4 can sign in to the trial, also as Admin. The trial therefore holds no real personal data. Before any real use, these accounts are removed or their passwords changed. The operator's own Admin stays |
+| Booking policy | PA4 Table 2.5-C default configuration | 14 days, 600 minutes, 360 minutes (`BookingPolicy.DEFAULT`). Only compared, never written |
+| Public holidays | PA4: empty by default (test runs add 16/11/2026 themselves) | The solar-calendar holidays of the Labour Code for 2027: 01/01, 30/04, 01/05, 02/09. Tết, the Hùng Kings' day (10/3 lunar) and the extra National Day holiday are announced each year, so the Admin adds them |
+| How it is loaded | `db:seed` is refused in production (D-20) | `npm run trial:config` signs in as an existing Admin and calls the Admin API, so every value passes the normal validation. It only adds what is missing. It never changes or removes existing data; a value that differs is reported. `--dry-run` shows the plan without writing |
+
+## D-37 Trial infrastructure as code, switched on and off — Assumed (requested by the team, 15/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Why | PA3 §3.5 names the AWS resources; D-34 created them by hand | The ECR repositories of the trial disappeared on 15/12/2026, so the deploy failed. The resources are now Terraform code in `deploy/terraform/`, so they can be recreated and removed on demand |
+| Split | — | Two stacks. `base` (ECR `bbh-api` and `bbh-web`, the GitHub OIDC provider, the roles `bbh-github-deploy` and `bbh-ec2`) costs only image storage and stays. `trial` (security group `bbh-web`, the EC2 instance, the Elastic IP) is billed by the hour; `trial-up.sh` applies it and `trial-down.sh` destroys it |
+| Deploy role | D-34: `ssm:SendCommand` on the instance | The instance is replaced on every run, so the role may send commands to any instance tagged `Project=bbh`, and only with `AWS-RunShellScript` |
+| Host setup | Spec 18 §5: `ec2-bootstrap.sh` run once by hand | Cloud-init downloads `deploy/` of `main` from the public repository, writes `/opt/bbh/.env`, waits for the Elastic IP, points DuckDNS at it and runs `ec2-bootstrap.sh` |
+| Secrets | — | The PostgreSQL password is generated by Terraform. The DuckDNS token is read from `deploy/terraform/trial/secrets.auto.tfvars`. Both state files and that file are git-ignored and stay on the operator's machine. The values also appear in the instance's user data, which only users of the AWS account can read |
+| Trial data | D-36 | Destroying `trial` deletes the database with the instance. `trial-up.sh` creates the first Admin with the PA4 Table 2.5-B values (`admin@example.com`, `abc12345`, as D-36 does for every demo account) and runs `trial:config` again |
+| Deploy when off | D-34: every push to `main` deploys | `trial-down.sh` removes `EC2_INSTANCE_ID`. The deploy job runs only when that variable is set, so a push to `main` while the trial is off is skipped instead of failing |
+| Limits | — | Let's Encrypt issues at most 5 certificates for the same name per week, so the trial can be started about 5 times a week. Apply and destroy are run only when the team asks |
+
+## D-38 The Penpot design replaces the D-35 look — Assumed (requested by the team, 15/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Source of the look | PA3 mockups give layouts only; D-35 used the tasteskill kit | The team's Penpot file "UI/UX" (pages 00 – 07) is the visual reference. The PA3 wireframes still fix what each screen holds (spec 22) |
+| Palette and type | — | Sporty and bright: paper, ink, court green for actions, lime only for the selection, clay for peak and sky for weekend. JetBrains Mono throughout, chosen by the team, loaded from Google Fonts like Nunito before it |
+| Decoration | — | A 48 px decorative grid behind pages and full-width sections. It carries no meaning and is never the only signal (NFR-08) |
+| Photographs | D-35: Wikimedia Commons stand-ins | Unsplash stand-ins under the Unsplash licence, credited on `/credits.html`. Which photographer took which photograph was not recorded while drawing the design, so the page lists the photographers together. The photographs are still to be replaced with the venue's own |
+| tasteskill kit | D-35 | Removed from `public/assets`; the landing page has its own stylesheet (`src/landing/landing.css`). Spec 20 S20-5 is retired |
+| Landing page when signed in | Not in the docs: the landing page itself is D-35 | Requested by the team on 15/12/2026: a signed-in visitor sees an account chip and a menu of the role's screens instead of "Đăng nhập" / "Đăng ký" (spec 22 §6). The page reads the session with the existing GET `/auth/me`; no endpoint is added |
+| Money format | D-35 | Unchanged: BR-36 "80.000 VND" |
+
+## D-39 Screen details taken from the Penpot frames — Assumed (requested by the team, 15/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Peak band on SCR-04 | SCR-04 marks peak slots; the peak period (BR-29) was only in `/admin/settings` | Public GET `/booking-policy` also returns `peakStart` and `peakEnd` ("HH:MM"). They only colour the band; every price still comes from the quote. On a weekday public holiday the band still shows, because the screen does not know the holidays; the quote charges the holiday rate |
+| Week on mobile SCR-04 | Penpot 390 frame | Arrows beside the title step a week; the days are one row of seven |
+| Court facts | Penpot shows surface and photograph per court | Taken from GET `/courts` (catalog) when present; otherwise only the hours show |
+| SCR-04 selection bar | — | One height in every state (96 px, 88 px below 1024 px), requested by the team on 15/12/2026. Below 1024 px a hint or error replaces the court · duration line and holds to two lines |
+| Loading and empty states | Penpot page 07 | Skeletons replace "Đang tải…" alone on SCR-04; empty lists show a dashed "--:--" ticket; "Thử lại" sits below the error banner |
+| SCR-06 quota card | — | Left out when the tab is empty and no quota is used, as in the Penpot empty frame |
+| SCR-08 | — | The row that a check-in, no-show or cancel changed is highlighted until the date changes. "Hôm nay" is a calendar icon with that name |
+| SCR-10 | AC-06.4 | A refused deactivation stays in its dialog with the reason and the bookings; the hours dialog previews the impact inline and confirms only after a preview |
+| SCR-11 | BR-36 | Rate inputs take and show thousands dots ("120.000"); "120000" is also accepted |
+| Penpot inconsistencies | — | Where frames disagree by a few pixels (the deactivate dialog 8 px higher, the 768 logo position), the code follows the frame of the same screen at 1440 |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.
+
+## D-40 The sign-in and registration form is centred — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Vertical position | Penpot frames "Đăng nhập / Đăng ký – 1440" place the form 120 px below the top of the right column | The frame is 1024 px tall, so on a taller window the form was left hanging at the top with a large gap below it. From now on the form is centred down the column; the frame's padding (96 px) is only its smallest gutter, so a short window still scrolls instead of clipping |
+| Horizontal position | The frames place the 480 px form 140 px right of the photograph, so it sat left of centre in the 820 px paper column | Requested by the team on 16/12/2026: the form is centred across the column as well, at x = 620 + (820 − 480) ÷ 2 = 790. The 48 px padding is again only the smallest gutter |
+| How | — | `.auth-main` is a flex column and the form takes `margin: auto`. Auto margins collapse to zero when there is no free space, so the form is never pushed out of view. The form also takes `width: 100%` under its 480 px cap, because an auto-margined flex item otherwise shrinks to its contents — which made sign-in 257 px wide and registration 480 px, so the two pages did not line up |
+| Below 768 px | Penpot 390 frames | Unchanged: the photograph band (sign-in) or the title bar (registration) stays on top and the form follows it |
+| Penpot | — | The two 1440 frames (page 04) were redrawn against this behaviour on 16/12/2026; the 390 frames are unchanged because the mobile form is full width |
+
+## D-41 Staff and Admin on the public Player screens — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| The gap | PA3 §6.2 describes SCR-03 and SCR-04 for a Guest and a Player only; spec 15 keeps both routes public. What a Staff or an Admin sees there was never written | They keep reading both screens — the catalog and the grid answer a customer at the counter — but they never book online: UC-06 is the Player's, and `POST /bookings` and `POST /bookings/quote` stay `PLAYER`-only |
+| What was wrong | — | A signed-in Staff or Admin was shown "Đăng nhập để xem giá và đặt sân" and "Tiếp tục" called `navigate('/login')`, which `GuestOnly` bounced to their home screen: a silent dead end that lost the selection |
+| SCR-04 for these roles | — | No price and no sign-in prompt. The selection is carried to the front desk instead: for today, "Tạo booking tại quầy" opens SCR-09 with the court, the start and the duration filled in; for another day, "Mở lịch ngày DD/MM" opens SCR-08 on that date (it already takes `?date=`) |
+| Why not today | BR-12, UC-15: a walk-in is for today, starting now or later | SCR-09 cannot hold another day, so the note "Quầy chỉ tạo được booking cho hôm nay" says so and the schedule is offered instead |
+| A value that no longer fits | — | SCR-09 drops a prefilled court, start or duration that is no longer offered (the start has passed, the court changed) and leaves the field to be picked by hand. The customer's name, phone and consent are always typed in at the counter (BR-33) |
+| SCR-03 | — | Unchanged for every role: the cards and "Xem lịch trống" |
+| Navigation | Penpot pages 05 and 06 | The Staff and Admin sidebars do not gain catalog or availability items; the frames stay as drawn. These roles reach the screens by link or by URL |
+
+## D-42 Browser icon and share card — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| The gap | D-35 shipped a favicon and a share image with the look it replaced; D-38 changed the look but not these two files | Both are redrawn from the Penpot design system: the mark is the court icon on the lime tile, exactly the brand mark of the header and the sidebar |
+| `favicon.svg` | — | The brand mark at 32 units: lime `#D4F65B` tile, radius 8, the court glyph in ink, stroke 1.75, inset 4 — the same paths as `icon-paths.ts` `court` |
+| `favicon.ico` | — | 16, 32 and 48 px. The 16 px bitmap is drawn pixel-aligned and keeps only the court outline, the net and the centre line: the five lines of the full glyph merge into a block at that size. An optical size, not a second mark |
+| `apple-touch-icon.png` | — | 180 px, full-bleed lime (iOS masks the corners itself), the glyph at the same proportion |
+| `share.jpg` (og:image) | — | 1200 × 630, built from the landing hero: the photograph under the ink gradient and the 48 px grid, the brand on top, "Sân cầu lông đặt online theo giờ" and the facts of the landing page as a lime chip and two outlined chips. It replaces a scaled screenshot of the landing page, which was unreadable at thumbnail size |
+| Facts in the image | Spec 20: the landing page refreshes its facts from the API | The share card is a file, so its numbers (80.000 VND, 05:00–23:00, 14 ngày) are fixed at the PA4 baseline. It is redrawn when those change |
+| `app.html` | — | The application shell had no description and no Open Graph tags; it now carries the same ones, so a link to any screen previews like the landing page |
+
+## D-43 The landing page is drawn from the Penpot frames, not near them — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| The gap | Module 22 restyled the landing page with the D-38 tokens but kept the D-35 copy and composition, so it read as "the same look, a different page" beside Penpot page 02 | The two frames "Landing – 1440" and "Landing – 390" are now followed as drawn: the same words, the same blocks, the same measurements. The page is 2111 px tall at 1440 px, as the frame is |
+| Hero | D-35: one line "Từ 80.000 VND một giờ…" | The h1 breaks in three lines; the lead drops the price and names the 30-minute step; the main action carries an arrow and the second is a text button |
+| Price card | D-35: coloured band chips, "Giá một giờ", amounts with the unit | "Giá theo giờ, VND" over three rows of band + condition and a large grouped amount. The unit is in the title, so `rate-from` is gone from `FactName` with the sentence that held it, and the three figures are amounts alone (spec 20) |
+| The unit below 640 px | — | The 390 frame has no card title and puts "VND/giờ" beside each figure. The title is kept in the markup and only hidden from sight there (it still labels the section for `aria-labelledby`), and the per-row unit is hidden above that width. Neither size loses the unit |
+| Steps | D-35 copy | The three steps are the frame's: "Chọn ngày và sân", "Chọn giờ bắt đầu và kết thúc", "Xác nhận đặt sân". The heading moves out of the text column into the section, so it can stand above the photograph below 1024 px as the 390 frame draws it |
+| The steps photograph | The 1440 frame drew a 600 × 708 portrait with square corners | The team looked at it on the trial on 16/12/2026 and preferred the rounded square the page had before module 24: the band is back on the five-to-seven columns with a 64 px gutter, so the photograph is a 520 px square at the top of its column with the 20 px radius of the earlier page, and the heading and the steps start at x = 648. The earlier page also held a 448 px floor under the photograph; a floor under a square grows the box wider than its column, and between 1024 and 1148 px it covered the heading and the step numbers, so the square shrinks with the column instead. Penpot was changed to match, in all four landing frames — the band is 845 px instead of 900 and the 1440 frames are 2056 px tall |
+| Figures and the account line | D-35: three stats and two buttons | The three figures sit under a 2 px rule with the caption below each, and the second button becomes the sentence "Cần tài khoản để đặt sân…" with an outlined "Tạo tài khoản" |
+| What the 390 frame leaves out | — | That frame shows no figures and no account line. Both are kept on the small screen: spec 20 requires `min-duration` and `cancel-deadline` on the page, and BR-33 makes the account note worth reading on a phone. The frames are to be extended, not the page cut |
+| The steps band when signed in | Spec 22 §6 removed only the "Tạo tài khoản" button | "Landing – Đã đăng nhập – 1440" ends the band at the figures, and a sentence that reads "Cần tài khoản để đặt sân: họ tên, số điện thoại và email" has nothing to say to someone who is already signed in, so the whole line goes. The signed-in band is 753 px and that frame 1964 px tall; the 390 frames never drew the line |
+| Gutters | — | The page gutter is 64 px from 1280 px up and 16 px below 640 px, both as drawn. The closing band of the 1440 frame used 58 px and the steps' secondary button ended at 1364 px; both were corrected in Penpot to the 64 px grid |
+| Dead rules | §2 zero-stub | `.band*`, `.btn-court` and `.btn-line` had no user left in `index.html` and were removed from `landing.css` |

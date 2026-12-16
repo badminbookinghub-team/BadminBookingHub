@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminApi, type AdminCourt, type Holiday, type PriceList } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { parseDate } from '../../components/DateField';
 import { SelectField, TextField } from '../../components/fields';
@@ -11,14 +12,18 @@ import { vi } from '../../i18n/vi';
 
 const t = vi.admin.prices;
 type Band = 'normal' | 'peak' | 'weekend';
-const BANDS: readonly { key: Band; label: string }[] = [
-  { key: 'normal', label: t.normal },
-  { key: 'peak', label: t.peak },
-  { key: 'weekend', label: t.weekend },
+const BANDS: readonly { key: Band; label: string; short: string }[] = [
+  { key: 'normal', label: t.normal, short: vi.confirm.band.NORMAL },
+  { key: 'peak', label: t.peak, short: vi.confirm.band.PEAK },
+  { key: 'weekend', label: t.weekend, short: vi.confirm.band.WEEKEND },
 ];
 
-/** "90000" → 90000; anything else is sent as typed so the API reports it (UC-20 A1). */
-const asNumber = (text: string): number | string => (/^\d+$/.test(text) ? Number(text) : text);
+/** 80000 → "80.000": rates read with the thousands dot, as on Penpot SCR-11. */
+const grouped = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** "90000" or "90.000" → 90000; anything else is sent as typed so the API reports it (UC-20 A1). */
+const asNumber = (text: string): number | string =>
+  /^\d+$/.test(text) || /^\d{1,3}(\.\d{3})+$/.test(text) ? Number(text.replace(/\./g, '')) : text;
 
 /** SCR-11 Price List & Public Holidays (UC-20, UC-21). */
 export function PricesScreen() {
@@ -66,9 +71,9 @@ export function PricesScreen() {
         if (!active) return;
         setSaved(priceList);
         setRates({
-          normal: String(priceList.normal),
-          peak: String(priceList.peak),
-          weekend: String(priceList.weekend),
+          normal: grouped(priceList.normal),
+          peak: grouped(priceList.peak),
+          weekend: grouped(priceList.weekend),
         });
         setRateErrors({});
       },
@@ -152,14 +157,17 @@ export function PricesScreen() {
   const changes =
     saved === null
       ? []
-      : BANDS.filter((b) => rates[b.key] !== String(saved[b.key])).map((b) => ({
-          ...b,
-          from: formatVnd(saved[b.key]),
-          to: /^\d+$/.test(rates[b.key]) ? formatVnd(Number(rates[b.key])) : rates[b.key],
-        }));
+      : BANDS.filter((b) => asNumber(rates[b.key]) !== saved[b.key]).map((b) => {
+          const to = asNumber(rates[b.key]);
+          return {
+            ...b,
+            from: formatVnd(saved[b.key]),
+            to: typeof to === 'number' ? formatVnd(to) : to,
+          };
+        });
 
   return (
-    <section className="page wide">
+    <section className="page wide prices-page">
       <h1>{t.title}</h1>
       {result !== null && <Banner kind={result.ok ? 'success' : 'error'} title={result.message} />}
       <div className="admin-columns">
@@ -200,7 +208,10 @@ export function PricesScreen() {
               />
             ))}
             {saved !== null && (
-              <p className="muted">{t.peakPeriod(saved.peakStart, saved.peakEnd)}</p>
+              <p className="peak-period">
+                <Icon name="clock" size={18} />
+                {t.peakPeriod(saved.peakStart, saved.peakEnd)}
+              </p>
             )}
             <button type="submit" className="button-primary" disabled={busy || saved === null}>
               {t.savePrices}
@@ -216,19 +227,18 @@ export function PricesScreen() {
             <ul className="holiday-list">
               {holidays.map((h) => (
                 <li key={h.date}>
-                  <span>
-                    <strong>{formatDate(h.date)}</strong>
-                    {h.name !== null && ` – ${h.name}`}
-                  </span>
+                  <strong className="holiday-date">{formatDate(h.date)}</strong>
+                  {h.name !== null && <span className="holiday-name">{h.name}</span>}
                   <button
                     type="button"
-                    className="button-ghost"
+                    className="holiday-remove"
                     aria-label={t.remove(formatDate(h.date))}
                     onClick={() => {
                       setResult(null);
                       setConfirmRemove(h);
                     }}
                   >
+                    <Icon name="trash" size={16} />
                     {t.removeShort}
                   </button>
                 </li>
@@ -236,7 +246,7 @@ export function PricesScreen() {
             </ul>
           )}
           <form
-            className="stack"
+            className="stack holiday-form"
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
@@ -244,24 +254,28 @@ export function PricesScreen() {
               askAdd();
             }}
           >
-            <TextField
-              label={t.holidayDate}
-              inputMode="numeric"
-              placeholder="DD/MM/YYYY"
-              value={newDate}
-              error={dateError}
-              onChange={(e) => {
-                setNewDate(e.target.value);
-              }}
-            />
-            <TextField
-              label={t.holidayName}
-              value={newName}
-              onChange={(e) => {
-                setNewName(e.target.value);
-              }}
-            />
-            <button type="submit" className="button-primary" disabled={busy}>
+            <h3>{t.addHoliday}</h3>
+            <div className="holiday-fields">
+              <TextField
+                label={t.holidayDate}
+                inputMode="numeric"
+                placeholder="DD/MM/YYYY"
+                value={newDate}
+                error={dateError}
+                onChange={(e) => {
+                  setNewDate(e.target.value);
+                }}
+              />
+              <TextField
+                label={t.holidayName}
+                value={newName}
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                }}
+              />
+            </div>
+            <button type="submit" className="button-secondary" disabled={busy}>
+              <Icon name="plus" size={20} />
               {t.addHoliday}
             </button>
           </form>
@@ -270,6 +284,8 @@ export function PricesScreen() {
 
       <ConfirmDialog
         title={t.confirmTitle}
+        subtitle={courts.find((c) => c.id === courtId)?.name}
+        className="rates-dialog"
         open={confirmRates}
         busy={busy}
         onClose={() => {
@@ -278,15 +294,27 @@ export function PricesScreen() {
         onConfirm={() => void saveRates()}
       >
         {changes.length === 0 ? (
-          <p>{t.noChange}</p>
+          <p className="dialog-text">{t.noChange}</p>
         ) : (
-          <ul>
+          <ul className="rate-changes">
             {changes.map((c) => (
-              <li key={c.key}>{t.rateChange(c.label, c.from, c.to)}</li>
+              <li key={c.key}>
+                <span className="visually-hidden">{t.rateChange(c.label, c.from, c.to)}</span>
+                <span className={`band band-${c.key}`} aria-hidden="true">
+                  {c.short}
+                </span>
+                <span className="rate-from" aria-hidden="true">
+                  {c.from}
+                </span>
+                <Icon name="arrowRight" size={24} />
+                <span className="rate-to" aria-hidden="true">
+                  {c.to}
+                </span>
+              </li>
             ))}
           </ul>
         )}
-        <p>{t.pricesEffect}</p>
+        <p className="rates-effect">{t.pricesEffect}</p>
       </ConfirmDialog>
 
       <ConfirmDialog

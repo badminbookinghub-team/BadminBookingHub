@@ -4,14 +4,18 @@ import { ApiError } from '../../api/client';
 import {
   playerApi,
   type BookingRequest,
+  type CatalogCourt,
   type MyBooking,
   type PublicPolicy,
   type Quote,
 } from '../../api/player';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { StatusBadge } from '../../components/StatusBadge';
 import { usePageTitle } from '../../components/usePageTitle';
 import { formatDate, formatDuration, formatVnd, fromMinutes, toMinutes } from '../../i18n/format';
+import { photoOf } from '../../app/courtPhotos';
+import { longDate } from '../../i18n/longDate';
 import { vi } from '../../i18n/vi';
 
 type Problem =
@@ -44,6 +48,8 @@ export function ConfirmScreen() {
   const [changed, setChanged] = useState<{ old: number; current: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [booking, setBooking] = useState<MyBooking | null>(null);
+  // Surface, area and photograph of the court come from the catalog (Penpot SCR-05 ticket).
+  const [facts, setFacts] = useState<{ court: CatalogCourt; index: number } | null>(null);
 
   const onError = (error: unknown) => {
     if (error instanceof ApiError && error.code === 'SLOT_TAKEN') {
@@ -62,6 +68,14 @@ export function ConfirmScreen() {
     playerApi.policy().then(
       ({ policy: p }) => {
         setPolicy(p);
+      },
+      () => undefined,
+    );
+    playerApi.courts().then(
+      ({ courts }) => {
+        const index = courts.findIndex((c) => c.id === request.courtId);
+        const court = courts[index];
+        setFacts(court === undefined ? null : { court, index });
       },
       () => undefined,
     );
@@ -94,26 +108,44 @@ export function ConfirmScreen() {
     const opens = fromMinutes(start - (policy?.checkInOpensBeforeMinutes ?? 15));
     const closes = fromMinutes(start + (policy?.checkInClosesAfterMinutes ?? 25));
     return (
-      <section className="page narrow">
-        <Banner kind="success" title={t.successTitle} />
-        <dl className="details">
-          <dt>{t.code}</dt>
-          <dd>
-            {booking.code} <StatusBadge status={booking.status} />
-          </dd>
-          <dt>{vi.calendar.court}</dt>
-          <dd>{booking.courtName}</dd>
-          <dt>{vi.calendar.date}</dt>
-          <dd>{formatDate(booking.date)}</dd>
-          <dt>{vi.calendar.time}</dt>
-          <dd>
+      <section className="page narrow success-page">
+        <div className="ticket success-ticket">
+          <div className="success-head">
+            <span className="success-disc" aria-hidden="true">
+              <Icon name="check" size={24} />
+            </span>
+            <div>
+              <p className="success-title" role="status">
+                {t.successTitle}
+              </p>
+              <p>
+                {t.code} {booking.code}
+              </p>
+            </div>
+          </div>
+          <p className="ticket-date">{longDate(booking.date)}</p>
+          <p className="ticket-time">
             {booking.startTime}–{booking.endTime}
-          </dd>
-          <dt>{t.total}</dt>
-          <dd>{formatVnd(booking.totalPriceVnd)}</dd>
-        </dl>
-        <p>{t.checkInReminder(opens, closes)}</p>
-        <div className="actions">
+          </p>
+          <p className="ticket-court">
+            {booking.courtName} · {formatDuration(toMinutes(booking.endTime) - start)}
+          </p>
+          <StatusBadge status={booking.status} />
+          <p className="ticket-total">
+            <span>{t.total}</span>
+            <strong>{formatVnd(booking.totalPriceVnd)}</strong>
+          </p>
+          <div className="ticket-note">
+            <Icon name="clock" size={22} />
+            <div>
+              <p>
+                <strong>{t.checkInReminder(opens, closes)}</strong>
+              </p>
+              <p>{t.payAtVenue}</p>
+            </div>
+          </div>
+        </div>
+        <div className="actions stacked">
           <Link className="button-primary" to="/my-bookings">
             {t.goMyBookings}
           </Link>
@@ -129,8 +161,11 @@ export function ConfirmScreen() {
     policy === null ? '6' : String(policy.cancellationDeadlineMinutes / 60).replace('.', ',');
 
   return (
-    <section className="page narrow">
-      <Link to={backTo}>← {t.back}</Link>
+    <section className="page confirm-page">
+      <Link className="back-link" to={backTo}>
+        <Icon name="chevronLeft" size={18} />
+        {t.back}
+      </Link>
       <h1>{t.title}</h1>
       {problem?.kind === 'rule' && (
         <Banner kind="error" title={problem.message}>
@@ -155,62 +190,95 @@ export function ConfirmScreen() {
       )}
       {quote === null && problem === null && <p role="status">{vi.loading}</p>}
       {quote !== null && (
-        <>
-          <h2>{t.info}</h2>
-          <dl className="details">
-            <dt>{vi.calendar.court}</dt>
-            <dd>{quote.courtName}</dd>
-            <dt>{vi.calendar.date}</dt>
-            <dd>{formatDate(quote.date)}</dd>
-            <dt>{vi.calendar.time}</dt>
-            <dd>
+        <div className="confirm-layout">
+          <div className="ticket">
+            <h2 className="visually-hidden">{t.info}</h2>
+            <p className="ticket-date">{longDate(quote.date)}</p>
+            <p className="ticket-time">
               {quote.startTime}–{quote.endTime}
-            </dd>
-            <dt>{vi.calendar.duration}</dt>
-            <dd>{formatDuration(quote.durationMinutes)}</dd>
-          </dl>
-          <h2>{t.price}</h2>
-          <table className="breakdown">
-            <tbody>
+            </p>
+            <div className="ticket-foot">
+              <div>
+                <p className="ticket-court">
+                  <strong>{quote.courtName}</strong>
+                  <span className="ticket-sep" aria-hidden="true">
+                    {' · '}
+                  </span>
+                  <span className="visually-hidden">, </span>
+                  <span>{formatDuration(quote.durationMinutes)}</span>
+                </p>
+                {facts !== null && (
+                  <p className="ticket-meta">
+                    {facts.court.surfaceType} · {facts.court.location}
+                  </p>
+                )}
+              </div>
+              {facts !== null && (
+                <img
+                  className="ticket-photo"
+                  src={`/assets/img/${photoOf(facts.index)}-800.webp`}
+                  alt=""
+                  width={800}
+                  height={530}
+                  decoding="async"
+                />
+              )}
+            </div>
+          </div>
+          <div className="panel price-panel">
+            <h2>{t.price}</h2>
+            <ul className="price-lines">
               {quote.breakdown.map((line) => (
-                <tr key={line.startTime}>
-                  <th scope="row">
-                    {line.startTime}–{line.endTime} · {t.band[line.band]}
-                  </th>
-                  <td>
-                    {line.blocks} × {formatVnd(line.hourlyRateVnd / 2)}
-                  </td>
-                  <td>{formatVnd(line.amountVnd)}</td>
-                </tr>
+                <li key={line.startTime}>
+                  <span className={`band band-${line.band.toLowerCase()}`}>
+                    {t.band[line.band]}
+                  </span>
+                  <span className="line-amount">{formatVnd(line.amountVnd)}</span>
+                  <span className="line-desc">
+                    <span className="line-time">
+                      {line.startTime}–{line.endTime}
+                    </span>
+                    <span className="line-sep"> · </span>
+                    <span className="line-blocks">
+                      {t.perBlock(line.blocks, formatVnd(line.amountVnd / line.blocks))}
+                    </span>
+                  </span>
+                </li>
               ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" colSpan={2}>
-                  {t.total}
-                </th>
-                <td>
-                  <strong>{formatVnd(changed?.current ?? quote.totalPriceVnd)}</strong>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-          <Banner kind="info" title={t.policyTitle}>
-            <ul>
-              <li>{t.priceFixed}</li>
-              <li>{t.cancelRule(deadlineHours)}</li>
-              <li>{t.payAtVenue}</li>
             </ul>
-          </Banner>
-          <button
-            type="button"
-            className="button-primary"
-            disabled={busy}
-            onClick={() => void confirm(changed?.current ?? quote.totalPriceVnd)}
-          >
-            {busy ? t.submitting : changed === null ? t.submit : t.confirmNew}
-          </button>
-        </>
+            <p className="price-total">
+              <span>{t.total}</span>
+              <strong>{formatVnd(changed?.current ?? quote.totalPriceVnd)}</strong>
+            </p>
+            <div className="policy-box">
+              <h3>{t.policyTitle}</h3>
+              <ul>
+                <li>
+                  <Icon name="shield" size={18} />
+                  {t.priceFixed}
+                </li>
+                <li>
+                  <Icon name="clock" size={18} />
+                  {t.cancelRule(deadlineHours)}
+                </li>
+                <li>
+                  <Icon name="receipt" size={18} />
+                  {t.payAtVenue}
+                </li>
+              </ul>
+            </div>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="button-primary"
+                disabled={busy}
+                onClick={() => void confirm(changed?.current ?? quote.totalPriceVnd)}
+              >
+                {busy ? t.submitting : changed === null ? t.submit : t.confirmNew}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

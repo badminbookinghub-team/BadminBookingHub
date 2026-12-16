@@ -37,6 +37,8 @@ const policy: PublicPolicy = {
   slotMinutes: 30,
   checkInOpensBeforeMinutes: 15,
   checkInClosesAfterMinutes: 25,
+  peakStart: '17:00',
+  peakEnd: '21:00',
 };
 
 /** The landing page as Vite builds it from src/web/index.html. */
@@ -64,10 +66,9 @@ describe('courtFacts (S20-2)', () => {
       }),
     ]);
     expect(facts).toEqual({
-      'rate-from': '70.000 VND',
-      'rate-normal': '70.000 VND',
-      'rate-peak': '130.000 VND',
-      'rate-weekend': '110.000 VND',
+      'rate-normal': '70.000',
+      'rate-peak': '130.000',
+      'rate-weekend': '110.000',
       hours: '05:30–22:00',
       'open-time': '05:30',
       'close-time': '22:00',
@@ -132,7 +133,7 @@ describe('applyFacts and refreshLandingFacts (S20-3)', () => {
 
   it('loads the courts and the policy from the public API', async () => {
     document.body.innerHTML =
-      '<b data-fact="rate-from">80.000 VND</b><b data-fact="advance-days">14 ngày</b>';
+      '<b data-fact="rate-normal">80.000</b><b data-fact="advance-days">14 ngày</b>';
     const { calls } = mockFetch({
       'GET /courts': {
         status: 200,
@@ -148,13 +149,13 @@ describe('applyFacts and refreshLandingFacts (S20-3)', () => {
       'GET /booking-policy',
       'GET /courts',
     ]);
-    expect(shown(document, 'rate-from')).toEqual(['60.000 VND']);
+    expect(shown(document, 'rate-normal')).toEqual(['60.000']);
     expect(shown(document, 'advance-days')).toEqual(['21 ngày']);
   });
 
   it('keeps the shipped values of a request that fails and still applies the other one', async () => {
     document.body.innerHTML =
-      '<b data-fact="rate-from">80.000 VND</b><b data-fact="advance-days">14 ngày</b>';
+      '<b data-fact="rate-normal">80.000</b><b data-fact="advance-days">14 ngày</b>';
     mockFetch({
       'GET /courts': { status: 500, body: { error: { code: 'INTERNAL', message: 'x' } } },
       'GET /booking-policy': {
@@ -163,7 +164,7 @@ describe('applyFacts and refreshLandingFacts (S20-3)', () => {
       },
     });
     await refreshLandingFacts(document);
-    expect(shown(document, 'rate-from')).toEqual(['80.000 VND']);
+    expect(shown(document, 'rate-normal')).toEqual(['80.000']);
     expect(shown(document, 'advance-days')).toEqual(['10 ngày']);
   });
 });

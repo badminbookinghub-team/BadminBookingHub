@@ -248,6 +248,7 @@ This file holds project state outside the chat, so work survives context compact
 
 - [~] **18 — Deployment & delivery** (branch `feat/deployment`, spec `specs/18-deployment.md`)
   - Status 14/12/2026: the deliverables are written; trial environment from `main` on DuckDNS (D-34).
+  - 15/12/2026: the AWS resources are Terraform code in `deploy/terraform/` (`base` kept, `trial` started and stopped by `trial-up.sh` / `trial-down.sh`); the deploy job is skipped while the trial is off (D-37, spec 18 §5a).
   - Verified locally:
     - S18-1, S18-2 and S18-3 (self-signed certificate)
     - S18-4 (actionlint)
@@ -292,6 +293,106 @@ This file holds project state outside the chat, so work survives context compact
     - the slots wrapped 3 per row instead of 4;
     - the price breakdown wrapped its amounts.
   - Gate: format, lint, typecheck, unit (326 api + 70 web), integration (187) and build all pass.
+  - Its look is replaced by module 22 (D-38).
+
+- [x] **21 — Trial starting configuration** (branch `feat/trial-config`, spec `specs/21-trial-config.md`)
+  - Requested by the team on 14/12/2026; decisions in D-36 (PA4 accounts and courts in the public trial, accepted risk).
+  - Done:
+    - `src/tools/trial-config/` holds `config.ts` (PA4 2.5-B/C from `seed.ts`, default policy, 4 fixed-date holidays), `plan.ts` (pure, add-only, reports differences), `apply.ts` (Admin API client) and `cli.ts`.
+    - `npm run trial:config -w @bbh/api -- [--dry-run]`.
+  - Tests:
+    - 7 unit tests (S21-1 – S21-4);
+    - 5 integration tests against the HTTP API on a free port with PostgreSQL (S21-5, S21-6).
+  - Gate: format, lint, typecheck, unit (333 api + 70 web), integration (192) and build all pass.
+  - S21-7, 14/12/2026:
+    - `--dry-run` on the trial listed 35 steps and 0 differences; the run applied the 35 steps; a second dry run listed 0 steps.
+    - Checked on the trial:
+      - the catalog lists Sân 01 – 03 at 05:00–23:00 and 80.000 / 120.000 / 120.000;
+      - `player1@example.com` signs in;
+      - 18:00–19:00 on Thursday 17/12 quotes 120.000 (PEAK) and on Saturday 19/12 120.000 (WEEKEND);
+      - the landing page shows "Từ 80.000 VND" and 05:00–23:00.
+
+- [x] **22 — The Penpot design in code** (branch `feat/ui-penpot-redesign`, spec `specs/22-penpot-ui.md`)
+  - Requested by the team on 15/12/2026; decisions in D-38.
+  - Done:
+    - tokens, JetBrains Mono, the 48 px decorative grid and cropped Unsplash photographs, following the Penpot file "UI/UX";
+    - `Icon` (paths in `icon-paths.ts`, shared with the landing page) and `AuthFrame`; app shell, catalog, availability, confirmation, My Bookings, sign-in and registration restyled; the landing page has its own `landing.css`;
+    - the tasteskill kit and the Wikimedia photographs removed; `/credits.html` lists the Unsplash photographers;
+    - the landing page for a signed-in visitor (spec 22 §6): `src/landing/session.ts` reads GET `/auth/me` and shows the account chip and menu.
+  - Alignment, after the team's review of the Penpot file:
+    - sidebar: the mark and the icons share one column (centre 32 px), every label starts at 56 px, and the current-item pill runs from 8 to 240 px, so "Tài khoản người dùng" no longer touches its edge. Fixed in all 17 sidebars in Penpot and in `styles.css`; the brand link had also taken the nav links' padding;
+    - brand name centred on its mark in 26 Penpot logos;
+    - landing steps: the heading is centred on its number. On desktop the number sits on the column edge; on mobile it is centred in its disc, and the text starts on the 64 px grid line;
+    - landing bar: the actions end on the 64 px margin; on mobile, "Đặt sân" spans the column with "Xem danh sách sân" centred below;
+    - admin tables: short cells and row actions stay on one line; "Đổi vai trò" and "Duyệt" use the row-action size.
+  - New Penpot frames: "Landing – Đã đăng nhập – 1440" (menu open) and "– 390".
+  - Tests: 8 web tests (S22-3 – S22-5).
+  - Visual check (S22-1, S22-2): Playwright screenshots of every screen per role at 1440 and 390 against the seeded dev stack, and of the landing page as a guest and signed in; all 4 `<img>` frames use `object-fit: cover`.
+  - Gate: format, lint, typecheck, unit (333 api + 78 web), integration (192) and build all pass.
+  - Every screen against its Penpot frame (spec 22 §6a, D-39), requested by the team on 15/12/2026:
+    - Player: auth, catalog, SCR-04 (peak band from `/booking-policy`, selection bar of one height), SCR-05, SCR-06 (cards, quota, cancel sheet), SCR-07;
+    - Staff: SCR-08 (header tools, court cards, fixed table columns, 768 cards, dialogs), SCR-09 (form and lime price card);
+    - Admin: SCR-10 – SCR-13 with their dialogs; the sidebar groups the Admin items under "Quản trị";
+    - states: 403 / 404 on a half court, empty tickets, skeletons, retry below the banner;
+    - Penpot: the landing closing band redrawn in the four landing frames from the coded footer.
+  - API: GET `/booking-policy` adds `peakStart` / `peakEnd` (spec 15 §1).
+  - Visual check: each screen measured in the browser against its frame (S22-7 – S22-9).
+  - Gate: format, lint, typecheck, unit (333 api + 78 web), integration (192) and build pass. The first integration run failed once at file level in `settings.test.ts`; it passed alone and in two full runs after.
+
+- [x] **23 — Team review fixes** (branch `feat/ui-review-fixes`, decisions D-40 – D-42)
+  - Requested by the team on 16/12/2026 after reviewing the trial.
+  - D-40: SCR-01 and SCR-02 — the form is centred down its column instead of hanging 120 px from the top
+    (`.auth-main` is a flex column, the form takes `margin-block: auto`).
+  - D-41: SCR-03 and SCR-04 for Staff and Admin — they read both screens but never book online. The
+    sign-in prompt and the silent bounce to `/login` are gone; the selection goes to the front desk:
+    today → SCR-09 prefilled with `?court=&start=&minutes=`, another day → SCR-08 on that date.
+  - D-42: the browser icon and the share card are redrawn from the Penpot brand mark
+    (`favicon.svg`, `favicon.ico` 16/32/48, `apple-touch-icon.png`, `share.jpg` 1200 × 630);
+    `app.html` gains the description and Open Graph tags it never had.
+  - Tests: web S15-10 (both roles on SCR-04) and S16-9 (the walk-in prefill, a stale start dropped).
+  - Checked in a browser against the seeded dev stack: Admin 15:00–17:30 today → the walk-in form
+    arrives with Sân 01 / 15:00 / 2 giờ 30 phút; Staff on 20/12 → `/front-desk?date=2026-12-20`.
+  - Penpot (file "UI/UX"), done in the same pass:
+    - page 04: "SCR-02 – Đăng nhập – 1440" and "SCR-01 – Đăng ký – 1440" — the title and the form
+      moved down the right column so they are centred (gap 269/268 and 172/171), matching the code;
+    - page 05: new frame "SCR-04 – Thanh chọn (Nhân viên, Quản trị) – 1440" with the two bars of
+      D-41 (today → SCR-09 prefilled, another day → SCR-08 on that date);
+    - page 01: new board "Brand mark & app icon (D-42)" with favicon.svg, the 16 px ICO variant and
+      apple-touch-icon, and what share.jpg holds.
+  - The 390 frames are unchanged: D-40 only moves the desktop column.
+
+- [x] **24 — The landing page and the auth form against the Penpot frames** (branch `feat/ui-penpot-landing`, decisions D-40 addendum, D-43)
+  - Requested by the team on 16/12/2026: the form was still left of centre in its column, and the
+    landing page still read as the D-35 page in the new colours.
+  - D-40 addendum: `.auth-main > .auth-form` takes `width: 100%` under its 480 px cap and `margin: auto`,
+    so sign-in and registration are both 480 px wide and centred at x = 790 in the 820 px column.
+    Measured at 1440 × 900: gutters 170 / 170 on both routes.
+  - D-43: `index.html` and `landing.css` follow "Landing – 1440" and "Landing – 390" — hero copy and
+    three-line h1, the "Giá theo giờ, VND" card, the frame's three steps, the heading above the
+    photograph below 1024 px, the figures under a rule, the "Cần tài khoản…" line.
+    `rate-from` is gone from `FactName`; `.band*`, `.btn-court` and `.btn-line` are gone from `landing.css`.
+  - The steps photograph: the team preferred the rounded square of the earlier page to the 708 px
+    portrait of the frame, so the band is back on its five-to-seven columns with a 64 px gutter and
+    the photograph is 520 × 520 with a 20 px radius at the top of its column, with the heading and
+    the steps from x = 648. All four landing frames in Penpot were changed to match (band 845 px,
+    the 1440 frames 2056 px tall). The earlier page's 448 px floor under the photograph is not
+    back: under `aspect-ratio: 1` a floor widens the box past its column, and between 1024 and
+    1148 px it covered the heading and the step numbers.
+  - Measured against the frames with Playwright at 1440 × 900: every block within 2 px
+    (hero 0/860, h1 64/251, lead 64/599, card 1010/452/366/344, photo 64/956/520/520, steps h2 648/956,
+    closing 0/1705/1440/351) and the page 2056 px tall, as the frame is. Re-measured at 1280, 1152,
+    1100 and 1024: the photograph shrinks with its column (453, 405, 386, 357) and clears the text
+    column at every width.
+    At 390: h1 16/250/358/135, lead 16/438, actions 516 and 580, the dark band 640 px, the card 16/672/358,
+    no horizontal overflow on the landing page, `/login` or `/register`.
+  - Penpot (file "UI/UX"), in the same pass: page 04 — the two 1440 auth frames moved to x = 790;
+    page 02 — the closing band's gutter corrected from 58 to 64 px (its right edge and the footer
+    links with it) and the steps' secondary button moved to end at 1376 px.
+  - For a signed-in visitor the whole "Cần tài khoản để đặt sân…" line leaves the steps band, not
+    only its button, as "Landing – Đã đăng nhập – 1440" draws it. That frame was 845/2056 like the
+    guest one and is now 753/1964; its decorative grid was re-cut rather than scaled with the band.
+  - Gate: format, lint, typecheck, api unit (333) and web unit (82) all pass. The API integration
+    suite was not re-run: nothing outside `src/web` and the docs changed, and CI runs it on the push.
 
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.

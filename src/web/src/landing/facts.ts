@@ -9,7 +9,6 @@ import { formatDuration, formatVnd, fromMinutes, toMinutes } from '../i18n/forma
 
 /** The `data-fact` names the landing page marks; each maps to the text it shows. */
 export type FactName =
-  | 'rate-from'
   | 'rate-normal'
   | 'rate-peak'
   | 'rate-weekend'
@@ -24,6 +23,9 @@ export type LandingFacts = Partial<Record<FactName, string>>;
 
 const lowest = (values: readonly number[]): number => Math.min(...values);
 
+/** 80000 → "80.000": `formatVnd` without the unit. */
+const amount = (value: number): string => formatVnd(value).replace(' VND', '');
+
 /** Facts from the Active courts: the lowest rate of each band and the widest opening hours. */
 export function courtFacts(courts: readonly CatalogCourt[]): LandingFacts {
   if (courts.length === 0) return {};
@@ -33,10 +35,12 @@ export function courtFacts(courts: readonly CatalogCourt[]): LandingFacts {
   const open = fromMinutes(lowest(courts.map((c) => toMinutes(c.openTime))));
   const close = fromMinutes(Math.max(...courts.map((c) => toMinutes(c.closeTime))));
   return {
-    'rate-from': formatVnd(lowest([normal, peak, weekend])),
-    'rate-normal': formatVnd(normal),
-    'rate-peak': formatVnd(peak),
-    'rate-weekend': formatVnd(weekend),
+    // D-43: the rate card of the Penpot frame carries the unit in its title ("Giá theo giờ, VND"),
+    // so the three figures under it are grouped amounts without it. The frame shows no "from" price,
+    // so `rate-from` is gone with the sentence that held it.
+    'rate-normal': amount(normal),
+    'rate-peak': amount(peak),
+    'rate-weekend': amount(weekend),
     hours: `${open}–${close}`,
     'open-time': open,
     'close-time': close,
