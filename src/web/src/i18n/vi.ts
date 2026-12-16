@@ -168,6 +168,137 @@ export const vi = {
     sent: 'Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu.', // D-30 (proposed)
     error: 'Không thể gửi yêu cầu lúc này, vui lòng thử lại sau',
   },
+  schedule: {
+    title: 'Lịch trong ngày',
+    date: 'Ngày',
+    courtStatus: 'Tình trạng sân hiện tại',
+    inUse: 'Đang sử dụng', // AC-07.1
+    free: 'Trống', // AC-07.1 (D-31)
+    court: 'Sân',
+    time: 'Giờ',
+    customer: 'Khách hàng',
+    phone: 'Số điện thoại',
+    status: 'Trạng thái',
+    actions: 'Thao tác',
+    walkInTag: 'Tại quầy', // D-31 (proposed)
+    checkIn: 'Check-in',
+    noShow: 'Đánh dấu vắng mặt',
+    cancel: 'Hủy đặt sân',
+    checkedIn: 'Check-in thành công', // AC-07.2
+    markedNoShow: 'Đã đánh dấu vắng mặt', // D-31 (proposed)
+    cancelled: 'Đã hủy đặt sân', // D-31 (proposed)
+    walkInCreated: 'Đã tạo booking tại quầy', // D-31 (proposed)
+    newWalkIn: 'Tạo booking tại quầy',
+    empty: 'Không có lịch đặt nào trong ngày này', // D-31 (proposed)
+    loadError: 'Không thể tải lịch trong ngày lúc này', // D-31 (proposed)
+    retry: 'Thử lại',
+    cancelTitle: 'Hủy đặt sân thay khách',
+    reason: 'Lý do hủy',
+    reasonCustomer: 'Khách hàng yêu cầu', // AC-07.8
+    reasonVenue: 'Sân đóng cửa / Sự cố sân', // AC-07.11
+    reasonRequired: 'Vui lòng chọn lý do hủy', // D-27
+    confirmCancel: 'Xác nhận hủy',
+    price: 'Giá',
+  },
+  walkIn: {
+    title: 'Tạo booking tại quầy',
+    date: 'Ngày đặt sân',
+    today: (date: string) => `Hôm nay, ${date}`,
+    court: 'Sân',
+    start: 'Giờ bắt đầu',
+    duration: 'Thời lượng',
+    choose: 'Chọn…',
+    fullName: 'Họ và tên khách hàng',
+    phone: 'Số điện thoại khách hàng',
+    consent:
+      'Khách hàng đã đồng ý cho BadminBookingHub dùng họ tên và số điện thoại để quản lý đặt sân, theo Chính sách dữ liệu cá nhân.', // D-31 (proposed)
+    priceTitle: 'Thông tin giá',
+    total: 'Tổng cộng',
+    noDeposit: 'Booking tại quầy không cần đặt cọc.',
+    preview: 'Xem giá',
+    previewing: 'Đang tính giá…',
+    submit: 'Tạo booking tại quầy',
+    submitting: 'Đang tạo…',
+    back: 'Quay lại',
+    noStart: 'Không còn giờ bắt đầu nào trong hôm nay cho sân này',
+  },
+  date: {
+    previous: 'Ngày trước',
+    next: 'Ngày sau',
+    today: 'Hôm nay',
+    invalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 wording
+  },
+  admin: {
+    back: 'Quay lại',
+    save: 'Lưu',
+    confirm: 'Xác nhận',
+    actions: 'Thao tác',
+    numberRequired: 'Vui lòng nhập một số', // D-21
+    courts: {
+      title: 'Quản lý sân',
+      note: 'Sân mới hoạt động ngay với giờ mở cửa 05:00–23:00 và bảng giá mặc định. Sửa thông tin sân không thay đổi các lịch đặt đã có.',
+      add: '+ Thêm sân',
+      addTitle: 'Thêm sân',
+      editTitle: 'Sửa thông tin sân',
+      name: 'Tên sân',
+      location: 'Vị trí',
+      capacity: 'Sức chứa',
+      surface: 'Mặt sân',
+      hours: 'Giờ mở cửa',
+      status: 'Trạng thái',
+      active: 'Đang hoạt động',
+      inactive: 'Ngừng hoạt động',
+      edit: 'Sửa',
+      changeHours: 'Giờ mở cửa',
+      deactivate: 'Ngừng hoạt động',
+      activate: 'Kích hoạt',
+      saved: 'Đã lưu thông tin sân',
+      hoursTitle: 'Đổi giờ mở cửa',
+      open: 'Giờ mở cửa',
+      close: 'Giờ đóng cửa',
+      preview: 'Xem trước',
+      kept: 'Các lịch đặt sau nằm ngoài giờ mới và vẫn được giữ:',
+      noneAffected: 'Không có lịch đặt nào bị ảnh hưởng.',
+      hoursEffect: 'Giờ mới chỉ áp dụng cho các lịch đặt tạo sau khi lưu.',
+      hoursSaved: 'Đã cập nhật giờ mở cửa',
+      deactivateTitle: 'Ngừng hoạt động sân',
+      deactivateText: 'Sân sẽ không còn hiển thị trong danh sách sân và lịch trống.',
+      deactivated: 'Đã ngừng hoạt động sân',
+      activateTitle: 'Kích hoạt sân',
+      activateText: 'Sân sẽ xuất hiện lại trong danh sách sân và lịch trống với thông tin đã lưu.',
+      activated: 'Đã kích hoạt sân',
+    },
+    prices: {
+      title: 'Bảng giá & ngày lễ',
+      court: 'Sân',
+      priceList: 'Bảng giá',
+      normal: 'Thường (VND/giờ)',
+      peak: 'Cao điểm (VND/giờ)',
+      weekend: 'Cuối tuần, lễ (VND/giờ)',
+      peakPeriod: (from: string, to: string) => `Khung cao điểm: ${from}–${to} (chỉ để tham khảo)`,
+      savePrices: 'Lưu bảng giá',
+      confirmTitle: 'Xác nhận bảng giá mới',
+      rateChange: (band: string, from: string, to: string) => `${band}: ${from} → ${to}`,
+      noChange: 'Không có mức giá nào thay đổi.',
+      pricesEffect:
+        'Giá mới chỉ áp dụng cho lịch đặt tạo sau khi lưu; lịch đặt đã có giữ nguyên giá.',
+      pricesSaved: 'Đã cập nhật bảng giá',
+      holidays: 'Danh sách ngày lễ',
+      holidayDate: 'Ngày lễ',
+      holidayName: 'Tên ngày lễ (không bắt buộc)',
+      addHoliday: 'Thêm ngày lễ',
+      addEffect:
+        'Lịch đặt vào ngày này tạo sau khi lưu sẽ tính giá Cuối tuần, lễ; lịch đặt đã có giữ nguyên giá.',
+      removeTitle: 'Xóa ngày lễ',
+      removeEffect:
+        'Lịch đặt vào ngày này tạo sau khi xóa sẽ tính theo giá ngày thường hoặc cuối tuần; lịch đặt đã có giữ nguyên giá.',
+      removeShort: 'Xóa',
+      remove: (date: string) => `Xóa ngày lễ ${date}`,
+      added: 'Đã thêm ngày lễ',
+      removed: 'Đã xóa ngày lễ',
+      noHolidays: 'Chưa có ngày lễ nào.',
+    },
+  },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
     home: 'Về trang chính',
