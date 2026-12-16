@@ -1,41 +1,62 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import type { Role } from '../api/auth';
+import { initials } from '../app/initials';
 import { useSession } from '../app/session';
 import { vi } from '../i18n/vi';
+import { Icon, type IconName } from './Icon';
 
 interface NavItem {
   readonly to: string;
   readonly label: string;
+  readonly icon: IconName;
 }
 
 const PLAYER_NAV: readonly NavItem[] = [
-  { to: '/courts', label: vi.nav.courts },
-  { to: '/availability', label: vi.nav.availability },
-  { to: '/my-bookings', label: vi.nav.myBookings },
-  { to: '/account', label: vi.nav.account },
+  { to: '/courts', label: vi.nav.courts, icon: 'list' },
+  { to: '/availability', label: vi.nav.availability, icon: 'calendar' },
+  { to: '/my-bookings', label: vi.nav.myBookings, icon: 'receipt' },
+  { to: '/account', label: vi.nav.account, icon: 'user' },
 ];
 
 const GUEST_NAV: readonly NavItem[] = [
-  { to: '/courts', label: vi.nav.courts },
-  { to: '/availability', label: vi.nav.availability },
-  { to: '/login', label: vi.nav.login },
-  { to: '/register', label: vi.nav.register },
+  { to: '/courts', label: vi.nav.courts, icon: 'list' },
+  { to: '/availability', label: vi.nav.availability, icon: 'calendar' },
+  { to: '/login', label: vi.nav.login, icon: 'user' },
+  { to: '/register', label: vi.nav.register, icon: 'check' },
 ];
 
 const STAFF_NAV: readonly NavItem[] = [
-  { to: '/front-desk', label: vi.nav.schedule },
-  { to: '/front-desk/walk-in', label: vi.nav.walkIn },
+  { to: '/front-desk', label: vi.nav.schedule, icon: 'calendar' },
+  { to: '/front-desk/walk-in', label: vi.nav.walkIn, icon: 'walk' },
 ];
 
 /** The Admin sidebar also opens SCR-08 and SCR-09 (PA3 §6.1 note). */
 const ADMIN_NAV: readonly NavItem[] = [
-  { to: '/admin/courts', label: vi.nav.courtAdmin },
-  { to: '/admin/prices', label: vi.nav.prices },
-  { to: '/admin/users', label: vi.nav.users },
-  { to: '/admin/policies', label: vi.nav.policies },
+  { to: '/admin/courts', label: vi.nav.courtAdmin, icon: 'court' },
+  { to: '/admin/prices', label: vi.nav.prices, icon: 'tag' },
+  { to: '/admin/users', label: vi.nav.users, icon: 'users' },
+  { to: '/admin/policies', label: vi.nav.policies, icon: 'sliders' },
   ...STAFF_NAV,
 ];
+
+const ROLE_LABEL: Readonly<Record<Role, string>> = {
+  PLAYER: 'Người chơi',
+  STAFF: 'Nhân viên',
+  ADMIN: 'Quản trị viên',
+};
+
+/** The brand: the lime court mark and the name; it goes back to the landing page (a full page load). */
+function Brand() {
+  return (
+    <a className="brand" href="/">
+      <span className="brand-mark">
+        <Icon name="court" size={18} />
+      </span>
+      {vi.appName}
+    </a>
+  );
+}
 
 const isBackOffice = (role: Role | undefined): boolean => role === 'STAFF' || role === 'ADMIN';
 
@@ -64,9 +85,7 @@ export function AppLayout() {
       <div className={`layout-backoffice${menuOpen ? ' menu-open' : ''}`}>
         {skip}
         <header className="backoffice-header">
-          <a className="brand" href="/">
-            {vi.appName}
-          </a>
+          <Brand />
           <button
             type="button"
             className="menu-button"
@@ -76,28 +95,42 @@ export function AppLayout() {
               setMenuOpen((open) => !open);
             }}
           >
+            <Icon name={menuOpen ? 'x' : 'menu'} />
             {menuOpen ? vi.nav.closeMenu : vi.nav.openMenu}
           </button>
         </header>
         <nav id="sidebar" className="sidebar" aria-label={vi.nav.mainMenu}>
-          <ul>
-            {items.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end
-                  onClick={() => {
-                    setMenuOpen(false);
-                  }}
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="button-secondary" onClick={onLogout}>
-            {vi.nav.logout}
-          </button>
+          <div className="sidebar-top">
+            <Brand />
+            <ul>
+              {items.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end
+                    onClick={() => {
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <Icon name={item.icon} />
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="sidebar-user">
+            {role !== undefined && (
+              <p>
+                <strong>{user?.fullName ?? user?.email}</strong>
+                <span>{ROLE_LABEL[role]}</span>
+              </p>
+            )}
+            <button type="button" className="button-ghost" onClick={onLogout}>
+              <Icon name="logout" />
+              {vi.nav.logout}
+            </button>
+          </div>
         </nav>
         <main id="main" tabIndex={-1}>
           <Outlet />
@@ -111,18 +144,27 @@ export function AppLayout() {
     <div className="layout-public">
       {skip}
       <header className="public-header">
-        <a className="brand" href="/">
-          {vi.appName}
-        </a>
+        <Brand />
         <nav className="top-nav" aria-label={vi.nav.mainMenu}>
           <ul>
             {items.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to}>{item.label}</NavLink>
+                <NavLink to={item.to}>
+                  <Icon name={item.icon} />
+                  <span>{item.label}</span>
+                </NavLink>
               </li>
             ))}
           </ul>
         </nav>
+        {role === 'PLAYER' && (
+          <p className="user-chip">
+            <span className="avatar" aria-hidden="true">
+              {initials(user?.fullName ?? null)}
+            </span>
+            {user?.fullName ?? user?.email}
+          </p>
+        )}
       </header>
       <main id="main" tabIndex={-1}>
         <Outlet />
