@@ -1,0 +1,71 @@
+name: Defect (from testing)
+description: A defect found while executing a test case, tracked for the PA5 defect log.
+title: '[Defect] '
+labels: [defect]
+body:
+  - type: input
+    id: testcase
+    attributes:
+      label: Test case ID
+      description: The test case that uncovered it.
+      placeholder: TC-09-04
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement under test
+      placeholder: 'FR-31 / BR-31 / AC-09.2'
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Execution steps and data
+      description: Exactly what was run, with the input values used.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected per the specification
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - S1 — Blocker
+        - S2 — Major
+        - S3 — Minor
+        - S4 — Cosmetic
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Where the defect appears to live
+      options:
+        - domain
+        - application
+        - adapters/http
+        - adapters/pg
+        - web
+        - documentation or specification
+        - not yet known
+    validations:
+      required: true
+  - type: input
+    id: found_by
+    attributes:
+      label: Found by
+      placeholder: '@tu-huynhh'
+    validations:
+      required: true

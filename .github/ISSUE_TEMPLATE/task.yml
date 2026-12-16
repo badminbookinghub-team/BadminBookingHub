@@ -1,0 +1,72 @@
+name: Task
+description: A planned unit of work with an owner, a reviewer and a deadline.
+title: '[Task] '
+labels: [task]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Module
+      description: The PROGRESS.md module or feature key this task belongs to.
+      placeholder: '09 booking / F03-BE'
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What must exist when this task is done, in one paragraph.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source documents
+      description: The waterfall documents this task is derived from. No work is invented outside them.
+      placeholder: |
+        - PA3 §3.5 Architecture
+        - SRS FR-31, BR-31
+        - Micro-spec: docs/engineering/specs/09-booking.md
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Numbered, each one verifiable by a test.
+      placeholder: |
+        1. AC-09.1 — ...
+        2. AC-09.2 — ...
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      placeholder: '@WonDeBuk'
+    validations:
+      required: true
+  - type: input
+    id: reviewer
+    attributes:
+      label: Reviewer
+      description: Must not be the owner.
+      placeholder: '@LeTrHieu06'
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: Due date
+      placeholder: 2026-12-15
+    validations:
+      required: true
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done
+      options:
+        - label: Micro-spec written before the code
+        - label: Tests derived from the acceptance criteria
+        - label: Full quality gate green, no regressions
+        - label: PROGRESS.md updated
