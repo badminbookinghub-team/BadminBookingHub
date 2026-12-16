@@ -4,6 +4,10 @@ import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { NotFoundScreen } from '../screens/common/NotFoundScreen';
 import { AccountScreen } from '../screens/player/AccountScreen';
+import { AvailabilityScreen } from '../screens/player/AvailabilityScreen';
+import { CatalogScreen } from '../screens/player/CatalogScreen';
+import { ConfirmScreen } from '../screens/player/ConfirmScreen';
+import { MyBookingsScreen } from '../screens/player/MyBookingsScreen';
 import { GuestOnly, HomeRedirect, RequireRole } from './guards';
 
 const player = ['PLAYER'] as const;
@@ -28,6 +32,24 @@ export function AppRoutes() {
             <GuestOnly>
               <RegisterScreen />
             </GuestOnly>
+          }
+        />
+        <Route path="courts" element={<CatalogScreen />} />
+        <Route path="availability" element={<AvailabilityScreen />} />
+        <Route
+          path="book"
+          element={
+            <RequireRole roles={player}>
+              <ConfirmScreen />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="my-bookings"
+          element={
+            <RequireRole roles={player}>
+              <MyBookingsScreen />
+            </RequireRole>
           }
         />
         <Route
