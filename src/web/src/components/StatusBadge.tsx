@@ -17,7 +17,7 @@ const ICON: Readonly<Record<BookingStatus, IconName>> = {
 export function StatusBadge({ status }: { readonly status: BookingStatus }) {
   return (
     <span className={`badge badge-${status.toLowerCase()}`}>
-      <Icon name={ICON[status]} size={14} />
+      <Icon name={ICON[status]} size={16} />
       {vi.status[status]}
     </span>
   );

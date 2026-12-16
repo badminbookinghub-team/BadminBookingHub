@@ -5,6 +5,8 @@ import { playerApi } from '../../api/player';
 import { useSession } from '../../app/session';
 import { Banner } from '../../components/Banner';
 import { Dialog } from '../../components/Dialog';
+import { Icon } from '../../components/Icon';
+import { initials } from '../../app/initials';
 import { usePageTitle } from '../../components/usePageTitle';
 import { vi } from '../../i18n/vi';
 
@@ -35,40 +37,63 @@ export function AccountScreen() {
   };
 
   return (
-    <section className="page narrow">
+    <section className="page account-page">
       <h1>{t.title}</h1>
       {result !== null && <Banner kind={result.ok ? 'success' : 'error'} title={result.message} />}
-      <h2>{t.info}</h2>
-      <dl className="details">
-        <dt>{t.fullName}</dt>
-        <dd>{user?.fullName}</dd>
-        <dt>{t.phone}</dt>
-        <dd>{user?.phone}</dd>
-        <dt>{t.email}</dt>
-        <dd>{user?.email}</dd>
-      </dl>
-      <div className="actions">
-        <button
-          type="button"
-          className="button-secondary"
-          onClick={() => {
-            setResult(null);
-            setOpen(true);
-          }}
-        >
-          {t.deleteRequest}
-        </button>
-        <button
-          type="button"
-          className="button-primary"
-          onClick={() => {
-            void logout().finally(() => {
-              void navigate('/login');
-            });
-          }}
-        >
-          {vi.nav.logout}
-        </button>
+      <div className="account-layout">
+        <div className="profile-card">
+          <h2 className="visually-hidden">{t.info}</h2>
+          <div className="profile-head">
+            <span className="profile-avatar" aria-hidden="true">
+              {initials(user?.fullName ?? null)}
+            </span>
+            <div>
+              <p className="profile-name">
+                <span className="visually-hidden">{t.fullName}: </span>
+                {user?.fullName}
+              </p>
+              {user !== undefined && user !== null && (
+                <p className="profile-role">{vi.admin.users.roles[user.role]}</p>
+              )}
+            </div>
+          </div>
+          <dl className="profile-facts">
+            <div>
+              <dt>{t.phone}</dt>
+              <dd>{user?.phone}</dd>
+            </div>
+            <div>
+              <dt>{t.email}</dt>
+              <dd>{user?.email}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="account-actions">
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => {
+              void logout().finally(() => {
+                void navigate('/login');
+              });
+            }}
+          >
+            <Icon name="logout" />
+            {vi.nav.logout}
+          </button>
+          <h2 className="account-subhead">{t.personalData}</h2>
+          <button
+            type="button"
+            className="button-ghost delete-request"
+            onClick={() => {
+              setResult(null);
+              setOpen(true);
+            }}
+          >
+            <Icon name="trash" />
+            {t.deleteRequest}
+          </button>
+        </div>
       </div>
       <Dialog
         title={t.dialogTitle}
@@ -77,7 +102,7 @@ export function AccountScreen() {
           setOpen(false);
         }}
       >
-        <p>{t.dialogText}</p>
+        <p className="dialog-text">{t.dialogText}</p>
         <div className="dialog-actions">
           <button
             type="button"

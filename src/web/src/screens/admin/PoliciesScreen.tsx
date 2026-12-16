@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client';
 import { Banner } from '../../components/Banner';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { focusFirstInvalid, TextField } from '../../components/fields';
+import { Icon, type IconName } from '../../components/Icon';
 import { usePageTitle } from '../../components/usePageTitle';
 import { vi } from '../../i18n/vi';
 
@@ -18,10 +19,10 @@ const parse = (text: string): number | null => {
   return text.trim() === '' || Number.isNaN(n) ? null : n;
 };
 
-const FIELDS: readonly { key: Key; label: string }[] = [
-  { key: 'advanceWindowDays', label: t.advance },
-  { key: 'quotaMinutes', label: t.quota },
-  { key: 'cancellationDeadlineMinutes', label: t.deadline },
+const FIELDS: readonly { key: Key; label: string; icon: IconName }[] = [
+  { key: 'advanceWindowDays', label: t.advance, icon: 'calendar' },
+  { key: 'quotaMinutes', label: t.quota, icon: 'clock' },
+  { key: 'cancellationDeadlineMinutes', label: t.deadline, icon: 'xCircle' },
 ];
 
 const display = (s: PolicySettings): Values => ({
@@ -58,7 +59,7 @@ export function PoliciesScreen() {
 
   if (current === null || values === null) {
     return (
-      <section className="page narrow">
+      <section className="page wide policies-page">
         <h1>{t.title}</h1>
         {result !== null ? (
           <Banner kind="error" title={result.message} />
@@ -112,11 +113,11 @@ export function PoliciesScreen() {
   const shown = display(current);
 
   return (
-    <section className="page narrow">
+    <section className="page wide policies-page">
       <h1>{t.title}</h1>
       {result !== null && <Banner kind={result.ok ? 'success' : 'error'} title={result.message} />}
       <form
-        className="stack policies"
+        className="panel policies"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -124,16 +125,18 @@ export function PoliciesScreen() {
         }}
       >
         {FIELDS.map((f) => (
-          <TextField
-            key={f.key}
-            label={f.label}
-            inputMode="decimal"
-            value={values[f.key]}
-            error={errors[f.key]}
-            onChange={(e) => {
-              setValues({ ...values, [f.key]: e.target.value });
-            }}
-          />
+          <div key={f.key} className="policy-row">
+            <Icon name={f.icon} size={24} />
+            <TextField
+              label={f.label}
+              inputMode="decimal"
+              value={values[f.key]}
+              error={errors[f.key]}
+              onChange={(e) => {
+                setValues({ ...values, [f.key]: e.target.value });
+              }}
+            />
+          </div>
         ))}
         <button type="submit" className="button-primary" disabled={busy}>
           {vi.admin.save}
@@ -141,6 +144,7 @@ export function PoliciesScreen() {
       </form>
       <ConfirmDialog
         title={t.confirmTitle}
+        className="policies-dialog"
         open={confirming}
         busy={busy}
         onClose={() => {
@@ -160,13 +164,15 @@ export function PoliciesScreen() {
             {FIELDS.map((f) => (
               <tr key={f.key} className={shown[f.key] === values[f.key].trim() ? '' : 'changed'}>
                 <th scope="row">{f.label}</th>
-                <td>{shown[f.key]}</td>
+                <td>
+                  {shown[f.key] === values[f.key].trim() ? shown[f.key] : <del>{shown[f.key]}</del>}
+                </td>
                 <td>{values[f.key].trim()}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p>{t.effect}</p>
+        <p className="dialog-text">{t.effect}</p>
       </ConfirmDialog>
     </section>
   );

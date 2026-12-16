@@ -6,13 +6,21 @@ import { Icon } from '../../components/Icon';
 import { usePageTitle } from '../../components/usePageTitle';
 import { formatVnd } from '../../i18n/format';
 import { vi } from '../../i18n/vi';
+import { photoOf } from '../../app/courtPhotos';
 
-/**
- * Stand-in photographs of the Penpot court cards (spec 22 §5): illustrations, not photographs of
- * these courts, so they carry no alternative text. Courts take them in catalog order.
- */
-const PHOTOS = ['court-hall-blue', 'court-four-players', 'shuttle-net'] as const;
-const photoOf = (index: number): string => PHOTOS[index % PHOTOS.length] ?? PHOTOS[0];
+/** "80.000" large and "VND/giờ" small (Penpot court card); read together as "80.000 VND/giờ". */
+function Rate({ amount }: { readonly amount: number }) {
+  const [figure, currency] = formatVnd(amount).split(' ');
+  return (
+    <>
+      <strong>{figure}</strong>{' '}
+      <span className="rate-unit">
+        {currency}
+        {vi.catalog.perHour}
+      </span>
+    </>
+  );
+}
 
 type State =
   | { readonly kind: 'loading' }
@@ -44,15 +52,16 @@ export function CatalogScreen() {
   };
 
   return (
-    <section className="page">
+    <section className="page catalog">
       <h1>{t.title}</h1>
       {state.kind === 'loading' && <p role="status">{vi.loading}</p>}
       {state.kind === 'error' && (
-        <Banner kind="error" title={t.loadError}>
-          <button type="button" className="button-secondary" onClick={retry}>
+        <>
+          <Banner kind="error" title={t.loadError} />
+          <button type="button" className="button-secondary retry-button" onClick={retry}>
             {t.retry}
           </button>
-        </Banner>
+        </>
       )}
       {state.kind === 'ready' && state.courts.length === 0 && <p>{t.empty}</p>}
       {state.kind === 'ready' && state.courts.length > 0 && (
@@ -60,7 +69,7 @@ export function CatalogScreen() {
           <p className="page-meta">
             <strong>{t.count(state.courts.length)}</strong>
             <span>
-              <Icon name="info" size={18} />
+              <Icon name="info" size={20} />
               {t.priceNote}
             </span>
           </p>
@@ -83,20 +92,23 @@ export function CatalogScreen() {
                   <dl className="facts">
                     <dt className="visually-hidden">{t.location}</dt>
                     <dd>
-                      <Icon name="pin" size={18} />
+                      <Icon name="pin" />
                       {court.location}
                     </dd>
                     <dt className="visually-hidden">{t.capacityLabel}</dt>
                     <dd>
-                      <Icon name="users" size={18} />
+                      <Icon name="users" />
                       {t.capacity(court.capacity)}
                     </dd>
                     <dt className="visually-hidden">{t.hours}</dt>
                     <dd>
-                      <Icon name="clock" size={18} />
+                      <Icon name="clock" />
                       {court.openTime} – {court.closeTime}
                     </dd>
                   </dl>
+                  <p className="rates-title" aria-hidden="true">
+                    {t.priceTitle}
+                  </p>
                   <table className="rates">
                     <tbody>
                       <tr>
@@ -104,8 +116,7 @@ export function CatalogScreen() {
                           <span className="band band-normal">{t.normal}</span>
                         </th>
                         <td>
-                          {formatVnd(court.rates.normal)}
-                          {t.perHour}
+                          <Rate amount={court.rates.normal} />
                         </td>
                       </tr>
                       <tr>
@@ -113,8 +124,7 @@ export function CatalogScreen() {
                           <span className="band band-peak">{t.peak}</span>
                         </th>
                         <td>
-                          {formatVnd(court.rates.peak)}
-                          {t.perHour}
+                          <Rate amount={court.rates.peak} />
                         </td>
                       </tr>
                       <tr>
@@ -122,8 +132,7 @@ export function CatalogScreen() {
                           <span className="band band-weekend">{t.weekend}</span>
                         </th>
                         <td>
-                          {formatVnd(court.rates.weekend)}
-                          {t.perHour}
+                          <Rate amount={court.rates.weekend} />
                         </td>
                       </tr>
                     </tbody>
@@ -134,7 +143,7 @@ export function CatalogScreen() {
                     aria-label={`${t.viewAvailability} ${court.name}`}
                   >
                     {t.viewAvailability}
-                    <Icon name="arrowRight" size={18} />
+                    <Icon name="arrowRight" />
                   </Link>
                 </div>
               </li>

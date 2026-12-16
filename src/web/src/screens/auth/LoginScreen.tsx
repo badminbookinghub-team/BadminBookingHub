@@ -83,8 +83,8 @@ export function LoginScreen() {
   };
 
   return (
-    <AuthFrame>
-      <section className="page narrow">
+    <AuthFrame variant="login">
+      <section className="auth-form">
         <h1>{vi.login.title}</h1>
         {outcome.kind === 'invalid' && (
           <Banner kind="error" title={vi.login.invalidTitle}>
@@ -122,7 +122,7 @@ export function LoginScreen() {
             {busy ? vi.login.submitting : vi.login.submit}
           </button>
         </form>
-        <p>
+        <p className="auth-switch">
           {vi.login.noAccount} <Link to="/register">{vi.login.registerLink}</Link>
         </p>
       </section>

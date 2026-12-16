@@ -4,13 +4,17 @@ export const vi = {
   skipLink: 'Bỏ qua đến nội dung chính',
   loading: 'Đang tải…',
   /** Caption of the photograph beside the sign-in and registration forms (spec 22 §5). */
-  authPhoto: 'Sân cầu lông đặt online',
+  authPhotoLines: ['Sân cầu lông', 'đặt online'] as const,
+  /** The back link of the registration bar below 768 px (Penpot page 03). */
+  authBack: 'Quay lại đăng nhập',
   /** The account chip on the landing page (spec 22 §6). */
   landingAccount: { menu: 'Tài khoản' },
   nav: {
     courts: 'Danh sách sân',
+    courtsShort: 'Sân',
     availability: 'Lịch trống',
     myBookings: 'Lịch đặt của tôi',
+    myBookingsShort: 'Lịch đặt',
     account: 'Tài khoản',
     login: 'Đăng nhập',
     register: 'Đăng ký',
@@ -20,6 +24,7 @@ export const vi = {
     prices: 'Bảng giá & ngày lễ',
     users: 'Tài khoản người dùng',
     policies: 'Chính sách đặt sân',
+    adminGroup: 'Quản trị',
     logout: 'Đăng xuất',
     openMenu: 'Mở menu',
     closeMenu: 'Đóng menu',
@@ -75,7 +80,7 @@ export const vi = {
   catalog: {
     title: 'Danh sách sân',
     count: (n: number) => `${String(n)} sân đang hoạt động`,
-    priceNote: 'Giá tính theo từng 30 phút.',
+    priceNote: 'Giá tính theo từng 30 phút',
     capacity: (n: number) => `${String(n)} người`,
     capacityLabel: 'Sức chứa',
     location: 'Vị trí',
@@ -84,6 +89,7 @@ export const vi = {
     peak: 'Cao điểm',
     weekend: 'Cuối tuần, lễ',
     perHour: '/giờ',
+    priceTitle: 'Giá theo giờ',
     viewAvailability: 'Xem lịch trống',
     empty: 'Hiện chưa có sân nào hoạt động', // SCR-04 row 11
     loadError: 'Không thể tải danh sách sân lúc này', // D-30 (proposed)
@@ -115,6 +121,14 @@ export const vi = {
     empty: 'Hiện chưa có sân nào hoạt động', // SCR-04 row 11
     loadError: 'Không thể tải lịch trống lúc này', // SCR-04 row 11
     nothingSelected: 'Chọn ô bắt đầu và ô kết thúc trên cùng một sân.',
+    weekdaysLong: ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
+    today: 'Hôm nay',
+    bookableUntil: 'đặt được đến',
+    autoRefresh: 'Tự cập nhật, không cần tải lại trang',
+    peakBand: (from: string, to: string) => `Cao điểm ${from}–${to}`,
+    selStart: 'Bắt đầu',
+    selEnd: (end: string) => `Kết thúc ${end}`,
+    bandWord: { NORMAL: 'giờ thường', PEAK: 'giờ cao điểm', WEEKEND: 'cuối tuần, lễ' },
   },
   confirm: {
     title: 'Xác nhận đặt sân',
@@ -139,6 +153,7 @@ export const vi = {
     successTitle: 'Đặt sân thành công',
     code: 'Mã đặt sân',
     checkInReminder: (from: string, to: string) => `Vui lòng check-in từ ${from} đến ${to}.`,
+    perBlock: (blocks: number, price: string) => `${String(blocks)} × ${price} (mỗi 30 phút)`,
     goMyBookings: 'Xem lịch đặt của tôi',
     bookMore: 'Đặt thêm sân',
   },
@@ -162,6 +177,7 @@ export const vi = {
   account: {
     title: 'Tài khoản',
     info: 'Thông tin cá nhân',
+    personalData: 'Dữ liệu cá nhân',
     fullName: 'Họ và tên',
     phone: 'Số điện thoại',
     email: 'Email',
@@ -355,6 +371,7 @@ export const vi = {
   network: 'Không thể kết nối tới máy chủ, vui lòng thử lại sau', // D-29 (proposed)
   dialog: {
     back: 'Quay lại',
+    close: 'Đóng',
   },
   status: {
     PENDING_PAYMENT: 'Chờ thanh toán',

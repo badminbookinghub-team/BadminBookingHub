@@ -10,12 +10,14 @@ import {
 } from '../../api/staff';
 import { Banner } from '../../components/Banner';
 import { Dialog } from '../../components/Dialog';
+import { Icon } from '../../components/Icon';
 import { DateField } from '../../components/DateField';
 import { RadioGroup } from '../../components/fields';
 import { StatusBadge } from '../../components/StatusBadge';
 import { usePageTitle } from '../../components/usePageTitle';
 import { usePolling } from '../../components/usePolling';
-import { formatDate, formatVnd } from '../../i18n/format';
+import { formatVnd } from '../../i18n/format';
+import { longDate } from '../../i18n/longDate';
 import { vi } from '../../i18n/vi';
 
 type Target = { readonly row: ScheduleRow; readonly courtName: string };
@@ -34,6 +36,8 @@ export function ScheduleScreen() {
     return message === undefined ? null : { ok: true, message };
   });
   const [busy, setBusy] = useState(false);
+  /** The row the last action changed, tinted lime as on Penpot "Check-in thành công". */
+  const [changed, setChanged] = useState<string | null>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [reason, setReason] = useState<StaffCancelReason | null>(null);
   const [reasonError, setReasonError] = useState<string | undefined>(undefined);
@@ -65,12 +69,14 @@ export function ScheduleScreen() {
 
   usePolling(load, 2000);
 
-  const run = async (action: () => Promise<unknown>, success: string) => {
+  const run = async (id: string, action: () => Promise<unknown>, success: string) => {
     setBusy(true);
     setResult(null);
+    setChanged(null);
     try {
       await action();
       setResult({ ok: true, message: success });
+      setChanged(id);
     } catch (error) {
       setResult({ ok: false, message: error instanceof ApiError ? error.message : vi.network });
     } finally {
@@ -88,7 +94,7 @@ export function ScheduleScreen() {
     }
     const id = target.row.id;
     setTarget(null);
-    await run(() => staffApi.cancel(id, reason), t.cancelled);
+    await run(id, () => staffApi.cancel(id, reason), t.cancelled);
   };
 
   const openCancel = (row: ScheduleRow, courtName: string) => {
@@ -98,34 +104,44 @@ export function ScheduleScreen() {
   };
 
   return (
-    <section className="page wide">
-      <div className="page-head">
-        <h1>
-          {t.title}
-          {date !== null && <span className="muted"> · {formatDate(date)}</span>}
-        </h1>
-        <Link className="button-primary" to="/front-desk/walk-in">
-          {t.newWalkIn}
-        </Link>
+    <section className="page wide schedule-page">
+      <div className="schedule-head">
+        <div>
+          <h1>{t.title}</h1>
+          {date !== null && <p className="schedule-date">{longDate(date)}</p>}
+        </div>
+        <div className="schedule-tools">
+          {date !== null && today !== null && (
+            <DateField
+              toolbar
+              label={t.date}
+              value={date}
+              today={today}
+              onChange={(next) => {
+                setResult(null);
+                setChanged(null);
+                setParams({ date: next }, { replace: true });
+              }}
+            />
+          )}
+          <Link className="button-primary" to="/front-desk/walk-in">
+            <Icon name="walk" size={20} />
+            {t.newWalkIn}
+          </Link>
+        </div>
       </div>
-      {date !== null && today !== null && (
-        <DateField
-          label={t.date}
-          value={date}
-          today={today}
-          onChange={(next) => {
-            setResult(null);
-            setParams({ date: next }, { replace: true });
-          }}
-        />
-      )}
       {result !== null && <Banner kind={result.ok ? 'success' : 'error'} title={result.message} />}
       {loadError && (
-        <Banner kind="error" title={t.loadError}>
-          <button type="button" className="button-secondary" onClick={() => void load()}>
+        <>
+          <Banner kind="error" title={t.loadError} />
+          <button
+            type="button"
+            className="button-secondary retry-button"
+            onClick={() => void load()}
+          >
             {t.retry}
           </button>
-        </Banner>
+        </>
       )}
       {!loadError && view === null && <p role="status">{vi.loading}</p>}
       {!loadError && view !== null && (
@@ -134,15 +150,27 @@ export function ScheduleScreen() {
             <ul className="court-status" aria-label={t.courtStatus}>
               {view.courts.map((c) => (
                 <li key={c.id} className={c.currentStatus === 'IN_USE' ? 'in-use' : 'free'}>
-                  <strong>{c.name}:</strong> {c.currentStatus === 'IN_USE' ? t.inUse : t.free}
+                  <strong>
+                    {c.name}
+                    <span className="visually-hidden">{': '}</span>
+                  </strong>
+                  <span className="court-state">
+                    <Icon name={c.currentStatus === 'IN_USE' ? 'users' : 'checkCircle'} size={18} />
+                    {c.currentStatus === 'IN_USE' ? t.inUse : t.free}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
           {view.courts.every((c) => c.bookings.length === 0) ? (
-            <p className="empty">{t.empty}</p>
+            <div className="empty-ticket schedule-empty">
+              <span className="empty-mark" aria-hidden="true">
+                --:--
+              </span>
+              <p>{t.empty}</p>
+            </div>
           ) : (
-            <table className="schedule">
+            <table className="schedule schedule-day">
               <thead>
                 <tr>
                   <th scope="col">{t.court}</th>
@@ -158,23 +186,22 @@ export function ScheduleScreen() {
                   c.bookings.map((row) => {
                     const slot = `${c.name} ${row.startTime}–${row.endTime}`;
                     return (
-                      <tr key={row.id}>
+                      <tr key={row.id} className={row.id === changed ? 'just-changed' : undefined}>
                         <td data-label={t.court}>{c.name}</td>
                         <td data-label={t.time}>
                           {row.startTime}–{row.endTime}
                         </td>
-                        <td data-label={t.customer}>
-                          <span>
-                            {row.customerName}
-                            {row.channel === 'WALK_IN' && (
-                              <span className="tag">{t.walkInTag}</span>
-                            )}
-                          </span>
-                        </td>
+                        <td data-label={t.customer}>{row.customerName}</td>
                         <td data-label={t.phone}>{row.customerPhone}</td>
                         <td data-label={t.status}>
-                          <span>
+                          <span className="status-cell">
                             <StatusBadge status={row.status} />
+                            {row.channel === 'WALK_IN' && (
+                              <span className="badge badge-walk-in">
+                                <Icon name="walk" size={16} />
+                                {t.walkInTag}
+                              </span>
+                            )}
                           </span>
                         </td>
                         <td data-label={t.actions}>
@@ -184,7 +211,9 @@ export function ScheduleScreen() {
                               className="button-primary"
                               disabled={busy || !row.actions.checkIn}
                               aria-label={`${t.checkIn} ${slot}`}
-                              onClick={() => void run(() => staffApi.checkIn(row.id), t.checkedIn)}
+                              onClick={() =>
+                                void run(row.id, () => staffApi.checkIn(row.id), t.checkedIn)
+                              }
                             >
                               {t.checkIn}
                             </button>
@@ -194,7 +223,7 @@ export function ScheduleScreen() {
                               disabled={busy || !row.actions.noShow}
                               aria-label={`${t.noShow} ${slot}`}
                               onClick={() =>
-                                void run(() => staffApi.noShow(row.id), t.markedNoShow)
+                                void run(row.id, () => staffApi.noShow(row.id), t.markedNoShow)
                               }
                             >
                               {t.noShow}
@@ -230,20 +259,21 @@ export function ScheduleScreen() {
       >
         {target !== null && (
           <div ref={dialogForm}>
-            <dl className="details compact">
-              <dt>{t.court}</dt>
-              <dd>{target.courtName}</dd>
-              <dt>{t.date}</dt>
-              <dd>{date === null ? '' : formatDate(date)}</dd>
-              <dt>{t.time}</dt>
-              <dd>
+            <div className="dialog-summary">
+              <p className="booking-date">
+                {target.courtName}
+                {date !== null && ` · ${longDate(date)}`}
+              </p>
+              <p className="booking-time">
                 {target.row.startTime}–{target.row.endTime}
-              </dd>
-              <dt>{t.customer}</dt>
-              <dd>{target.row.customerName}</dd>
-              <dt>{t.price}</dt>
-              <dd>{formatVnd(target.row.totalPriceVnd)}</dd>
-            </dl>
+              </p>
+              <p>
+                {target.row.customerName} · {target.row.customerPhone}
+              </p>
+              <p className="dialog-summary-price">
+                {t.price}: {formatVnd(target.row.totalPriceVnd)}
+              </p>
+            </div>
             <RadioGroup<StaffCancelReason>
               legend={t.reason}
               name="reason"

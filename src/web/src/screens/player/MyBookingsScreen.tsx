@@ -7,7 +7,8 @@ import { Icon } from '../../components/Icon';
 import { Dialog } from '../../components/Dialog';
 import { StatusBadge } from '../../components/StatusBadge';
 import { usePageTitle } from '../../components/usePageTitle';
-import { formatDate, formatDuration, formatVnd } from '../../i18n/format';
+import { formatDuration, formatVnd } from '../../i18n/format';
+import { longDate } from '../../i18n/longDate';
 import { vi } from '../../i18n/vi';
 
 const hours = (minutes: number): string => String(minutes / 60).replace('.', ',');
@@ -55,90 +56,100 @@ export function MyBookingsScreen() {
   const list = data === null ? [] : data[tab];
 
   return (
-    <section className="page">
+    <section className={`page my-bookings tab-${tab}`}>
       <h1>{t.title}</h1>
       {result !== null && <Banner kind={result.ok ? 'success' : 'error'} title={result.message} />}
       {loadError && <Banner kind="error" title={t.loadError} />}
-      {data !== null && (
-        <div className="quota">
-          <p>
-            <strong>{t.quota}:</strong>{' '}
-            {t.quotaUsed(hours(data.quota.usedMinutes), hours(data.quota.quotaMinutes))}
-          </p>
-          <progress
-            max={data.quota.quotaMinutes}
-            value={data.quota.usedMinutes}
-            aria-label={t.quota}
-          />
-        </div>
-      )}
-      <div className="tabs" role="tablist" aria-label={t.title}>
-        {(['upcoming', 'past'] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            id={`tab-${key}`}
-            aria-selected={tab === key}
-            aria-controls="bookings-panel"
-            onClick={() => {
-              setTab(key);
-            }}
-          >
-            {t[key]}
-          </button>
-        ))}
-      </div>
-      <div id="bookings-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {data === null && !loadError && <p role="status">{vi.loading}</p>}
-        {data !== null && list.length === 0 && (
-          <div className="empty">
-            <p>{t.empty}</p>
-            <Link className="button-primary" to="/availability">
-              {t.findCourt}
-            </Link>
+      <div className="bookings-layout">
+        <div className="bookings-main">
+          <div className="tabs" role="tablist" aria-label={t.title}>
+            {(['upcoming', 'past'] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                id={`tab-${key}`}
+                aria-selected={tab === key}
+                aria-controls="bookings-panel"
+                onClick={() => {
+                  setTab(key);
+                }}
+              >
+                {t[key]}
+              </button>
+            ))}
           </div>
-        )}
-        <ul className="card-list">
-          {list.map((b) => (
-            <li key={b.id} className="card booking-card">
-              <div className="card-head">
-                <h2>
-                  <span className="booking-date">{formatDate(b.date)}</span>
-                  <span className="booking-time">
-                    {b.startTime}–{b.endTime}
-                  </span>
-                  <span className="booking-court">
-                    {b.courtName} · {formatDuration(b.durationMinutes)}
-                  </span>
-                </h2>
-                <StatusBadge status={b.status} />
+          <div id="bookings-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+            {data === null && !loadError && <p role="status">{vi.loading}</p>}
+            {data !== null && list.length === 0 && (
+              <div className="bookings-empty">
+                <div className="empty-ticket" aria-hidden="true">
+                  <span className="empty-mark">--:--</span>
+                </div>
+                <p className="empty-title">{t.empty}</p>
+                <Link className="button-primary" to="/availability">
+                  {t.findCourt}
+                  <Icon name="arrowRight" size={20} />
+                </Link>
               </div>
-              <p className="booking-price">
-                {t.lockedPrice}: <strong>{formatVnd(b.totalPriceVnd)}</strong>
-              </p>
-              <p className="booking-code">{b.code}</p>
-              {b.onlineCancel === 'ALLOWED' && (
-                <button
-                  type="button"
-                  className="button-danger"
-                  onClick={() => {
-                    setResult(null);
-                    setTarget(b);
-                  }}
-                >
-                  {t.cancel}
-                </button>
-              )}
-              {b.onlineCancel === 'CONTACT_VENUE' && (
-                <p className="note-warning">
-                  <Icon name="info" size={18} />
-                  {t.contactVenue}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
+            )}
+            <ul className="card-list booking-list-cards">
+              {list.map((b) => (
+                <li key={b.id} className={`card booking-card status-${b.status.toLowerCase()}`}>
+                  <div className="booking-top">
+                    <span className="booking-date">{longDate(b.date)}</span>
+                    <StatusBadge status={b.status} />
+                  </div>
+                  <h2 className="booking-time">
+                    {b.startTime}–{b.endTime}
+                  </h2>
+                  <p className="booking-court">
+                    {b.courtName} · {formatDuration(b.durationMinutes)}
+                  </p>
+                  <div className="booking-meta">
+                    <p className="booking-price">
+                      {t.lockedPrice}: {formatVnd(b.totalPriceVnd)}
+                    </p>
+                    <p className="booking-code">
+                      {vi.confirm.code} {b.code}
+                    </p>
+                  </div>
+                  {b.onlineCancel === 'ALLOWED' && (
+                    <button
+                      type="button"
+                      className="button-danger"
+                      onClick={() => {
+                        setResult(null);
+                        setTarget(b);
+                      }}
+                    >
+                      {t.cancel}
+                    </button>
+                  )}
+                  {b.onlineCancel === 'CONTACT_VENUE' && (
+                    <p className="note-warning">
+                      <Icon name="info" size={18} />
+                      {t.contactVenue}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {data !== null && (list.length > 0 || data.quota.usedMinutes > 0) && (
+          <aside className="quota" aria-label={t.quota}>
+            <p className="quota-label">{t.quota}</p>
+            <p className="quota-used">
+              {t.quotaUsed(hours(data.quota.usedMinutes), hours(data.quota.quotaMinutes))}
+            </p>
+            <progress
+              max={data.quota.quotaMinutes}
+              value={data.quota.usedMinutes}
+              aria-label={t.quota}
+            />
+          </aside>
+        )}
       </div>
       <Dialog
         title={t.dialogTitle}
@@ -149,22 +160,19 @@ export function MyBookingsScreen() {
       >
         {target !== null && (
           <>
-            <p>{t.dialogText}</p>
-            <dl className="details compact">
-              <dt>{vi.calendar.court}</dt>
-              <dd>{target.courtName}</dd>
-              <dt>{vi.calendar.date}</dt>
-              <dd>{formatDate(target.date)}</dd>
-              <dt>{vi.calendar.time}</dt>
-              <dd>
+            <p className="dialog-text">{t.dialogText}</p>
+            <div className="dialog-summary">
+              <p className="booking-date">{longDate(target.date)}</p>
+              <p className="booking-time">
                 {target.startTime}–{target.endTime}
-              </dd>
-              <dt>{t.lockedPrice}</dt>
-              <dd>{formatVnd(target.totalPriceVnd)}</dd>
-            </dl>
+              </p>
+              <p>
+                {target.courtName} · {t.lockedPrice}: {formatVnd(target.totalPriceVnd)}
+              </p>
+            </div>
           </>
         )}
-        <div className="dialog-actions">
+        <div className="dialog-actions stacked-mobile">
           <button
             type="button"
             className="button-secondary"

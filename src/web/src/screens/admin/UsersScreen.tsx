@@ -3,6 +3,7 @@ import { adminApi, type Account, type DeletionRequest, type NewAccount } from '.
 import type { Role } from '../../api/auth';
 import { ApiError } from '../../api/client';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Dialog } from '../../components/Dialog';
 import { CheckboxField, PasswordField, SelectField, TextField } from '../../components/fields';
@@ -94,7 +95,7 @@ export function UsersScreen() {
   };
 
   return (
-    <section className="page wide">
+    <section className="page wide users-page">
       <div className="page-head">
         <h1>{t.title}</h1>
         <button
@@ -124,16 +125,12 @@ export function UsersScreen() {
             }}
           >
             {t[key]}
-            {key === 'requests' &&
-              requests !== null &&
-              requests.length > 0 &&
-              ` (${String(requests.length)})`}
           </button>
         ))}
       </div>
       <div id="users-panel" role="tabpanel" aria-labelledby={`users-tab-${tab}`}>
         {tab === 'accounts' && users !== null && (
-          <table className="schedule">
+          <table className="schedule users-table">
             <thead>
               <tr>
                 <th scope="col">{t.fullName}</th>
@@ -146,10 +143,19 @@ export function UsersScreen() {
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td data-label={t.fullName}>{u.fullName}</td>
+                  <td data-label={t.fullName}>
+                    <strong>{u.fullName}</strong>
+                  </td>
                   <td data-label={t.email}>{u.email}</td>
                   <td data-label={t.phone}>{u.phone}</td>
-                  <td data-label={t.role}>{t.roles[u.role]}</td>
+                  <td data-label={t.role}>
+                    <span>
+                      <span className={`badge role-${u.role.toLowerCase()}`}>
+                        <Icon name={u.role === 'ADMIN' ? 'shield' : 'user'} size={16} />
+                        {t.roles[u.role]}
+                      </span>
+                    </span>
+                  </td>
                   <td data-label={vi.admin.actions}>
                     <div className="row-actions">
                       <button
@@ -174,7 +180,7 @@ export function UsersScreen() {
           <p className="empty">{t.noRequests}</p>
         )}
         {tab === 'requests' && requests !== null && requests.length > 0 && (
-          <table className="schedule">
+          <table className="schedule requests-table">
             <thead>
               <tr>
                 <th scope="col">{t.fullName}</th>
@@ -188,7 +194,9 @@ export function UsersScreen() {
             <tbody>
               {requests.map((r) => (
                 <tr key={r.userId}>
-                  <td data-label={t.fullName}>{r.fullName}</td>
+                  <td data-label={t.fullName}>
+                    <strong>{r.fullName}</strong>
+                  </td>
                   <td data-label={t.email}>{r.email}</td>
                   <td data-label={t.phone}>{r.phone}</td>
                   <td data-label={t.requestedAt}>{formatInstant(r.requestedAt)}</td>
@@ -318,6 +326,7 @@ export function UsersScreen() {
 
       <ConfirmDialog
         title={t.changeRoleTitle}
+        className="role-dialog"
         open={roleTarget !== null}
         busy={busy}
         onClose={() => {
@@ -356,6 +365,7 @@ export function UsersScreen() {
 
       <ConfirmDialog
         title={t.approveTitle}
+        className="approve-dialog"
         open={approveTarget !== null}
         danger
         busy={busy}
@@ -370,10 +380,16 @@ export function UsersScreen() {
           void run(() => adminApi.approveDeletion(id), t.approved);
         }}
       >
-        <p>
-          <strong>{approveTarget?.email}</strong>
+        <div className="account-summary">
+          <p className="account-summary-name">{approveTarget?.fullName}</p>
+          <p>
+            {approveTarget?.email} · {approveTarget?.phone}
+          </p>
+        </div>
+        <p className="danger-note">
+          <Icon name="alert" size={20} />
+          <span>{t.approveText}</span>
         </p>
-        <p>{t.approveText}</p>
       </ConfirmDialog>
     </section>
   );

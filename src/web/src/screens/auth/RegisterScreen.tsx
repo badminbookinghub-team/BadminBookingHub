@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client';
 import { playerApi, type RegisteredUser } from '../../api/player';
 import { AuthFrame } from '../../components/AuthFrame';
 import { Banner } from '../../components/Banner';
+import { Icon } from '../../components/Icon';
 import { Dialog } from '../../components/Dialog';
 import {
   CheckboxField,
@@ -67,20 +68,34 @@ export function RegisterScreen() {
 
   if (created !== null) {
     return (
-      <AuthFrame>
-        <section className="page narrow">
-          <Banner kind="success" title={t.successTitle} />
-          <dl className="details">
-            <dt>{t.fullName}</dt>
-            <dd>{created.fullName}</dd>
-            <dt>{t.phone}</dt>
-            <dd>{created.phone}</dd>
-            <dt>{t.email}</dt>
-            <dd>{created.email}</dd>
-          </dl>
-          <p>{t.consentRecorded}</p>
+      <AuthFrame variant="register">
+        <section className="auth-form register-done">
+          <span className="success-mark" aria-hidden="true">
+            <Icon name="check" size={32} />
+          </span>
+          <h1 role="status">{t.successTitle}</h1>
+          <div className="account-card">
+            <dl>
+              <div>
+                <dt>{t.fullName}</dt>
+                <dd>{created.fullName}</dd>
+              </div>
+              <div>
+                <dt>{t.phone}</dt>
+                <dd>{created.phone}</dd>
+              </div>
+              <div>
+                <dt>{t.email}</dt>
+                <dd>{created.email}</dd>
+              </div>
+            </dl>
+            <p className="consent-recorded">
+              <Icon name="checkCircle" size={18} />
+              {t.consentRecorded}
+            </p>
+          </div>
           <p>{t.notLoggedIn}</p>
-          <div className="actions">
+          <div className="actions stacked">
             <Link className="button-primary" to="/login">
               {t.goLogin}
             </Link>
@@ -94,8 +109,8 @@ export function RegisterScreen() {
   }
 
   return (
-    <AuthFrame>
-      <section className="page narrow">
+    <AuthFrame variant="register">
+      <section className="auth-form">
         <h1>{t.title}</h1>
         {serviceError && <Banner kind="error" title={t.serviceError} />}
         <form ref={form} noValidate className="stack" onSubmit={(e) => void onSubmit(e)}>
@@ -106,23 +121,25 @@ export function RegisterScreen() {
             error={errors.fullName}
             onChange={set('fullName')}
           />
-          <TextField
-            label={t.phone}
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            value={values.phone}
-            error={errors.phone}
-            onChange={set('phone')}
-          />
-          <TextField
-            label={t.email}
-            type="email"
-            autoComplete="email"
-            value={values.email}
-            error={errors.email}
-            onChange={set('email')}
-          />
+          <div className="field-row">
+            <TextField
+              label={t.phone}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              value={values.phone}
+              error={errors.phone}
+              onChange={set('phone')}
+            />
+            <TextField
+              label={t.email}
+              type="email"
+              autoComplete="email"
+              value={values.email}
+              error={errors.email}
+              onChange={set('email')}
+            />
+          </div>
           <div>
             <PasswordField
               label={t.password}
@@ -151,7 +168,6 @@ export function RegisterScreen() {
                 >
                   {t.policyLink}
                 </button>
-                .
               </>
             }
           />
@@ -159,7 +175,7 @@ export function RegisterScreen() {
             {busy ? t.submitting : t.submit}
           </button>
         </form>
-        <p>
+        <p className="auth-switch">
           {t.haveAccount} <Link to="/login">{vi.login.submit}</Link>
         </p>
         <Dialog
