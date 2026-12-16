@@ -33,6 +33,45 @@ export const SEED_ACCOUNTS: readonly SeedAccount[] = [
   { email: 'admin@example.com', fullName: 'Quản Trị Viên', phone: '0900000026', role: 'ADMIN' },
 ];
 
+export interface SeedCourt {
+  readonly name: string;
+  readonly location: string;
+  readonly surfaceType: string;
+  readonly status: 'ACTIVE' | 'INACTIVE';
+}
+
+/** PA4 Table 2.5-C baseline courts: 3 active and 1 inactive, capacity 4, open 05:00 – 23:00, default rates. */
+export const SEED_COURTS: readonly SeedCourt[] = [
+  { name: 'Sân 01', location: 'Khu A', surfaceType: 'Thảm PVC', status: 'ACTIVE' },
+  { name: 'Sân 02', location: 'Khu A', surfaceType: 'Thảm PVC', status: 'ACTIVE' },
+  { name: 'Sân 03', location: 'Khu A', surfaceType: 'Gỗ thảm', status: 'ACTIVE' },
+  { name: 'Sân Bảo Trì', location: 'Khu B', surfaceType: 'Thảm PVC', status: 'INACTIVE' },
+];
+
+/** Inserts the missing baseline courts by name (idempotent). */
+export async function seedCourts(db: Queryable, now: Date): Promise<{ inserted: number }> {
+  let inserted = 0;
+  for (const c of SEED_COURTS) {
+    const result = await db.query(
+      `INSERT INTO courts (court_id, name, location, capacity, surface_type, status, created_at, updated_at)
+       VALUES ($1, $2, $3, 4, $4, $5, $6, $6)
+       ON CONFLICT (name) DO NOTHING`,
+      [randomUUID(), c.name, c.location, c.surfaceType, c.status, now],
+    );
+    inserted += result.rowCount ?? 0;
+  }
+  // BR-16 default rates for every seed court that has none yet (UC-17 step 7).
+  await db.query(
+    `INSERT INTO price_lists (court_id, price_band, hourly_rate_vnd, updated_at)
+     SELECT c.court_id, d.band, d.rate, $2
+       FROM courts c CROSS JOIN (VALUES ('NORMAL', 80000), ('PEAK', 120000), ('WEEKEND', 120000)) AS d (band, rate)
+      WHERE c.name = ANY($1::text[])
+     ON CONFLICT (court_id, price_band) DO NOTHING`,
+    [SEED_COURTS.map((c) => c.name), now],
+  );
+  return { inserted };
+}
+
 /** Inserts the missing test accounts; existing ones are left unchanged (idempotent). */
 export async function seedAccounts(
   db: Queryable,
