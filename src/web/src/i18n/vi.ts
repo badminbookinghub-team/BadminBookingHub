@@ -327,6 +327,17 @@ export const vi = {
       approved: 'Đã xóa dữ liệu cá nhân của tài khoản',
       noRequests: 'Không có yêu cầu xóa tài khoản nào',
     },
+    policies: {
+      title: 'Chính sách đặt sân',
+      advance: 'Khoảng đặt trước (ngày)',
+      quota: 'Hạn mức đặt sân (giờ)',
+      deadline: 'Thời hạn hủy trực tuyến (giờ)',
+      confirmTitle: 'Xác nhận chính sách mới',
+      current: 'Hiện tại',
+      next: 'Mới',
+      effect: 'Giá trị mới chỉ áp dụng cho các yêu cầu sau khi lưu.',
+      saved: 'Đã cập nhật chính sách đặt sân',
+    },
   },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
