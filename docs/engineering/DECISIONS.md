@@ -383,9 +383,10 @@ Concurrent INSERTs that overlap under the GiST exclusion constraint can each wai
 | Item | Docs | Decision |
 |---|---|---|
 | Vertical position | Penpot frames "Đăng nhập / Đăng ký – 1440" place the form 120 px below the top of the right column | The frame is 1024 px tall, so on a taller window the form was left hanging at the top with a large gap below it. From now on the form is centred down the column; the frame's padding (96 px) is only its smallest gutter, so a short window still scrolls instead of clipping |
-| How | — | `.auth-main` is a flex column and the form takes `margin-block: auto`. Auto margins collapse to zero when there is no free space, so the form is never pushed out of view |
+| Horizontal position | The frames place the 480 px form 140 px right of the photograph, so it sat left of centre in the 820 px paper column | Requested by the team on 16/12/2026: the form is centred across the column as well, at x = 620 + (820 − 480) ÷ 2 = 790. The 48 px padding is again only the smallest gutter |
+| How | — | `.auth-main` is a flex column and the form takes `margin: auto`. Auto margins collapse to zero when there is no free space, so the form is never pushed out of view. The form also takes `width: 100%` under its 480 px cap, because an auto-margined flex item otherwise shrinks to its contents — which made sign-in 257 px wide and registration 480 px, so the two pages did not line up |
 | Below 768 px | Penpot 390 frames | Unchanged: the photograph band (sign-in) or the title bar (registration) stays on top and the form follows it |
-| Penpot | — | The four auth frames are to be redrawn against this behaviour when the design file is next open |
+| Penpot | — | The two 1440 frames (page 04) were redrawn against this behaviour on 16/12/2026; the 390 frames are unchanged because the mobile form is full width |
 
 ## D-41 Staff and Admin on the public Player screens — Assumed (requested by the team, 16/12/2026)
 | Item | Docs | Decision |
@@ -408,3 +409,16 @@ Concurrent INSERTs that overlap under the GiST exclusion constraint can each wai
 | `share.jpg` (og:image) | — | 1200 × 630, built from the landing hero: the photograph under the ink gradient and the 48 px grid, the brand on top, "Sân cầu lông đặt online theo giờ" and the facts of the landing page as a lime chip and two outlined chips. It replaces a scaled screenshot of the landing page, which was unreadable at thumbnail size |
 | Facts in the image | Spec 20: the landing page refreshes its facts from the API | The share card is a file, so its numbers (80.000 VND, 05:00–23:00, 14 ngày) are fixed at the PA4 baseline. It is redrawn when those change |
 | `app.html` | — | The application shell had no description and no Open Graph tags; it now carries the same ones, so a link to any screen previews like the landing page |
+
+## D-43 The landing page is drawn from the Penpot frames, not near them — Assumed (requested by the team, 16/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| The gap | Module 22 restyled the landing page with the D-38 tokens but kept the D-35 copy and composition, so it read as "the same look, a different page" beside Penpot page 02 | The two frames "Landing – 1440" and "Landing – 390" are now followed as drawn: the same words, the same blocks, the same measurements. The page is 2111 px tall at 1440 px, as the frame is |
+| Hero | D-35: one line "Từ 80.000 VND một giờ…" | The h1 breaks in three lines; the lead drops the price and names the 30-minute step; the main action carries an arrow and the second is a text button |
+| Price card | D-35: coloured band chips, "Giá một giờ", amounts with the unit | "Giá theo giờ, VND" over three rows of band + condition and a large grouped amount. The unit is in the title, so `rate-from` is gone from `FactName` with the sentence that held it, and the three figures are amounts alone (spec 20) |
+| The unit below 640 px | — | The 390 frame has no card title and puts "VND/giờ" beside each figure. The title is kept in the markup and only hidden from sight there (it still labels the section for `aria-labelledby`), and the per-row unit is hidden above that width. Neither size loses the unit |
+| Steps | D-35 copy | The three steps are the frame's: "Chọn ngày và sân", "Chọn giờ bắt đầu và kết thúc", "Xác nhận đặt sân". The heading moves out of the text column into the section, so it can stand above the photograph below 1024 px as the 390 frame draws it. The photograph has square corners (the frame sets no radius) |
+| Figures and the account line | D-35: three stats and two buttons | The three figures sit under a 2 px rule with the caption below each, and the second button becomes the sentence "Cần tài khoản để đặt sân…" with an outlined "Tạo tài khoản" |
+| What the 390 frame leaves out | — | That frame shows no figures and no account line. Both are kept on the small screen: spec 20 requires `min-duration` and `cancel-deadline` on the page, and BR-33 makes the account note worth reading on a phone. The frames are to be extended, not the page cut |
+| Gutters | — | The page gutter is 64 px from 1280 px up and 16 px below 640 px, both as drawn. The closing band of the 1440 frame used 58 px and the steps' secondary button ended at 1364 px; both were corrected in Penpot to the 64 px grid |
+| Dead rules | §2 zero-stub | `.band*`, `.btn-court` and `.btn-line` had no user left in `index.html` and were removed from `landing.css` |

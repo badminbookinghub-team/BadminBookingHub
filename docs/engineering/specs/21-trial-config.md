@@ -65,7 +65,7 @@ differences to report.
 | S21-4 | A desired court whose hours or rates differ from the defaults gets `set opening hours` and `set prices` after `create court` | §3 |
 | S21-5 | Against the real API and PostgreSQL with only one Admin: the command creates everything. "Sân Bảo Trì" is Inactive and missing from the catalog; `player1@example.com` / `abc12345` signs in; a second run makes no request that writes | §3 |
 | S21-6 | `dryRun` writes nothing. A refused step stops the run and reports the step and the API's message | §3 |
-| S21-7 | Applied to the trial environment: the catalog lists Sân 01 – 03, and the landing page shows "Từ 80.000 VND" and 05:00–23:00 | D-36 |
+| S21-7 | Applied to the trial environment: the catalog lists Sân 01 – 03, and the landing page's price card shows 80.000 / 120.000 / 120.000 and the hours 05:00–23:00 (the "Từ 80.000 VND" line it used to show was dropped with D-43) | D-36 |
 
 S21-1 – S21-4 are unit tests (`tests/unit/tools/trial-config.test.ts`). S21-5 and S21-6 are integration
 tests (`tests/integration/trial-config.test.ts`), with the app listening on a free local port.

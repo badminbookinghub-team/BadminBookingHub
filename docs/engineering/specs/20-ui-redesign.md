@@ -33,8 +33,7 @@ plugin in `vite.config.ts`. Both HTML files are `no-cache`.
 
   | `data-fact` | Shipped text (the system defaults) | From |
   |---|---|---|
-  | `rate-from` | 80.000 VND | the lowest of all rates of all Active courts |
-  | `rate-normal`, `rate-peak`, `rate-weekend` | 80.000 / 120.000 / 120.000 VND | the lowest rate of that band over the Active courts (GET `/courts`) |
+  | `rate-normal`, `rate-peak`, `rate-weekend` | 80.000 / 120.000 / 120.000 | the lowest rate of that band over the Active courts (GET `/courts`). The unit is on the card, not on the figure (D-43) |
   | `hours`, `open-time`, `close-time` | 05:00–23:00 | the earliest opening and the latest closing over the Active courts |
   | `advance-days` | 14 ngày | `advanceWindowDays` (GET `/booking-policy`) |
   | `min-duration` | 1 giờ | `minDurationMinutes` |

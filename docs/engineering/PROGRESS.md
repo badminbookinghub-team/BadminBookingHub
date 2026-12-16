@@ -361,6 +361,27 @@ This file holds project state outside the chat, so work survives context compact
       apple-touch-icon, and what share.jpg holds.
   - The 390 frames are unchanged: D-40 only moves the desktop column.
 
+- [x] **24 — The landing page and the auth form against the Penpot frames** (branch `feat/ui-penpot-landing`, decisions D-40 addendum, D-43)
+  - Requested by the team on 16/12/2026: the form was still left of centre in its column, and the
+    landing page still read as the D-35 page in the new colours.
+  - D-40 addendum: `.auth-main > .auth-form` takes `width: 100%` under its 480 px cap and `margin: auto`,
+    so sign-in and registration are both 480 px wide and centred at x = 790 in the 820 px column.
+    Measured at 1440 × 900: gutters 170 / 170 on both routes.
+  - D-43: `index.html` and `landing.css` follow "Landing – 1440" and "Landing – 390" — hero copy and
+    three-line h1, the "Giá theo giờ, VND" card, the frame's three steps, the heading above the
+    photograph below 1024 px, the figures under a rule, the "Cần tài khoản…" line.
+    `rate-from` is gone from `FactName`; `.band*`, `.btn-court` and `.btn-line` are gone from `landing.css`.
+  - Measured against the frames with Playwright at 1440 × 900: every block within 2 px
+    (hero 0/860, h1 64/251, lead 64/599, card 1010/452/366/344, photo 64/956/600/708, steps h2 744/956,
+    closing 0/1760/1440/351) and the page 2111 px tall, as the frame is.
+    At 390: h1 16/250/358/135, lead 16/438, actions 516 and 580, the dark band 640 px, the card 16/672/358,
+    no horizontal overflow on the landing page, `/login` or `/register`.
+  - Penpot (file "UI/UX"), in the same pass: page 04 — the two 1440 auth frames moved to x = 790;
+    page 02 — the closing band's gutter corrected from 58 to 64 px (its right edge and the footer
+    links with it) and the steps' secondary button moved to end at 1376 px.
+  - Gate: format, lint, typecheck, api unit (333) and web unit (81) all pass. The API integration
+    suite was not re-run: nothing outside `src/web` and the docs changed, and CI runs it on the push.
+
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
   - All 20 PA4 test cases as E2E flows; NFR-03 observer test (30 changes, ≤ 5 s).

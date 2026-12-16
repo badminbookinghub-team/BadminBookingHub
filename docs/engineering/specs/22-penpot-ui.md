@@ -85,7 +85,7 @@ is matched to its Penpot frame by position and size, measured in the browser at 
 
 | Penpot page | Frames | Screens |
 |---|---|---|
-| 02 Landing | 1440, 390, signed in 1440 / 390 | landing page. The closing band was redrawn in Penpot from the code (the team preferred the coded one) |
+| 02 Landing | 1440, 390, signed in 1440 / 390 | landing page. The closing band was redrawn in Penpot from the code (the team preferred the coded one). On 16/12/2026 the page itself was redrawn from the two frames — copy, blocks and measurements (D-43) |
 | 03 / 04 Player | SCR-01 – SCR-07 at 1440, 768 and 390, dialogs and sheets | sign-in, registration, catalog, availability, confirmation, My Bookings, account |
 | 05 Staff | SCR-08 1440 and 768, check-in and cancel states; SCR-09 | daily schedule, walk-in |
 | 06 Admin | SCR-10 with edit, hours and deactivate dialogs; SCR-11 with the rate dialog; SCR-12 both tabs and the deletion dialog; SCR-13 with the comparison dialog | courts, prices and holidays, users, policies |
@@ -100,6 +100,12 @@ Screen behaviour that the frames add, recorded in D-39:
 - SCR-11: rates are typed and shown with thousands dots ("120.000").
 - Load errors: "Thử lại" sits below the banner, not inside it.
 
+The landing page (D-43), 16/12/2026:
+
+- "Landing – 1440": the hero h1 in three lines, the lead without a price, the lime action with an arrow beside a text button; the price card "Giá theo giờ, VND" over three band rows and a 37 px grouped amount; the frame's three steps with the heading in the right column; the three figures under a 2 px rule; the sentence "Cần tài khoản để đặt sân…" with an outlined "Tạo tài khoản". The page is 2111 px tall, as the frame is.
+- "Landing – 390": the dark band is 640 px and ends under the two actions, the price card stands on the paper below it with "VND/giờ" on each row instead of a title, and the heading "Đặt sân trong 3 bước" sits above the photograph. The figures and the account line are kept although the frame omits them (D-43).
+- Gutters: 64 px from 1280 px up, 16 px below 640 px. The 1440 frame's closing band (58 px) and its steps button (right edge 1364 px) were corrected in Penpot, not in the code.
+
 ## 7. Acceptance criteria
 
 | ID | Criterion | Source |
@@ -113,6 +119,8 @@ Screen behaviour that the frames add, recorded in D-39:
 | S22-7 | At each frame's width, the boxes of §6a's screens are within 2 px of the frame (the deactivate dialog is placed 8 px higher in Penpot and is not counted) | §6a |
 | S22-8 | The SCR-04 selection bar has the same height before and after a range is chosen, with a hint and with an error | §6a |
 | S22-9 | The closing band in the four landing frames matches the coded footer (pixel difference ≈ 1 %, anti-aliasing) | §6a |
+| S22-10 | At 1440 px the landing page's hero, h1, lead, actions, price card, steps photograph, heading, figures and closing band are each within 2 px of "Landing – 1440", and the page is 2111 px tall; at 390 px the same blocks match "Landing – 390" and nothing overflows the viewport | §6a, D-43 |
+| S22-11 | At 1440 × 900 the sign-in and the registration form are both 480 px wide and centred in the 820 px paper column (gutters 170 px each side) | D-40 |
 
-S22-3 – S22-5 are tested by `src/web/tests/landing-session.test.ts`. S22-1, S22-2 and S22-7 – S22-9 are
+S22-3 – S22-5 are tested by `src/web/tests/landing-session.test.ts`. S22-1, S22-2 and S22-7 – S22-11 are
 checked with screenshots and measurements, and S22-6 by the web test suite.
