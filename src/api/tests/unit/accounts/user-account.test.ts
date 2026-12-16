@@ -11,7 +11,8 @@ const T0 = Date.parse('2026-11-02T03:00:00Z'); // 10:00 venue time
 const at = (seconds: number): Date => new Date(T0 + seconds * 1000);
 
 const newAccount = (): UserAccount =>
-  UserAccount.registerPlayer({
+  UserAccount.create({
+    role: 'PLAYER',
     id: 'u1',
     fullName: 'Nguyễn Văn A',
     phone: PhoneNumber.of('0901234567'),
@@ -20,7 +21,7 @@ const newAccount = (): UserAccount =>
     now: at(0),
   });
 
-describe('UserAccount.registerPlayer (BR-33, BR-38)', () => {
+describe('UserAccount.create (Player) (BR-33, BR-38)', () => {
   it('creates a Player with consent recorded and a normalised email', () => {
     const s = newAccount().toSnapshot();
     expect(s.role).toBe('PLAYER');

@@ -167,6 +167,99 @@ Readable Markdown copies are in `docs/engineering/source/`.
 
 - **Where the messages live:** `src/api/src/domain/messages.ts`, which marks each assumed string with `D-19`.
 - **Follow-up:** the team can replace any of them without changing behaviour.
+
+## D-20 Authentication details not fixed by PA3 — Assumed
+| Item | PA3 says | Decision |
+|---|---|---|
+| Session cookie name | Not named (ADR-003) | `bbh_sid` |
+| Session id | An opaque random value of type UUID (§5.2) | `crypto.randomUUID()`, which has 122 random bits |
+| Unknown email on login | Not addressed | Run one bcrypt comparison against a fixed dummy hash, so response timing does not reveal which emails are registered. UC-02 A4 already requires the same message for both cases |
+| Failure counting for unknown emails | "counted for the account" (UC-02 A4.2) | Only existing accounts have failures counted. `login_attempts` references `users` |
+| Serialising concurrent logins | Not addressed | The account row is locked (`FOR UPDATE`) during login, so concurrent failures are counted exactly, as the NFR-04 10th-attempt boundary requires |
+| Failures at the same instant | The key of `login_attempts` is (user_id, attempted_at) (§5.2), so two failures with the same timestamp would collapse into one row and be undercounted | While the account row is locked, each failure is stored at max(now, last failure + 1 µs). Every failure is counted, and the stored time differs from the clock by microseconds at most |
+| Test accounts | Listed in PA4 Table 2.5-B | Created by `npm run db:seed`, which is refused when `NODE_ENV=production` |
+| First Admin in production | Not specified | BR-39 assumes an Admin already exists. Handled in module 13 with an operator CLI |
+
+## D-21 Booking-policy settings API — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Units on the API | UC-23 shows N in days and the quota and M in hours. The table and EP-29 store and bound them in minutes | The API carries `quotaMinutes` and `cancellationDeadlineMinutes`, so the EP-29 boundaries (60, 61, 90; −1, 0) are exact. The web form converts hours to minutes |
+| Upper bounds | None given | The column type's maximum (SMALLINT 32767), so a large value is a validation error, not a 500 |
+| Messages | SCR-13 is only an image | Proposed: "Vui lòng nhập một số", "Khoảng đặt trước phải là số ngày nguyên, ít nhất 1 ngày", "Hạn mức phải từ 60 phút trở lên và là bội số của 30 phút", "Thời hạn hủy phải là số phút nguyên, không âm" |
+| Partial update | "changes one or more values and submits" | The form submits all three values, and PUT requires all three |
+| Other policy values | Changed only at the owner's request (PA2 §5.3) | Not editable through the API |
+
+## D-22 Court management details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Validation messages | Only the BR-14 refusal text is given | Proposed: "Vui lòng nhập tên sân / vị trí / mặt sân", "… tối đa N ký tự", "Sức chứa phải là số nguyên lớn hơn 0", "Tên sân đã tồn tại", "Giờ không hợp lệ", "Giờ đóng cửa phải sau giờ mở cửa" |
+| Opening-hours preview | UC-18 steps 5 – 6 list the affected bookings before the Admin confirms; blueprint §6 had no endpoint for that | Added `GET /admin/courts/:id/opening-hours/impact` (read-only) to the derived contract |
+| Deactivation refusal | AC-06.4 asks for the message and a list of bookings; the error body (D-06) has no list | HTTP 409 with code `COURT_HAS_ACTIVE_BOOKINGS`, the AC-06.4 message and `bookings`. No new DomainError subclass: the service returns the refusal and the controller maps it |
+| UC-19 step-5 re-check | "checks again … so that a booking created after step 2 is not missed" | Deactivation and booking creation (module 09) both lock the court row `FOR UPDATE`, so they serialise. Module 09 originally planned `FOR SHARE`; see D-16 for why it was changed |
+| PATCH semantics | Blueprint `PATCH /admin/courts/:id` | Fields that are not given keep their values; given fields are fully validated |
+| Opening-hours grid | Not specified | Any `HH:MM` value is accepted. Booking rules (module 09) still require bookings to lie inside the hours on the 30-minute grid |
+
+## D-23 Pricing and holiday details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Rate bounds | Positive (UC-20) and even (PA3 §8). INTEGER column | 2 ≤ rate ≤ 2 147 483 646, and even |
+| Messages | UC-20 A1 and UC-21 A2/A3 give the meaning only | Proposed: "Giá phải là số nguyên dương, chẵn (VND)", "Ngày phải hợp lệ theo định dạng DD/MM/YYYY", "Ngày này đã có trong danh sách" |
+| Date format on the API | UC-21 shows DD/MM/YYYY | The API uses ISO `YYYY-MM-DD` (venue dates). The web form shows and accepts DD/MM/YYYY |
+| Peak period source | BR-15 says 17:00 – 21:00; `booking_settings.peak_start/peak_end` | Read from `booking_settings` (owner-managed, PA2 §5.3) |
+| Price-list update shape | "changes one or more hourly rates" | PUT carries all three rates (the form shows all three) |
+| Total price overflow | `total_price_vnd` is INTEGER | Module 09 rejects a booking whose total exceeds the INTEGER range instead of failing with a 500 |
+
+## D-24 Availability grid span and date validation — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Grid span | UC-05 says "divides the day into 30-minute slots". AC-04.1 shows Court A (06:00 – 22:00) with 05:00 – 06:00 and 22:00 – 23:00 Closed next to Court B (05:00 – 23:00) | All courts share one span: the earliest opening time to the latest closing time of the active courts, rounded outward to the 30-minute grid. Slots outside a court's own hours, or only partly inside them, are Closed |
+| Past slots on today's date | Not distinguished by UC-05 | Shown by occupancy (Available or Booked). The 30-minute lead time is enforced by the booking rules (module 09) and greyed out by the UI (SCR-04 row 2) |
+| Invalid date | Not specified | HTTP 400 with field `date`: "Ngày không hợp lệ" (proposed) |
+
+## D-25 Online booking details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Rule order and reporting | UC-08 lists the checks in order; the ACs show one message each | Checked in UC-08 order. The first violated rule is reported |
+| Earliest start (UC-08 A5, SCR-05 row 7) | "together with the earliest start" | The AC-05.4 message is returned unchanged, plus `error.details.earliestStart` (local `YYYY-MM-DDTHH:MM`) for the UI |
+| Quota hours text | "{r} giờ" | Whole hours are printed as integers. Half hours use the Vietnamese decimal comma, e.g. "1,5 giờ" |
+| Pending payment in the quota | BR-07 counts Pending; FR-17 counts it only with F08 | F08 is off (D-09), so only `BOOKED` counts |
+| Inactive or unknown court | UC-06 step 2 offers only active courts | 404 "Không tìm thấy dữ liệu yêu cầu" |
+| Who may book online | FR-06 "a Player" | Only the PLAYER role. Staff and Admin create walk-in bookings |
+| Booking code (SCR-05 row 9 "BK-xxxx") | No column | Derived for display: "BK-" + the first 8 hex digits of the booking UUID, upper-case. Actions use the id |
+| Price confirmation | UC-06 step 10 compares with the price shown | `POST /bookings` requires `expectedPriceVnd`. A mismatch → 409 `PRICE_CHANGED` |
+| Total above INTEGER | Not addressed | 400 "Tổng tiền vượt quá giới hạn cho phép" (proposed) |
+
+## D-26 My Bookings details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Upcoming vs past (SCR-06 row 3) | "Sắp tới" / "Đã qua"; no rule given | Split by time only: upcoming = end > now, ascending by start; past = end ≤ now, descending. A Cancelled future booking stays in upcoming with its status badge, so the Player sees the result of a cancellation where it happened (SCR-06 mockup "after a cancellation") |
+| Cancel-button state | SCR-06 rows 7 and 9 | Each item carries `onlineCancel`: `ALLOWED`, `CONTACT_VENUE` (Booked inside the deadline; show the AC-05.9 text) or `NONE`. It is computed with the policy in effect at the request (BR-13) |
+| Not owned vs unknown | AC-03.9 allows 403 or 404 | 404 "Không tìm thấy dữ liệu yêu cầu" for both, also for a malformed id, so a Player cannot tell another Player's booking ids from unknown ones (PA3 C5 #4) |
+| Who uses `/me/bookings` | UC-10, UC-11: Player | PLAYER role only; Staff and Admin get 403 and cancel through the front desk (module 11) |
+| Concurrent cancel / check-in | UC-11 step 5 "latest booking status" | The booking row is locked `FOR UPDATE` while it is cancelled |
+
+## D-27 Front-desk details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Missing cancellation reason (UC-16 A1, AC-07.11) | "asks the user to select a reason"; no text | 400 field `reason` "Vui lòng chọn lý do hủy" (proposed). Only `CUSTOMER_REQUEST` and `VENUE_PROBLEM` are accepted from Staff/Admin |
+| Walk-in validation report | NFR-09 field-level; UC-15 A1 / A3 / A4 | Customer field errors and the first violated time rule are returned together in one 400; the customer errors come first, so a missing consent alone gives the AC-07.6a message |
+| Walk-in date in the request | AC-07.6b sends a date to the API | The request carries `date`; any date other than today fails BR-11 |
+| Row actions on SCR-08 | Buttons enabled only when allowed (AC-07.10b) | Each schedule row carries `actions.checkIn / noShow / cancel`, computed by the same domain rules as the commands |
+| Courts on the schedule | "courts whose status is Active" | Active courts only, ordered by name; a court with no booking is listed empty |
+| Success texts | AC-07.2 "Check-in thành công" | Shown by the web screen (module 16); the API returns the updated row |
+
+## D-28 Account administration details — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Messages | Only AC-06.14 is quoted | Proposed: "Vui lòng chọn vai trò"; "Cần xác nhận người dùng đã đồng ý với chính sách dữ liệu cá nhân" (UC-22 A5, Admin form); "Bạn còn lịch đặt chưa hoàn thành nên chưa thể yêu cầu xóa tài khoản" (SCR-07 row 6); "Người chơi vẫn còn lịch đặt chưa hoàn thành, không thể xóa tài khoản" (UC-22 A6) |
+| Active bookings for FR-04 | "Pending payment, Booked or Checked-in" | Counted by status only, whatever the time, like UC-22 A2.2 |
+| Player request when active bookings exist | SCR-07 row 3 "refused according to the account-deletion rule" | Refused at request time too, so the Admin list holds only requests that can be processed; the Admin re-checks on approval (A2.5) |
+| Closing the request | UC-22 A2.7 "closes the deletion request" | `deletion_requested_at` is set to null when the account is anonymised; there is no reject operation (blueprint §6) |
+| Approve / role change on an unknown, deleted or not-requested account | Not addressed | 404 "Không tìm thấy dữ liệu yêu cầu" |
+| Account list | UC-22 step 2 | Accounts not deleted, ordered by email; anonymised accounts have no data to show |
+| First Admin | D-20 follow-up | `npm run admin:create` with `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME`, `ADMIN_PHONE`; refused when an Admin already exists |
+| Serialising BR-39 | Not addressed | The role change locks every Admin row `FOR UPDATE` before counting |
+
 ## D-29 Web foundation details — Assumed
 | Item | Docs | Decision |
 |---|---|---|
@@ -178,3 +271,5 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Styling | Design tokens in §6.3 row 1 | Plain CSS with custom properties in `src/styles.css`; no UI library |
 | Session expiry in the SPA | NFR-16, AC-01.8 | Any 401 outside login and `/auth/me` turns the client into a Guest, so guarded screens redirect to SCR-02 |
 
+### D-16 addendum (module 09): exclusion-constraint deadlock
+Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

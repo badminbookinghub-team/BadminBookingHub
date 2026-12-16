@@ -1,12 +1,15 @@
 /** In-memory test doubles for the platform ports (tests only). */
+import { Booking } from '../../src/domain/booking.js';
 import { BookingPolicy } from '../../src/domain/booking-policy.js';
 import { Court } from '../../src/domain/court.js';
 import type { Email } from '../../src/domain/email.js';
-import { RuleViolationError } from '../../src/domain/errors.js';
+import { RuleViolationError, SlotTakenError } from '../../src/domain/errors.js';
 import { MSG } from '../../src/domain/messages.js';
 import type { PriceList } from '../../src/domain/pricing.js';
 import { Session } from '../../src/domain/session.js';
+import type { TimeRange } from '../../src/domain/time-range.js';
 import { UserAccount } from '../../src/domain/user-account.js';
+import type { BookingRepository, ScheduledBooking } from '../../src/ports/booking-repository.js';
 import type { Clock } from '../../src/ports/clock.js';
 import type { CourtBooking, CourtBookingsQuery } from '../../src/ports/court-bookings-query.js';
 import type { CourtRepository } from '../../src/ports/court-repository.js';
@@ -107,6 +110,43 @@ export class MemoryUsers implements UserRepository {
     return Promise.resolve();
   }
 
+  findByIdForUpdate(id: string): Promise<UserAccount | null> {
+    return this.findById(id);
+  }
+
+  listActive(): Promise<UserAccount[]> {
+    return Promise.resolve(
+      [...this.accounts.values()]
+        .filter((a) => !a.isDeleted())
+        .sort((a, b) => (a.toSnapshot().email ?? '').localeCompare(b.toSnapshot().email ?? ''))
+        .map((a) => UserAccount.reconstitute(a.toSnapshot())),
+    );
+  }
+
+  listDeletionRequests(): Promise<UserAccount[]> {
+    return Promise.resolve(
+      [...this.accounts.values()]
+        .filter((a) => !a.isDeleted() && a.getDeletionRequestedAt() !== null)
+        .sort(
+          (a, b) =>
+            (a.getDeletionRequestedAt()?.getTime() ?? 0) -
+            (b.getDeletionRequestedAt()?.getTime() ?? 0),
+        )
+        .map((a) => UserAccount.reconstitute(a.toSnapshot())),
+    );
+  }
+
+  lockAndCountAdmins(): Promise<number> {
+    return Promise.resolve(
+      [...this.accounts.values()].filter((a) => !a.isDeleted() && a.getRole() === 'ADMIN').length,
+    );
+  }
+
+  save(account: UserAccount): Promise<void> {
+    this.accounts.set(account.id, UserAccount.reconstitute(account.toSnapshot()));
+    return Promise.resolve();
+  }
+
   recordLoginFailure(userId: string, at: Date, lockedUntil: Date | null): Promise<void> {
     this.failures.set(userId, [...(this.failures.get(userId) ?? []), at]);
     this.setLock(userId, lockedUntil);
@@ -151,6 +191,13 @@ export class MemorySessions implements SessionRepository {
 
   end(id: string, at: Date): Promise<void> {
     this.sessions.get(id)?.end(at);
+    return Promise.resolve();
+  }
+
+  endAllForUser(userId: string, at: Date): Promise<void> {
+    for (const s of this.sessions.values()) {
+      if (s.userId === userId && s.getEndedAt() === null) s.end(at);
+    }
     return Promise.resolve();
   }
 }
@@ -275,5 +322,112 @@ export class MemoryHolidays implements HolidayRepository {
 
   remove(date: string): Promise<boolean> {
     return Promise.resolve(this.holidays.delete(date));
+  }
+}
+
+export class MemoryBookings implements BookingRepository {
+  readonly bookings: Booking[] = [];
+  readonly locked: string[] = [];
+  /** Account contact of Players, keyed by player id (UC-12). */
+  readonly contacts = new Map<string, { name: string; phone: string }>();
+
+  insert(booking: Booking): Promise<void> {
+    const s = booking.toSnapshot();
+    const clash = this.bookings.some((b) => {
+      const o = b.toSnapshot();
+      return o.courtId === s.courtId && b.isActive() && o.range.overlaps(s.range);
+    });
+    if (clash) throw new SlotTakenError();
+    this.bookings.push(booking);
+    return Promise.resolve();
+  }
+
+  findById(bookingId: string): Promise<Booking | null> {
+    const b = this.bookings.find((x) => x.id === bookingId);
+    return Promise.resolve(b === undefined ? null : Booking.reconstitute(b.toSnapshot()));
+  }
+
+  findByIdForUpdate(bookingId: string): Promise<Booking | null> {
+    this.locked.push(bookingId);
+    return this.findById(bookingId);
+  }
+
+  listByPlayer(playerId: string): Promise<Booking[]> {
+    return Promise.resolve(
+      this.bookings
+        .filter((b) => b.playerId === playerId)
+        .map((b) => Booking.reconstitute(b.toSnapshot())),
+    );
+  }
+
+  saveCancellation(booking: Booking): Promise<void> {
+    const i = this.bookings.findIndex((b) => b.id === booking.id);
+    if (i >= 0) this.bookings[i] = Booking.reconstitute(booking.toSnapshot());
+    return Promise.resolve();
+  }
+
+  saveStatus(booking: Booking): Promise<void> {
+    return this.saveCancellation(booking);
+  }
+
+  listOverlapping(range: TimeRange): Promise<ScheduledBooking[]> {
+    return Promise.resolve(
+      this.bookings
+        .filter((b) => b.range.overlaps(range))
+        .sort((a, b) => a.range.start.getTime() - b.range.start.getTime())
+        .map((b) => {
+          const contact = b.playerId === null ? undefined : this.contacts.get(b.playerId);
+          return {
+            booking: Booking.reconstitute(b.toSnapshot()),
+            customerName: b.walkInCustomer?.fullName ?? contact?.name ?? null,
+            customerPhone: b.walkInCustomer?.phone.value ?? contact?.phone ?? null,
+          };
+        }),
+    );
+  }
+
+  listDueForCompletionForUpdate(now: Date): Promise<Booking[]> {
+    return Promise.resolve(
+      this.bookings
+        .filter((b) => b.getStatus() === 'CHECKED_IN' && b.range.end <= now)
+        .map((b) => Booking.reconstitute(b.toSnapshot())),
+    );
+  }
+
+  countActiveOfPlayer(playerId: string): Promise<number> {
+    return Promise.resolve(
+      this.bookings.filter((b) => b.playerId === playerId && b.isActive()).length,
+    );
+  }
+
+  lockPlayer(playerId: string): Promise<void> {
+    this.locked.push(playerId);
+    return Promise.resolve();
+  }
+
+  upcomingOnlineMinutes(playerId: string, now: Date): Promise<number> {
+    return Promise.resolve(
+      this.bookings
+        .map((b) => b.toSnapshot())
+        .filter(
+          (s) =>
+            s.playerId === playerId &&
+            s.channel === 'ONLINE' &&
+            s.status === 'BOOKED' &&
+            s.range.start > now,
+        )
+        .reduce((sum, s) => sum + s.range.durationMinutes(), 0),
+    );
+  }
+
+  isFree(courtId: string, range: TimeRange): Promise<boolean> {
+    return Promise.resolve(
+      !this.bookings.some(
+        (b) =>
+          b.toSnapshot().courtId === courtId &&
+          b.isActive() &&
+          b.toSnapshot().range.overlaps(range),
+      ),
+    );
   }
 }

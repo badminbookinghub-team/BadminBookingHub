@@ -147,7 +147,8 @@ describe('login (UC-02)', () => {
 
   it('does not let a deleted account log in', async () => {
     const deleted = UserAccount.reconstitute({
-      ...UserAccount.registerPlayer({
+      ...UserAccount.create({
+        role: 'PLAYER',
         id: 'gone',
         fullName: 'x',
         phone: PhoneNumber.of('0901234568'),

@@ -106,11 +106,15 @@ This file holds project state outside the chat, so work survives context compact
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
   - AC: AC-02.2, AC-03.2, AC-06.6, AC-06.7. TC: TC-F03-02. EP-24 – EP-27. DT-4.
 
-- [ ] **08 — Availability grid** (UC-05, UC-09 read side)
+- [x] **08 — Availability grid** (UC-05, UC-09 read side) (branch `feat/F03-BE-booking-engine`, spec `specs/08-availability.md`)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
   - AC: AC-04.1, AC-04.2. TC: TC-F04-01.
+  - Done: `AvailabilityService` (shared 30-minute span, Closed / Booked / Available per UC-05 step 5, D-24), a PG occupancy query with no PII, and public `GET /availability` (no-store, for ADR-005 polling).
+  - Tests: 9 unit + 10 integration tests (S08-1 – S08-8), covering TC-F04-01, every booking status (BR-31), the NFR-15 leak check for a Guest and another Player, and off-grid hours.
+  - Still open: the end-to-end ≤ 5 s NFR-03 / AC-04.3 measurement is module 19.
+  - Gate: format, lint, typecheck, unit (243 api + 1 web), integration (125), coverage (98.8 % lines) and build all pass.
 
-- [ ] **09 — Online booking** (UC-06, UC-08, UC-09)
+- [x] **09 — Online booking** (UC-06, UC-08, UC-09) (branch `feat/F03-BE-booking-engine`, spec `specs/09-booking.md`)
   - Covers:
     - BookingRulesService + ONLINE rules; quote; createOnline with the quota row lock
     - FR-06, FR-08, FR-09, FR-10, FR-15, FR-16, FR-17
@@ -118,23 +122,58 @@ This file holds project state outside the chat, so work survives context compact
     - NFR-12, local concurrency part (D-10)
   - AC: AC-03.1 – AC-03.6, AC-03.10, AC-05.1 – AC-05.7, AC-05.11, AC-05.13, AC-06.3 (new-booking part), AC-06.10 (booking rows).
   - TC: TC-F03-01, TC-F03-03, TC-F03-05, TC-F03-06, TC-F05-01, TC-F05-03, TC-F05-04. EP-11 – EP-16.
+  - Done:
+    - ONLINE rule set in UC-08 order (D-25), with `earliestStart` details for the lead-time rule
+    - `BookingService.quote` (grouped breakdown) and `createOnline`: player lock → court lock → rules → price check (`PRICE_CHANGED`) → insert (23P01 → 409)
+    - Player-only `POST /bookings/quote` and `POST /bookings`
+  - Tests: 18 unit + 18 integration tests (S09-1 – S09-14), covering:
+    - every AC-05.1 row over both endpoints
+    - lead-time and window boundaries, quota incl. AC-05.7 (simultaneous requests), AC-06.10 rows
+    - overlap, adjacent and Cancelled cases
+    - 20 Players × 3 intervals simultaneously → exactly one booking each, with no overlaps in the database
+    - price lock (AC-03.6)
+  - Found by the tests: the exclusion-check deadlock (40P01) under 20 concurrent inserts. Fixed by locking the court row `FOR UPDATE` on creation (D-16 addendum, D-22 updated).
+  - Gate: format, lint, typecheck, unit (261 api + 1 web), integration (143), coverage (98.7 % lines) and build all pass.
 
-- [ ] **10 — My Bookings & Player cancellation** (UC-10, UC-11)
+- [x] **10 — My Bookings & Player cancellation** (UC-10, UC-11) (branch `feat/F03-BE-booking-engine`, spec `specs/10-my-bookings.md`)
   - Covers: FR-11, FR-12, FR-18; BR-08 – BR-10, BR-28; NFR-15 (ownership → 404).
   - AC: AC-03.7, AC-03.8, AC-03.9, AC-05.8 – AC-05.10, AC-05.12, AC-06.10 (cancel rows), AC-06.11 (listing). TC: TC-F03-08, TC-F03-09. DT-2.
+  - Done:
+    - `Booking.onlineCancelOption` (DT-2 as `ALLOWED` / `CONTACT_VENUE` / `NONE`, for the SCR-06 button)
+    - `BookingQueryService.listMine` (upcoming / past by end time, quota usage) and `getMine`; `BookingService.cancelByPlayer` (booking row `FOR UPDATE`, `PLAYER_ONLINE` record)
+    - Player-only `GET /me/bookings`, `GET /me/bookings/:id`, `POST /me/bookings/:id/cancel`; decisions in D-26
+  - Tests: 24 unit + 12 integration tests (S10-1 – S10-12), covering DT-2 R1/R3/R4 boundaries, M = 12 h, quota release, A4 statuses, no PII in the list, 404 for another Player's id, and two simultaneous cancels of one booking.
+  - Gate: format, lint, typecheck, unit (285 api + 1 web), integration (155), coverage (99.1 % lines) and build all pass.
 
-- [ ] **11 — Front desk** (UC-12 – UC-16)
+- [x] **11 — Front desk** (UC-12 – UC-16) (branch `feat/F07-BE-front-desk`, spec `specs/11-front-desk.md`)
   - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
   - AC: AC-07.1 – AC-07.9, AC-07.10b, AC-07.11 – AC-07.14. TC: TC-F07-02, TC-F07-04, TC-F07-10, TC-F07-11. EP-18 – EP-23. DT-3.
+  - Done:
+    - domain: WALK_IN rule set (`walkInToday`, `startNotBeforeNow`), `Booking.staffActions` (DT-3 flags for SCR-08)
+    - `BookingQueryService.schedule` (active courts, every status, customer contact, `IN_USE` / `FREE` only for today)
+    - `BookingService.quoteWalkIn` / `createWalkIn` (court lock, customer + rule report, price check), `checkIn`, `markNoShow`, `cancelByStaff` (booking row `FOR UPDATE`)
+    - Staff/Admin-only `/front-desk/*` endpoints; decisions in D-27
+  - Tests: 27 unit + 19 integration tests (S11-1 – S11-12), covering the AC-07.2 check-in table, No-show at 18:25 / 18:26 with slots released and reused by a walk-in, no automatic No-show, AC-07.5 quota unchanged, AC-07.6a/b, AC-07.12/14 messages, Staff and Admin reasons, terminal statuses, and Player 403 with no data.
+  - Gate: format, lint, typecheck, unit (312 api + 1 web), integration (174), coverage (99.2 % lines) and build all pass.
 
-- [ ] **12 — StatusScheduler / maintenance**
+- [x] **12 — StatusScheduler / maintenance** (branch `feat/F07-BE-front-desk`, spec `specs/12-status-scheduler.md`)
   - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
   - AC: AC-07.10a, AC-07.4.
+  - Done: `BookingMaintenanceService.completeDue` (due Checked-in rows locked `FOR UPDATE`, `Booking.complete`); `StatusScheduler` in `adapters/scheduler/` (catch-up tick at start, `SCHEDULER_INTERVAL_MS`, no overlap, errors logged); started by `server.ts` only and stopped by `Runtime.close()`.
+  - Tests: 4 unit + 3 integration tests (S12-1 – S12-4): Completed at exactly 19:00 and not at 18:59, Booked never changed, walk-ins and several due rows in one tick, interval/overlap/error handling with fake timers. Smoke test: the built server ticked every second against the dev database without errors.
+  - Gate: format, lint, typecheck, unit (316 api + 1 web), integration (177), coverage (99.2 % lines) and build all pass.
 
-- [ ] **13 — Admin user accounts & account deletion** (UC-22, UC-24)
+- [x] **13 — Admin user accounts & account deletion** (UC-22, UC-24) (branch `feat/F06-BE-user-accounts`, spec `specs/13-user-admin.md`)
   - Covers: FR-24, FR-03 (immediate role change), FR-04; BR-34, BR-35, BR-37 – BR-39; D-12.
   - AC: AC-06.8, AC-06.9, AC-06.14. TC: TC-F06-07.
   - FR-04 tests are derived from FR-04 / BR-34 / BR-35 / UC-22 A2 (D-12).
+  - Done:
+    - domain `UserAccount.create` (any role), `changeRole` (BR-39), `requestDeletion` (BR-34), `anonymize` (BR-35)
+    - shared `createAccount` validation for UC-01 and UC-22 (register refactored onto it)
+    - `UserAdminService`: list, create, changeRole (all Admin rows locked before counting), deletion requests, approveDeletion (re-check under the Player row lock, anonymise, end sessions, close request), requestDeletion, bootstrapAdmin
+    - `/admin/users*`, `/admin/deletion-requests*`, `/me/deletion-request`; operator CLI `npm run admin:create` (D-20 follow-up); decisions in D-28
+  - Tests: 10 unit + 8 integration tests (S13-1 – S13-10): TC-F06-07 steps 1 – 9, AC-06.9 in an open session, two Admins demoting each other at once, the full deletion flow incl. a booking made after the request, old session → 401, email reusable after deletion.
+  - Gate: format, lint, typecheck, unit (326 api + 1 web), integration (185), coverage (99.3 % lines) and build all pass.
 
 - [x] **14 — Web foundation** (branch `feat/F01-FE-auth-shell`, spec `specs/14-web-foundation.md`)
   - Covers: router with role home screens (UC-02 step 8); API client with the CSRF-compatible fetch; session context; Vietnamese strings catalog; DD/MM/YYYY and VND formatting; responsive shell and sidebar; field-level error display.
