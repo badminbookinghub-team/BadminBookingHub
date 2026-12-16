@@ -39,6 +39,8 @@ const policy: FakeResponse = {
       slotMinutes: 30,
       checkInOpensBeforeMinutes: 15,
       checkInClosesAfterMinutes: 25,
+      peakStart: '17:00',
+      peakEnd: '21:00',
     },
   },
 };
@@ -186,7 +188,7 @@ describe('S15-2 SCR-03 Court Catalog (UC-04)', () => {
     expect(card).not.toBeNull();
     const c = within(card as HTMLElement);
     expect(c.getByText('05:00 – 23:00')).toBeInTheDocument();
-    expect(c.getByText('150.000 VND/giờ')).toBeInTheDocument();
+    expect(c.getByRole('cell', { name: '150.000 VND/giờ' })).toBeInTheDocument();
     expect(c.getByRole('link', { name: 'Xem lịch trống Sân 01' })).toHaveAttribute(
       'href',
       '/availability?court=c1',
@@ -341,8 +343,11 @@ describe('S15-6 SCR-05 Booking Confirmation (UC-06)', () => {
       'POST /bookings': { status: 201, body: { booking: booked } },
     });
     renderAt(path, <AppRoutes />);
-    expect(await screen.findByText('18:00–20:00 · Cao điểm')).toBeInTheDocument();
-    expect(screen.getByText('4 × 60.000 VND')).toBeInTheDocument();
+    const line = (await screen.findAllByText('18:00–20:00')).find((e) =>
+      e.classList.contains('line-time'),
+    );
+    expect(line?.closest('li')).toHaveTextContent('18:00–20:00 · 4 × 60.000 VND (mỗi 30 phút)');
+    expect(screen.getByText(vi.confirm.band.PEAK)).toHaveClass('band-peak');
     expect(await screen.findByText(vi.confirm.cancelRule('6'))).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: vi.confirm.submit }));
     expect(await screen.findByText(vi.confirm.successTitle)).toBeInTheDocument();
@@ -417,7 +422,10 @@ describe('S15-6 SCR-05 Booking Confirmation (UC-06)', () => {
     });
     renderAt(path, <AppRoutes />);
     await userEvent.click(await screen.findByRole('button', { name: vi.confirm.submit }));
-    expect(await screen.findByRole('heading', { name: vi.calendar.title })).toBeInTheDocument();
+    // The title is the date (Penpot SCR-04); the page name leads it for screen readers.
+    expect(
+      await screen.findByRole('heading', { name: new RegExp(`^${vi.calendar.title}:`) }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Khung giờ này không còn trống');
   });
 });

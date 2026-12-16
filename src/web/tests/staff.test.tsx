@@ -26,6 +26,8 @@ const policy = (now: string): FakeResponse => ({
       slotMinutes: 30,
       checkInOpensBeforeMinutes: 15,
       checkInClosesAfterMinutes: 25,
+      peakStart: '17:00',
+      peakEnd: '21:00',
     },
   },
 });
@@ -82,10 +84,10 @@ describe('SCR-08 Daily Schedule (UC-12 – UC-16)', () => {
     });
     renderAt('/front-desk', <AppRoutes />);
     const status = await screen.findByRole('list', { name: vi.schedule.courtStatus });
-    expect(within(status).getByText('Sân 01:').parentElement).toHaveTextContent(
+    expect(within(status).getByText('Sân 01').closest('li')).toHaveTextContent(
       'Sân 01: Đang sử dụng',
     );
-    expect(within(status).getByText('Sân 03:').parentElement).toHaveTextContent('Sân 03: Trống');
+    expect(within(status).getByText('Sân 03').closest('li')).toHaveTextContent('Sân 03: Trống');
     expect(screen.getAllByText('0900000001')).toHaveLength(2);
     expect(screen.getByText(vi.schedule.walkInTag)).toBeInTheDocument();
     expect(screen.getByLabelText(vi.schedule.date)).toHaveValue('02/11/2026');

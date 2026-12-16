@@ -37,6 +37,8 @@ const policy: PublicPolicy = {
   slotMinutes: 30,
   checkInOpensBeforeMinutes: 15,
   checkInClosesAfterMinutes: 25,
+  peakStart: '17:00',
+  peakEnd: '21:00',
 };
 
 /** The landing page as Vite builds it from src/web/index.html. */

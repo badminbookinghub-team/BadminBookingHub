@@ -102,7 +102,7 @@ describe('SCR-10 Court Management (UC-17 – UC-19)', () => {
     await user.type(close, '21:00');
     await user.click(within(dialog()).getByRole('button', { name: a.courts.preview }));
     expect(await screen.findByText(a.courts.kept)).toBeInTheDocument();
-    expect(screen.getByText(/12\/11\/2026 · 21:00–22:00 · Người Chơi Một/)).toBeInTheDocument();
+    expect(dialog()).toHaveTextContent('12/11/2026 · 21:00–22:00 · Người Chơi Một');
     expect(calls.find((c) => c.path.includes('impact'))?.path).toBe(
       '/admin/courts/c1/opening-hours/impact?openTime=05%3A00&closeTime=21%3A00',
     );
@@ -146,12 +146,13 @@ describe('SCR-10 Court Management (UC-17 – UC-19)', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: `${a.courts.deactivate} Sân 01` }));
     expect(within(dialog()).getByRole('button', { name: a.back })).toHaveFocus();
-    await user.click(within(dialog()).getByRole('button', { name: a.confirm }));
-    const alert = await screen.findByRole('alert');
+    await user.click(within(dialog()).getByRole('button', { name: a.courts.deactivate }));
+    const alert = await within(dialog()).findByRole('alert');
     expect(alert).toHaveTextContent('Không thể ngừng hoạt động sân còn lịch đặt');
-    expect(alert).toHaveTextContent('09/11/2026 · 18:00–19:00 · Người Chơi Hai');
+    expect(dialog()).toHaveTextContent('09/11/2026 · 18:00–19:00 · Người Chơi Hai');
+    await user.click(within(dialog()).getByRole('button', { name: a.back }));
     await user.click(screen.getByRole('button', { name: `${a.courts.activate} Sân Bảo Trì` }));
-    await user.click(within(dialog()).getByRole('button', { name: a.confirm }));
+    await user.click(within(dialog()).getByRole('button', { name: a.courts.activate }));
     expect(await screen.findByText(a.courts.activated)).toBeInTheDocument();
   });
 });
@@ -181,7 +182,7 @@ describe('SCR-11 Price List & Public Holidays (UC-20, UC-21)', () => {
     const user = userEvent.setup();
     const normal = await screen.findByLabelText(a.prices.normal);
     await waitFor(() => {
-      expect(normal).toHaveValue('80000');
+      expect(normal).toHaveValue('80.000');
     });
     expect(screen.getByText(a.prices.peakPeriod('17:00', '21:00'))).toBeInTheDocument();
     await user.clear(normal);
