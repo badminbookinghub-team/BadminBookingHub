@@ -74,6 +74,13 @@ describe('showSession (S22-3)', () => {
     expect(hrefs('a[href="/login"], a[href="/register"]')).toEqual([]);
   });
 
+  it('drops the whole "Cần tài khoản…" line from the steps band', () => {
+    expect(document.querySelector('.steps-account')).not.toBeNull();
+    showSession(document, player, () => undefined);
+    expect(document.querySelector('.steps-account')).toBeNull();
+    expect(document.body.textContent).not.toContain('Cần tài khoản');
+  });
+
   it('writes the name as text, never as markup', () => {
     showSession(document, { ...player, fullName: '<img src=x onerror=alert(1)>' }, () => undefined);
     expect(document.querySelector('.account-chip img')).toBeNull();

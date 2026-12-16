@@ -388,7 +388,10 @@ This file holds project state outside the chat, so work survives context compact
   - Penpot (file "UI/UX"), in the same pass: page 04 — the two 1440 auth frames moved to x = 790;
     page 02 — the closing band's gutter corrected from 58 to 64 px (its right edge and the footer
     links with it) and the steps' secondary button moved to end at 1376 px.
-  - Gate: format, lint, typecheck, api unit (333) and web unit (81) all pass. The API integration
+  - For a signed-in visitor the whole "Cần tài khoản để đặt sân…" line leaves the steps band, not
+    only its button, as "Landing – Đã đăng nhập – 1440" draws it. That frame was 845/2056 like the
+    guest one and is now 753/1964; its decorative grid was re-cut rather than scaled with the band.
+  - Gate: format, lint, typecheck, api unit (333) and web unit (82) all pass. The API integration
     suite was not re-run: nothing outside `src/web` and the docs changed, and CI runs it on the push.
 
 - [ ] **19 — End-to-end suite**

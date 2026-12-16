@@ -146,7 +146,9 @@ export function showSession(doc: Document, user: SessionUser, onLogout: () => vo
       a.textContent = link.label;
     });
   }
-  for (const a of doc.querySelectorAll('.steps a[href="/register"]')) a.remove();
+  // "Landing – Đã đăng nhập – 1440" ends the steps band at the figures: the sentence "Cần tài
+  // khoản để đặt sân…" and its button have nothing to say to someone who is already signed in.
+  doc.querySelector('.steps-account')?.remove();
 }
 
 /** Asks GET /auth/me; a guest (401) or a failed request leaves the page as shipped. */

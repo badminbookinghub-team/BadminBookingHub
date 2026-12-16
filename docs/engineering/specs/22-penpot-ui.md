@@ -66,7 +66,9 @@ Penpot page 02, frames "Landing – Đã đăng nhập – 1440 / 390".
 - For a user:
   - "Đăng nhập" and "Đăng ký" in the bar are replaced by the account chip: lime avatar with the initials, then the name and a chevron (below 640 px the avatar alone);
   - the chip opens a menu: name and email, the role's screens, "Đăng xuất". Escape and a click outside close it;
-  - the closing links to `/login` and `/register` point to the role's screens; "Tạo tài khoản" is removed.
+  - the closing links to `/login` and `/register` point to the role's screens;
+  - the whole "Cần tài khoản để đặt sân…" line leaves the steps band, button and sentence together, as
+    "Landing – Đã đăng nhập – 1440" draws it: the band is 753 px and the page 1964 px tall there.
 - The role's screens are the first items of its app navigation:
 
   | Role | Screens |
@@ -112,7 +114,7 @@ The landing page (D-43), 16/12/2026:
 |---|---|---|
 | S22-1 | Every screen of specs 15 – 17 and the landing page use §2 – §4; screenshots at 1440 and 390 px are read against the Penpot frames | §2 – §4 |
 | S22-2 | No photograph is stretched: each `<img>` in a frame has `object-fit: cover` | §5 |
-| S22-3 | For a user, the bar shows the chip with the initials and no sign-in links; the menu opens and closes (chip, Escape, click outside); "Đăng xuất" runs the logout; the closing links point to the role's screens; a name with markup stays text | §6 |
+| S22-3 | For a user, the bar shows the chip with the initials and no sign-in links; the menu opens and closes (chip, Escape, click outside); "Đăng xuất" runs the logout; the closing links point to the role's screens; the "Cần tài khoản…" line leaves the steps band; a name with markup stays text | §6 |
 | S22-4 | `accountLinks` gives each role the screens of the §6 table | §6 |
 | S22-5 | GET `/auth/me` with a user shows the chip; a guest keeps the shipped page | §6 |
 | S22-6 | The tests of specs 14 – 17 and 20 pass; where only the markup moved, the queries follow it | — |
