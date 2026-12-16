@@ -68,6 +68,92 @@ export const vi = {
     goLogin: 'Đăng nhập',
     goCourts: 'Xem danh sách sân',
   },
+  catalog: {
+    title: 'Danh sách sân',
+    count: (n: number) => `${String(n)} sân đang hoạt động`,
+    priceNote: 'Giá tính theo từng 30 phút.',
+    capacity: (n: number) => `${String(n)} người`,
+    location: 'Vị trí',
+    hours: 'Giờ mở cửa',
+    normal: 'Thường',
+    peak: 'Cao điểm',
+    weekend: 'Cuối tuần, lễ',
+    perHour: '/giờ',
+    viewAvailability: 'Xem lịch trống',
+    empty: 'Hiện chưa có sân nào hoạt động', // SCR-04 row 11
+    loadError: 'Không thể tải danh sách sân lúc này', // D-30 (proposed)
+    retry: 'Thử lại',
+  },
+  calendar: {
+    title: 'Lịch trống',
+    prevWeek: 'Tuần trước',
+    nextWeek: 'Tuần sau',
+    weekdays: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+    outsideWindow: 'Ngoài thời gian đặt',
+    legend: 'Chú thích',
+    available: 'Trống',
+    booked: 'Đã đặt',
+    closed: 'Đóng',
+    selected: 'Đang chọn',
+    courtTabs: 'Chọn sân',
+    oneSlotHint: 'Chọn thêm ít nhất 1 ô liền kề: thời lượng tối thiểu 60 phút, theo bước 30 phút', // row 10
+    rangeBlocked: 'Khung giờ đã chọn có ô không trống', // D-30 (proposed)
+    slotTaken: 'Khung giờ này không còn trống', // AC-04.3
+    selection: 'Lựa chọn của bạn',
+    court: 'Sân',
+    date: 'Ngày',
+    time: 'Giờ',
+    duration: 'Thời lượng',
+    estimate: 'Tạm tính',
+    loginForPrice: 'Đăng nhập để xem giá và đặt sân', // D-30 (proposed)
+    continue: 'Tiếp tục',
+    empty: 'Hiện chưa có sân nào hoạt động', // SCR-04 row 11
+    loadError: 'Không thể tải lịch trống lúc này', // SCR-04 row 11
+    nothingSelected: 'Chọn ô bắt đầu và ô kết thúc trên cùng một sân.',
+  },
+  confirm: {
+    title: 'Xác nhận đặt sân',
+    back: 'Quay lại lịch',
+    info: 'Thông tin đặt sân',
+    price: 'Chi tiết giá',
+    total: 'Tổng cộng',
+    band: { NORMAL: 'Thường', PEAK: 'Cao điểm', WEEKEND: 'Cuối tuần, lễ' },
+    policyTitle: 'Chính sách đặt sân',
+    priceFixed: 'Giá được chốt khi đặt sân, không thay đổi khi bảng giá thay đổi.',
+    cancelRule: (hours: string) => `Hủy trực tuyến khi còn ít nhất ${hours} giờ trước giờ chơi.`,
+    payAtVenue: 'Thanh toán tại sân.',
+    submit: 'Xác nhận đặt sân',
+    submitting: 'Đang đặt sân…',
+    priceChanged: 'Giá đã thay đổi, vui lòng xác nhận lại', // SCR-05 row 8
+    oldTotal: 'Giá trước',
+    newTotal: 'Giá mới',
+    confirmNew: 'Xác nhận với giá mới',
+    pickOther: 'Chọn giờ khác',
+    earliest: 'Giờ bắt đầu sớm nhất',
+    failed: 'Không thể hoàn tất đặt sân lúc này', // SCR-05 row 7
+    successTitle: 'Đặt sân thành công',
+    code: 'Mã đặt sân',
+    checkInReminder: (from: string, to: string) => `Vui lòng check-in từ ${from} đến ${to}.`,
+    goMyBookings: 'Xem lịch đặt của tôi',
+    bookMore: 'Đặt thêm sân',
+  },
+  myBookings: {
+    title: 'Lịch đặt của tôi',
+    upcoming: 'Sắp tới',
+    past: 'Đã qua',
+    quota: 'Hạn mức đặt sân',
+    quotaUsed: (used: string, total: string) => `Đã dùng ${used} / ${total} giờ`,
+    lockedPrice: 'Giá đã chốt',
+    cancel: 'Hủy đặt sân',
+    contactVenue: 'Đã quá hạn hủy trực tuyến, vui lòng liên hệ sân', // AC-05.9
+    dialogTitle: 'Xác nhận hủy đặt sân',
+    dialogText: 'Bạn có chắc muốn hủy đặt sân này?',
+    confirmCancel: 'Xác nhận hủy',
+    cancelled: 'Đã hủy đặt sân', // D-30 (proposed)
+    empty: 'Bạn chưa có lịch đặt nào', // D-30 (proposed)
+    findCourt: 'Tìm sân',
+    loadError: 'Không thể tải lịch đặt lúc này',
+  },
   account: {
     title: 'Tài khoản',
     info: 'Thông tin cá nhân',
@@ -81,6 +167,66 @@ export const vi = {
     send: 'Gửi yêu cầu',
     sent: 'Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu.', // D-30 (proposed)
     error: 'Không thể gửi yêu cầu lúc này, vui lòng thử lại sau',
+  },
+  schedule: {
+    title: 'Lịch trong ngày',
+    date: 'Ngày',
+    courtStatus: 'Tình trạng sân hiện tại',
+    inUse: 'Đang sử dụng', // AC-07.1
+    free: 'Trống', // AC-07.1 (D-31)
+    court: 'Sân',
+    time: 'Giờ',
+    customer: 'Khách hàng',
+    phone: 'Số điện thoại',
+    status: 'Trạng thái',
+    actions: 'Thao tác',
+    walkInTag: 'Tại quầy', // D-31 (proposed)
+    checkIn: 'Check-in',
+    noShow: 'Đánh dấu vắng mặt',
+    cancel: 'Hủy đặt sân',
+    checkedIn: 'Check-in thành công', // AC-07.2
+    markedNoShow: 'Đã đánh dấu vắng mặt', // D-31 (proposed)
+    cancelled: 'Đã hủy đặt sân', // D-31 (proposed)
+    walkInCreated: 'Đã tạo booking tại quầy', // D-31 (proposed)
+    newWalkIn: 'Tạo booking tại quầy',
+    empty: 'Không có lịch đặt nào trong ngày này', // D-31 (proposed)
+    loadError: 'Không thể tải lịch trong ngày lúc này', // D-31 (proposed)
+    retry: 'Thử lại',
+    cancelTitle: 'Hủy đặt sân thay khách',
+    reason: 'Lý do hủy',
+    reasonCustomer: 'Khách hàng yêu cầu', // AC-07.8
+    reasonVenue: 'Sân đóng cửa / Sự cố sân', // AC-07.11
+    reasonRequired: 'Vui lòng chọn lý do hủy', // D-27
+    confirmCancel: 'Xác nhận hủy',
+    price: 'Giá',
+  },
+  walkIn: {
+    title: 'Tạo booking tại quầy',
+    date: 'Ngày đặt sân',
+    today: (date: string) => `Hôm nay, ${date}`,
+    court: 'Sân',
+    start: 'Giờ bắt đầu',
+    duration: 'Thời lượng',
+    choose: 'Chọn…',
+    fullName: 'Họ và tên khách hàng',
+    phone: 'Số điện thoại khách hàng',
+    consent:
+      'Khách hàng đã đồng ý cho BadminBookingHub dùng họ tên và số điện thoại để quản lý đặt sân, theo Chính sách dữ liệu cá nhân.', // D-31 (proposed)
+    priceTitle: 'Thông tin giá',
+    total: 'Tổng cộng',
+    noDeposit: 'Booking tại quầy không cần đặt cọc.',
+    preview: 'Xem giá',
+    previewing: 'Đang tính giá…',
+    submit: 'Tạo booking tại quầy',
+    submitting: 'Đang tạo…',
+    back: 'Quay lại',
+    noStart: 'Không còn giờ bắt đầu nào trong hôm nay cho sân này',
+  },
+  date: {
+    previous: 'Ngày trước',
+    next: 'Ngày sau',
+    today: 'Hôm nay',
+    invalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 wording
   },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)

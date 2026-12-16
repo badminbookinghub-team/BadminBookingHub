@@ -321,6 +321,15 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | AWS resources | PA3 §3.5 names EC2, ECR, SSM, the EBS volume and OIDC | Region `ap-southeast-1`; ECR repositories `bbh-api` and `bbh-web` keep the last 10 images; IAM role `bbh-github-deploy`, trusted only for the GitHub environment `production` of this repository (the repository uses GitHub's immutable OIDC subject `repo:badminbookinghub-team@342774796/BadminBookingHub@1417216217:environment:production`; the classic form is also allowed), which allows deployments only from `main`; instance role `bbh-ec2` (SSM core + ECR read); security group with 80 and 443 only; IMDSv2 required; 30 GiB encrypted gp3 root volume |
 | Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). Its starting data is then loaded through the Admin API by `npm run trial:config` (D-36, spec 21) |
 
+## D-35 Landing page and look of the application — Assumed (requested by the team, 14/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Start page | PA3: SCR-03 (court catalog) is the guest's first screen; no landing page is specified | `/` is a static landing page (`src/web/index.html`); the application moves to `app.html` and serves every other route, so SCR-03 stays at `/courts` and every screen of specs 14 – 17 is unchanged (spec 20 §1). The SPA's own `/` route (HomeRedirect) is still reached by in-app navigation |
+| Facts on the landing page | The SRS gives the rules but not the venue's own data (address, phone, photographs) | Only system facts appear: rates, opening hours, booking window, minimum duration, cancellation deadline and the peak window. They ship as the defaults and are refreshed from the public GET `/courts` and GET `/booking-policy` (spec 20 §2). No address, phone, map or review is shown until the team supplies them |
+| Photographs | None supplied | Six licensed Wikimedia Commons photographs as stand-ins: an empty indoor hall, a racket with a shuttlecock, and a shuttlecock close-up. They are credited on `/credits.html` and are to be replaced with the venue's own photographs |
+| Design system | PA3 mockups give layouts, not a visual system | `design-taste-frontend` (tasteskill 2.5): place kind, short page. Dealt: palette `cool-white-slate`, type Nunito, nav split, footer visit with a brand-colour band, solid buttons, arc mark, the `picture-develops` moment. The kit is copied as it is into `src/web/public/assets`, outside lint and format |
+| Money format | Mockups write "80.000đ" | BR-36 / D-29 "80.000 VND" everywhere, landing page included |
+
 ## D-36 Starting configuration of the trial — Assumed (requested by the team, 14/12/2026)
 | Item | Docs | Decision |
 |---|---|---|

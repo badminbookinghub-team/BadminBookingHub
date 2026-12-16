@@ -265,6 +265,34 @@ This file holds project state outside the chat, so work survives context compact
     - k6 scripts for NFR-01, NFR-02, NFR-12
   - Requirements: NFR-01, NFR-02, NFR-05, NFR-12, NFR-14; ADR-004. These are environment-bound (D-10).
 
+- [x] **20 — Landing page & UI redesign** (branch `feat/ui-redesign`, spec `specs/20-ui-redesign.md`)
+  - Requested by the team on 14/12/2026 after the trial went live; decisions in D-35.
+  - Part 1 — landing page at `/`:
+    - static `index.html` plus `src/landing/*` (facts from GET `/courts` and `/booking-policy`); the SPA moved to `app.html`; `deploy/web-nginx.conf` and the Vite plugin route `/` → landing and everything else → app.
+    - Tests: 8 web tests (S20-2 – S20-4).
+    - S20-1 checked on the web image (routes, cache headers) and on the Vite dev server.
+    - S20-5: `GATE: PASS`. copy-lint 0/0; consistency 0 FAIL at 1440 and 390, 14 WARN kept:
+      - the SPA routes are not in the static build;
+      - Vietnamese words are one syllable each, so the h1 counts 10 "words";
+      - the skip link is in Vietnamese;
+      - the hero and the nav share "Đặt sân";
+      - the API is not reachable from the checker.
+    - check.mjs: no findings at the 5 sizes; perf.mjs PASS.
+    - Deployed to the trial from `main`.
+  - Part 2 — application restyle (S20-6):
+    - `styles.css` tokens moved to the landing palette and Nunito.
+    - White header with the arc mark; the brand links back to the landing page.
+    - Dark slate sidebar for Staff and Admin.
+    - White cards and tables on the pale ground; hatched booked slots; the selection panel on a card.
+    - Buttons step on hover and press on click; destructive row actions are outlined (their dialogs keep the solid button).
+    - Pill badges with a dot; sign-in and registration on a card.
+    - No route, text, field or API call changed.
+  - Visual check: temporary Playwright screenshots (outside the repo) of all 15 screens per role at 1440 and 390 against the seeded dev stack. Fixed after review:
+    - the header's `backdrop-filter` made it the containing block of the fixed bottom nav at 390 px, so the nav covered the brand. The filter was removed;
+    - the slots wrapped 3 per row instead of 4;
+    - the price breakdown wrapped its amounts.
+  - Gate: format, lint, typecheck, unit (326 api + 70 web), integration (187) and build all pass.
+
 - [x] **21 — Trial starting configuration** (branch `feat/trial-config`, spec `specs/21-trial-config.md`)
   - Requested by the team on 14/12/2026; decisions in D-36 (PA4 accounts and courts in the public trial, accepted risk).
   - Done:
