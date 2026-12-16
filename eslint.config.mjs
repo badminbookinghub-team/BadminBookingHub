@@ -10,7 +10,15 @@ const infrastructurePackages = ['express', 'pg', 'bcrypt', 'bcryptjs', 'supertes
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'docs/**', 'pa/**'],
+    // src/web/public/assets: the design-taste-frontend kit, copied as it is (spec 20).
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      'docs/**',
+      'pa/**',
+      'src/web/public/assets/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

@@ -1,0 +1,51 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f47425568.webp",
+   "files": [
+    "photo-f47425568-500.webp",
+    "photo-f47425568-960.webp",
+    "photo-f47425568-1280.webp",
+    "photo-f47425568.webp",
+    "photo-f47425568-780x975.webp"
+   ],
+   "id": "f47425568",
+   "alt": "Indoor badminton court",
+   "by": "Alanands3",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Indoor_badminton_court.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f69770121-960.webp",
+   "files": [
+    "photo-f69770121-500.webp",
+    "photo-f69770121-960.webp"
+   ],
+   "id": "f69770121",
+   "alt": "Rachetă de badminton şi fluturaş",
+   "by": "Vladimir Maftei, http://www.enciclopedie.info/",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rachet%C4%83_de_badminton_%C5%9Fi_flutura%C5%9F.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f202490908.webp",
+   "files": [
+    "photo-f202490908-500.webp",
+    "photo-f202490908-960.webp",
+    "photo-f202490908.webp"
+   ],
+   "id": "f202490908",
+   "alt": "Badminton shuttlecock close-up (47541589452)",
+   "by": "Ivan Radic",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Badminton_shuttlecock_close-up_(47541589452).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

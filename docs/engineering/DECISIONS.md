@@ -297,5 +297,38 @@ Readable Markdown copies are in `docs/engineering/source/`.
 | Policy units on SCR-13 | D-21: the API is in minutes, the form in hours | Hours with step 0,5 for the quota and the deadline; converted to minutes on save |
 | Messages | Not quoted | Proposed: "Đã lưu thông tin sân", "Đã cập nhật giờ mở cửa", "Đã ngừng hoạt động sân", "Đã kích hoạt sân", "Đã cập nhật bảng giá", "Đã thêm ngày lễ", "Đã xóa ngày lễ", "Đã tạo tài khoản", "Đã cập nhật vai trò", "Đã xóa dữ liệu cá nhân của tài khoản", "Không có yêu cầu xóa tài khoản nào", "Đã cập nhật chính sách đặt sân", and the effect texts in spec 17 |
 
+## D-33 Deployment details not fixed by PA3 — Assumed
+| Item | Docs | Decision |
+|---|---|---|
+| Where NGINX runs | PA3 §3.5 node table: "NGINX — Reverse proxy (host)"; web, api and db are containers | NGINX and Certbot are installed on the EC2 host. Inside its container the API listens on `0.0.0.0:3000`. Compose publishes it only as `127.0.0.1:3000`, which keeps PA3's "bound to 127.0.0.1:3000". The web container is published as `127.0.0.1:8080` |
+| HTTP `/api` rejection | NFR-05 "rejected"; PA3 §3.1 "without forwarding or redirecting"; no status given | `403`, returned by NGINX itself |
+| Deployment trigger | NFR-14 "successful merges to main"; PA3 step 1 runs lint/tests first | `deploy.yml` is a reusable workflow. The `deploy` job of CI calls it after `verify` and `docker-images` pass on a push to `main` (D-34). It does not repeat the checks. `workflow_run` was rejected because it only fires for workflow files on the default branch |
+| Delivering the Compose file | PA3 steps 3 – 6 do not say how EC2 gets the current Compose file | The SSM command carries `docker-compose.prod.yml` and `remote-deploy.sh` (base64), so EC2 needs neither repository access nor SSH |
+| AWS identifiers | Not in the docs | GitHub repository variables `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `ECR_REGISTRY`, `EC2_INSTANCE_ID`, `APP_URL`; ECR repositories `bbh-api` and `bbh-web`; image tag = commit SHA |
+| Production secrets | Blueprint §8: "supplied on EC2 through the environment" | `/opt/bbh/.env`, mode 600, written by the operator; template `deploy/.env.prod.example` |
+| Backups | ADR-004: "daily EBS snapshot or nightly pg_dump" | Nightly `pg_dump -Fc` at 02:30 into `/var/backups/bbh`, keeping 7 days (no extra AWS service) |
+| Load-test seed (PA4 Table 2.5-C) | "≥ 5,000 seeded booking records placed outside the non-conflicting test slots and the 30 intervals" | All 5,000+ seeded bookings are in the past 100 days (COMPLETED / NO_SHOW / CANCELLED). They therefore never conflict, never count towards a quota and are removable by a fixed `created_at` marker |
+| NFR-02 "verify booking results" with a 10-hour quota | 20 VUs × 5 min would exceed BR-06 for every Player | Each iteration books and then cancels its own non-conflicting slot (≥ 2 days ahead, outside the cancellation deadline). The booking is verified as `201` / `BOOKED` and the quota stays free |
+| NFR-12 "eligible Players" over 30 intervals | 30 one-hour wins can exceed one Player's 10-hour quota, which would turn a conflict into a quota refusal | The script's `setup` raises the quota to 1,800 minutes through `PUT /admin/settings`, and `teardown` restores it ("resetting test data as needed", NFR-12). Rounds start at fixed wall-clock instants to synchronise the 20 requests |
+| k6 installation | PA4 names k6 only | Run through the `grafana/k6` Docker image |
+
+## D-34 Trial environment on DuckDNS, deployed from main — Assumed (requested by the team, 14/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Deploying branch | NFR-14 and PA3 deploy on merges to `main` | Every module branch is merged into `main` through a reviewed pull request, and each merge is deployed to the trial EC2, so the team uses the system at the same commit CI verified. CI runs on pushes and PRs for `main` only; its `deploy` job deploys after the checks pass. There is one instance (ADR-004) |
+| Domain | PA3 needs a public HTTPS name and does not choose one | `badminbookinghub.duckdns.org` (free DuckDNS). The EC2 has an Elastic IP. `deploy/duckdns-update.sh` points the name at it at bootstrap and every 5 minutes after. `DUCKDNS_TOKEN` sits in `/opt/bbh/.env` |
+| Instance type | PA3 §3.5: t3.medium (2 vCPU, 4 GiB) | The AWS account is on the Free plan, which refuses t3.medium. `c7i-flex.large` has the same 2 vCPU and 4 GiB, is Free Tier eligible, and is used instead |
+| AWS resources | PA3 §3.5 names EC2, ECR, SSM, the EBS volume and OIDC | Region `ap-southeast-1`; ECR repositories `bbh-api` and `bbh-web` keep the last 10 images; IAM role `bbh-github-deploy`, trusted only for the GitHub environment `production` of this repository (the repository uses GitHub's immutable OIDC subject `repo:badminbookinghub-team@342774796/BadminBookingHub@1417216217:environment:production`; the classic form is also allowed), which allows deployments only from `main`; instance role `bbh-ec2` (SSM core + ECR read); security group with 80 and 443 only; IMDSv2 required; 30 GiB encrypted gp3 root volume |
+| Trial data | `db:seed` is refused in production (module 13) | The trial starts empty except for the first Admin (`create-admin`). The team adds courts, prices and accounts through the Admin screens |
+
+## D-35 Landing page and look of the application — Assumed (requested by the team, 14/12/2026)
+| Item | Docs | Decision |
+|---|---|---|
+| Start page | PA3: SCR-03 (court catalog) is the guest's first screen; no landing page is specified | `/` is a static landing page (`src/web/index.html`); the application moves to `app.html` and serves every other route, so SCR-03 stays at `/courts` and every screen of specs 14 – 17 is unchanged (spec 20 §1). The SPA's own `/` route (HomeRedirect) is still reached by in-app navigation |
+| Facts on the landing page | The SRS gives the rules but not the venue's own data (address, phone, photographs) | Only system facts appear: rates, opening hours, booking window, minimum duration, cancellation deadline and the peak window. They ship as the defaults and are refreshed from the public GET `/courts` and GET `/booking-policy` (spec 20 §2). No address, phone, map or review is shown until the team supplies them |
+| Photographs | None supplied | Six licensed Wikimedia Commons photographs as stand-ins: an empty indoor hall, a racket with a shuttlecock, and a shuttlecock close-up. They are credited on `/credits.html` and are to be replaced with the venue's own photographs |
+| Design system | PA3 mockups give layouts, not a visual system | `design-taste-frontend` (tasteskill 2.5): place kind, short page. Dealt: palette `cool-white-slate`, type Nunito, nav split, footer visit with a brand-colour band, solid buttons, arc mark, the `picture-develops` moment. The kit is copied as it is into `src/web/public/assets`, outside lint and format |
+| Money format | Mockups write "80.000đ" | BR-36 / D-29 "80.000 VND" everywhere, landing page included |
+
 ### D-16 addendum (module 09): exclusion-constraint deadlock
 Concurrent INSERTs that overlap under the GiST exclusion constraint can each wait for the other's in-progress tuple. PostgreSQL then reports `40P01 deadlock detected`, which the S09-10 test (20 simultaneous Players) reproduced as HTTP 500 after about 1 s per deadlock. Booking creation therefore locks the court row `FOR UPDATE` after the Player row, always in the order player → court. Creations on one court run one at a time, so the loser sees the committed row and gets `23P01` → `SlotTakenError` (409). The exclusion constraint remains the final guarantee (ADR-001). Walk-in creation (module 11) takes the same court lock.

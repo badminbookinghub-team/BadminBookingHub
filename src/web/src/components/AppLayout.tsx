@@ -64,7 +64,9 @@ export function AppLayout() {
       <div className={`layout-backoffice${menuOpen ? ' menu-open' : ''}`}>
         {skip}
         <header className="backoffice-header">
-          <span className="brand">{vi.appName}</span>
+          <a className="brand" href="/">
+            {vi.appName}
+          </a>
           <button
             type="button"
             className="menu-button"
@@ -109,7 +111,9 @@ export function AppLayout() {
     <div className="layout-public">
       {skip}
       <header className="public-header">
-        <span className="brand">{vi.appName}</span>
+        <a className="brand" href="/">
+          {vi.appName}
+        </a>
         <nav className="top-nav" aria-label={vi.nav.mainMenu}>
           <ul>
             {items.map((item) => (

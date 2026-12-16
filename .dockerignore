@@ -12,3 +12,4 @@ load
 .env
 .env.*
 !.env.example
+**/.taste-skill
