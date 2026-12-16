@@ -56,22 +56,39 @@ This file holds project state outside the chat, so work survives context compact
   - The CLI `npm run db:migrate -w @bbh/api` was verified against the dev DB, from both src and dist.
   - Gate: format, lint, typecheck, unit (3), integration (66) and build all pass.
 
-- [ ] **02 — Domain core**
+- [x] **02 — Domain core** (branch `feat/project-setup`, spec `specs/02-domain-core.md`)
   - Covers:
     - BR-02, BR-25, BR-26, BR-36
     - FR-31 (transition rules)
     - BR-08 – BR-10, BR-29, BR-30 (time guards inside `Booking`)
-    - PA3 C1 Booking, C2 TimeRange, C3 Court/OpeningHours, C4 UserAccount, Money, Email, PhoneNumber, BookingPolicy, WalkInCustomer, Cancellation, PublicHoliday, Session
+    - PA3 C1 Booking, C2 TimeRange, OpeningHours, Money, Email, PhoneNumber, BookingPolicy, WalkInCustomer, Cancellation, venue-time helpers, message catalog
+    - Moved (spec 02 §1): C3 Court → 06; C4 UserAccount and Session → 04; PriceList and PublicHoliday → 07
     - DomainError and its 7 subclasses
   - AC (unit level): AC-07.2, AC-07.10b, AC-07.13, AC-05.8 – AC-05.10. TC: TC-F07-02, TC-F07-10 (domain part). EP-18, EP-23. DT-2, DT-3.
+  - Done: 87 unit tests in `tests/unit/domain/` cover S02-1 – S02-17:
+    - EP-18 check-in boundaries (17:44 / 17:45 / 18:25 / 18:26)
+    - AC-07.13 no-show at 18:25 / 18:26
+    - DT-2 R1 – R4, incl. the AC-06.10 M = 12 h rows
+    - AC-07.10b, every terminal status × every operation
+    - venue-time conversion, value objects, all 7 DomainErrors
+  - Messages: the catalog is in `domain/messages.ts`; assumed strings are in D-19.
+  - Gate: format, lint (incl. Dependency Rule), typecheck, unit (89 api + 1 web), integration (66) and build all pass.
 
-- [ ] **03 — Platform adapters & HTTP shell**
+- [x] **03 — Platform adapters & HTTP shell** (branch `feat/project-setup`, spec `specs/03-platform.md`)
   - Covers:
     - PgUnitOfWork (AsyncLocalStorage), SystemClock + FixedClock for tests, UuidGenerator, BcryptPasswordHasher (cost from env, ≥ 10)
     - ErrorMapper (domain error → HTTP + Vietnamese message), CSRF guard (D-07)
-    - composition root, StatusScheduler shell
+    - composition root and validated config. The StatusScheduler moves to module 12 (spec 03 §1)
   - Requirements: NFR-06, D-07, D-13, G8.
   - Tests: hash uniqueness and verification (NFR-06); ErrorMapper mapping table; CSRF accept/reject; UoW commit and rollback (integration).
+  - Done: 44 new unit tests (`tests/unit/platform/`) and 8 integration tests (`pg-unit-of-work.test.ts`) cover S03-1 – S03-9:
+    - bcrypt cost 12, `$2b$`, salt, verify; cost < 10 refused
+    - every ErrorMapper row; CSRF Origin/Referer/415/400
+    - JSON 404; no leak on 500
+    - UoW commit, rollback, nested and concurrent runs; 23P01 → SlotTakenError
+    - config validation, incl. refusing `DEPOSIT_ENABLED=true`
+  - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
+  - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
 - [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
