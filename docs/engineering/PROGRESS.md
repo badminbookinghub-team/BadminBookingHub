@@ -90,21 +90,53 @@ This file holds project state outside the chat, so work survives context compact
   - Smoke test: the built `dist/server.js` serves `/api/v1/health` and rejects a POST without an Origin (403).
   - Gate: format, lint, typecheck, unit (133 api + 1 web), integration (74) and build all pass.
 
-- [ ] **04 — Auth & RBAC** (UC-01 – UC-03)
+- [x] **04 — Auth & RBAC** (UC-01 – UC-03) (branch `feat/F01-BE-auth`, spec `specs/04-auth.md`)
   - Covers: FR-01, FR-02, FR-03; NFR-04, NFR-06, NFR-09, NFR-16; BR-32, BR-33, BR-36, BR-37, BR-38.
   - AC: AC-01.1 – AC-01.11. TC: TC-F01-01, TC-F01-09. EP-01 – EP-06.
+  - Done: domain `UserAccount` (NFR-04 rolling window), `Session` (24 h), password policy (BR-37); `AuthService`; PG user/session repositories; `/auth/register|login|logout|me`; `requireAuth` / `requireRole`; `npm run db:seed` (PA4 Table 2.5-B, refused in production).
+  - Tests: 26 unit tests (`tests/unit/accounts/`) and 21 integration tests (`auth.test.ts`) cover S04-1 – S04-15, including TC-F01-09 steps 1 – 7, concurrent failures, a concurrent duplicate registration, 24 h expiry and an immediate role downgrade (AC-06.9).
+  - Found by the tests: the PA3 key (user_id, attempted_at) collapsed failures that share a timestamp. Fixed by storing each failure at max(now, last + 1 µs) under the row lock (D-20).
+  - Gate: format, lint, typecheck, unit (159 api + 1 web), integration (95), coverage (96 % lines) and build all pass.
 
-- [ ] **05 — Settings / booking policies** (UC-23)
+- [x] **05 — Settings / booking policies** (UC-23) (branch `feat/F05-BE-booking-policy`, spec `specs/05-settings.md`)
   - Covers: FR-25, BR-13 (new values apply only to later requests).
   - AC: AC-06.10 (configuration part), AC-06.11. EP for policy values (PA4 §3.1).
+  - Done: `SettingsService` (reads the row on every request, so BR-13 applies at once), `PgSettingsRepository`, Admin-only GET/PUT `/admin/settings`, EP-29 validation with all fields reported together (D-21).
+  - Tests: 16 unit + 4 integration tests (S05-1 – S05-6), covering the EP-29 boundaries, 403/401 for non-Admins, and no change to the owner-managed columns.
+  - Still open: the booking outcomes of AC-06.10 and AC-06.11 are verified in modules 09 and 10.
+  - Gate: format, lint, typecheck, unit (175 api + 1 web), integration (99), coverage (97 % lines) and build all pass.
 
-- [ ] **06 — Courts & catalog** (UC-04, UC-17 – UC-19)
+- [x] **06 — Courts & catalog** (UC-04, UC-17 – UC-19) (branch `feat/F02-BE-courts`, spec `specs/06-courts.md`)
   - Covers: FR-05, FR-19, FR-20, FR-21; BR-01, BR-13, BR-14.
   - AC: AC-02.1, AC-06.1 – AC-06.5, AC-06.12, AC-06.13. TC: TC-F02-01, TC-F06-03. DT-5.
+  - Done:
+    - `Court` entity (C3), `CourtService`, PG court repository and booking query
+    - public `GET /courts`; Admin create, PATCH, opening hours with an impact preview, activate and deactivate (409 with the blocking bookings)
+    - seed courts from PA4 Table 2.5-C
+    - the decisions are recorded in D-22
+  - Tests: 20 unit + 10 integration tests (S06-1 – S06-10), covering DT-5 R1 – R3, both TC-F06-03 variants, and a booking ending exactly now not blocking.
+  - Trial environment live 14/12/2026 (D-34):
+    - `https://badminbookinghub.duckdns.org`
+    - EC2 `i-028aa6e217a2c0922` (c7i-flex.large, ap-southeast-1), Elastic IP 3.1.189.222
+    - The first `main` push deployed through CI → `deploy.yml` (OIDC, ECR, SSM)
+    - First Admin created
+  - Still open:
+    - The catalog's Normal / Peak / Weekend rates (rest of AC-02.1) are added in module 07.
+    - Locking the court with `FOR SHARE` when a booking is created (the UC-19 step-5 race) is done in module 09.
+  - Gate: format, lint, typecheck, unit (195 api + 1 web), integration (109), coverage (98 % lines) and build all pass.
 
-- [ ] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21)
+- [x] **07 — Pricing & public holidays** (UC-07, UC-20, UC-21) (branch `feat/F06-BE-pricing-holidays`, spec `specs/07-pricing.md`)
   - Covers: FR-07, FR-22, FR-23; BR-15 – BR-18; D-05.
   - AC: AC-02.2, AC-03.2, AC-06.6, AC-06.7. TC: TC-F03-02. EP-24 – EP-27. DT-4.
+  - Done:
+    - domain pricing: band classification (DT-4), 30-minute block pricing (BR-17), rate validation (EP-28, even rates per D-05)
+    - `PricingService` with quote, price list and holidays; PG price-list and holiday repositories
+    - Admin price-list and holiday endpoints
+    - default rates on court creation, in the same transaction; rates in the catalog (rest of AC-02.1)
+    - seed rates; the decisions are recorded in D-23
+  - Tests: 38 unit + 6 integration tests (S07-1 – S07-8), covering every AC-03.2 / EP-25 total, AC-06.6, AC-06.7, and AC-02.2 + AC-03.6 (the existing booking keeps 120 000).
+  - Still open: the Player price preview endpoint (TC-F03-02 over HTTP) is built in module 09 on `PricingService.quote`.
+  - Gate: format, lint, typecheck, unit (234 api + 1 web), integration (115), coverage (98.6 % lines) and build all pass.
 
 - [x] **08 — Availability grid** (UC-05, UC-09 read side) (branch `feat/F03-BE-booking-engine`, spec `specs/08-availability.md`)
   - Covers: FR-13, FR-14; NFR-15; BR-31 (released slots show as Available).
@@ -186,16 +218,46 @@ This file holds project state outside the chat, so work survives context compact
   - Visual check: the built SPA served by `vite preview` against the real API, screenshots of SCR-02 at 1440 and 390 px; the password toggle was moved inside the field after the first screenshots showed misaligned widths, and the invalid-password outline selector was fixed.
   - Gate: format, lint, typecheck, unit (326 api + 27 web), integration (185) and build all pass.
 
-- [ ] **15 — Web Player screens**
-  - SCR-01 Register, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request).
+- [x] **15 — Web Player screens** (branches `feat/F01-FE-auth-shell`, `feat/F03-F04-FE-booking-screens`, `feat/F05-BE-public-policy`, spec `specs/15-web-player.md`)
+  - SCR-01 Register, SCR-03 Catalog, SCR-04 Availability (2 s polling, ADR-005), SCR-05 Confirmation, SCR-06 My Bookings, SCR-07 My Account (incl. deletion request). SCR-02 was built in module 14.
+  - API additions (D-30): public `GET /booking-policy` (policy values + venue clock) and the caller's `phone` on `/auth/me` and `/auth/login`; 2 integration tests.
+  - Done: `api/player.ts`; screens in `screens/auth/RegisterScreen.tsx` and `screens/player/*`; venue clock from the server time; SCR-04 slot grid with keyboard arrows, range selection, live "Khung giờ này không còn trống" announcement, server quote for Players; SCR-05 price-change reconfirmation, rule banner with earliest start, SLOT_TAKEN back to SCR-04; SCR-06 tabs, quota bar, cancel dialog; SCR-07 deletion request and logout.
+  - Tests: 16 web tests (S15-1 – S15-8) on a scripted API.
+  - Visual check: Playwright (temporary, outside the repo) drove the built SPA against the real API at 1440 and 390 px through catalog → calendar → confirm → success → My Bookings → cancel → account. Fixed after review: calendar rows scrolled separately (now one shared scroll with sticky court names), "Đang chọn" wrapping, catalog summary separator, banner list indent. Test bookings were removed from the dev database afterwards.
+  - Gate: format, lint, typecheck, unit (326 api + 43 web), integration (187), coverage (98.7 % lines) and build all pass.
 
-- [ ] **16 — Web Staff screens**
-  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking.
+- [x] **16 — Web Staff screens** (branch `feat/F07-FE-staff-screens`, spec `specs/16-web-staff.md`)
+  - SCR-08 Daily Schedule (2 s polling), SCR-09 Walk-in Booking. Staff and Admin (the Admin sidebar opens both).
+  - Done: `api/staff.ts`; `ScheduleScreen` (court status only for today, table → stacked cards below 1024 px, Check-in / No-show / Cancel enabled from the API `actions`, cancel dialog with a required reason radio group); `WalkInScreen` following UC-15 steps 5 – 12 ("Xem giá" validates customer + rules and shows the summary, then "Tạo booking tại quầy"; price-change reconfirmation; back to SCR-08 with a banner); new `DateField` (DD/MM/YYYY whatever the browser locale, BR-36), `SelectField`, `RadioGroup`; decisions in D-31.
+  - Fixed on the way (module 14 code): `usePolling` waited up to 2 s after its loader changed (e.g. a new date) — it now restarts at once; the "Mở menu" button showed on desktop because a later button rule overrode `display: none`.
+  - Re-check of the documents at the user's request: PA1 – PA4 name no CSS framework (PA3 G7 "standard HTML/CSS/TypeScript"); "Tailwind" appears only in AI chat logs. Plain CSS kept (D-29).
+  - Tests: 11 web tests (S16-1 – S16-8) plus a polling restart test.
+  - Visual check: Playwright as staff01 against the real API at 1440 and 390 px (walk-in errors, summary, schedule with rows); the native date input showed MM/DD under an English browser locale, replaced by `DateField`; card cells fixed. Test walk-ins were removed from the dev database.
+  - Gate: format, lint, typecheck, unit (326 api + 54 web), integration (187) and build all pass.
 
-- [ ] **17 — Web Admin screens**
-  - SCR-10 Courts, SCR-11 Prices & Holidays, SCR-12 Users & Deletion Requests, SCR-13 Booking Policies.
+- [x] **17 — Web Admin screens** (branches `feat/F06-FE-courts-prices`, `feat/F06-FE-users`, `feat/F06-FE-policies`, spec `specs/17-web-admin.md`)
+  - SCR-10 Courts, SCR-11 Prices & Holidays, SCR-12 Users & Deletion Requests, SCR-13 Booking Policies. Admin only.
+  - Done: `api/admin.ts`; `screens/admin/*` (`CourtsScreen`, `PricesScreen`, `UsersScreen`, `PoliciesScreen`); new `ConfirmDialog` (opens on "Quay lại", states the effect, old → new values for rates and policies); `Dialog` now takes a unique title id (`useId`) because the admin screens mount several dialogs at once and the fixed `dialog-title` id was duplicated; decisions in D-32.
+    - SCR-10: table → cards below 1024 px, add/edit dialog with API field errors, opening-hours impact preview, deactivate refusal with the blocking bookings, activate.
+    - SCR-11: per-court price list with confirmation, public holidays (DD/MM/YYYY checked locally, ISO to the API), add/remove with confirmation.
+    - SCR-12: accounts tab (create, change role, last-Admin refusal) and deletion-requests tab (irreversible-action confirmation).
+    - SCR-13: policies shown in hours, saved in minutes (D-21), current/new comparison.
+  - Tests: 8 web tests (S17-1 – S17-8) on a scripted API.
+  - Visual check: Playwright (temporary, outside the repo) as admin against the real API at 1440 and 390 px over every screen and dialog. Fixed after review: the closing-time field overflowed the opening-hours dialog at 1440 px, because `.two-columns` used `1fr` columns, which do not shrink below the input's own width. They now use `minmax(0, 1fr)`; the walk-in screen (SCR-09), which shares the class, was re-checked. Only cancelled dialogs and rejected inputs were used; the 6 login sessions were removed from the dev database afterwards.
+  - Gate: format, lint, typecheck, unit (326 api + 62 web), integration (187), coverage (98.7 % lines) and build all pass.
 
-- [ ] **18 — Deployment & delivery**
+- [~] **18 — Deployment & delivery** (branch `feat/deployment`, spec `specs/18-deployment.md`)
+  - Status 14/12/2026: the deliverables are written; trial environment from `main` on DuckDNS (D-34).
+  - 15/12/2026: the AWS resources are Terraform code in `deploy/terraform/` (`base` kept, `trial` started and stopped by `trial-up.sh` / `trial-down.sh`); the deploy job is skipped while the trial is off (D-37, spec 18 §5a).
+  - Verified locally:
+    - S18-1, S18-2 and S18-3 (self-signed certificate)
+    - S18-4 (actionlint)
+    - S18-5 (5,100 rows; a second run adds none)
+    - S18-6 NFR-01
+    - S18-8 (shellcheck and the gate)
+  - Still open:
+    - S18-6 NFR-02: the thresholds pass, but `quote 200` fails 97 % of the time (only 1 booking per VU). Not yet investigated
+    - S18-7 NFR-12 not yet run
   - Deliverables:
     - Dockerfiles (api, web)
     - `deploy/docker-compose.prod.yml`
@@ -203,6 +265,51 @@ This file holds project state outside the chat, so work survives context compact
     - `.github/workflows/deploy.yml` (ECR + SSM, OIDC)
     - k6 scripts for NFR-01, NFR-02, NFR-12
   - Requirements: NFR-01, NFR-02, NFR-05, NFR-12, NFR-14; ADR-004. These are environment-bound (D-10).
+
+- [x] **20 — Landing page & UI redesign** (branch `feat/ui-redesign`, spec `specs/20-ui-redesign.md`)
+  - Requested by the team on 14/12/2026 after the trial went live; decisions in D-35.
+  - Part 1 — landing page at `/`:
+    - static `index.html` plus `src/landing/*` (facts from GET `/courts` and `/booking-policy`); the SPA moved to `app.html`; `deploy/web-nginx.conf` and the Vite plugin route `/` → landing and everything else → app.
+    - Tests: 8 web tests (S20-2 – S20-4).
+    - S20-1 checked on the web image (routes, cache headers) and on the Vite dev server.
+    - S20-5: `GATE: PASS`. copy-lint 0/0; consistency 0 FAIL at 1440 and 390, 14 WARN kept:
+      - the SPA routes are not in the static build;
+      - Vietnamese words are one syllable each, so the h1 counts 10 "words";
+      - the skip link is in Vietnamese;
+      - the hero and the nav share "Đặt sân";
+      - the API is not reachable from the checker.
+    - check.mjs: no findings at the 5 sizes; perf.mjs PASS.
+    - Deployed to the trial from `main`.
+  - Part 2 — application restyle (S20-6):
+    - `styles.css` tokens moved to the landing palette and Nunito.
+    - White header with the arc mark; the brand links back to the landing page.
+    - Dark slate sidebar for Staff and Admin.
+    - White cards and tables on the pale ground; hatched booked slots; the selection panel on a card.
+    - Buttons step on hover and press on click; destructive row actions are outlined (their dialogs keep the solid button).
+    - Pill badges with a dot; sign-in and registration on a card.
+    - No route, text, field or API call changed.
+  - Visual check: temporary Playwright screenshots (outside the repo) of all 15 screens per role at 1440 and 390 against the seeded dev stack. Fixed after review:
+    - the header's `backdrop-filter` made it the containing block of the fixed bottom nav at 390 px, so the nav covered the brand. The filter was removed;
+    - the slots wrapped 3 per row instead of 4;
+    - the price breakdown wrapped its amounts.
+  - Gate: format, lint, typecheck, unit (326 api + 70 web), integration (187) and build all pass.
+
+- [x] **21 — Trial starting configuration** (branch `feat/trial-config`, spec `specs/21-trial-config.md`)
+  - Requested by the team on 14/12/2026; decisions in D-36 (PA4 accounts and courts in the public trial, accepted risk).
+  - Done:
+    - `src/tools/trial-config/` holds `config.ts` (PA4 2.5-B/C from `seed.ts`, default policy, 4 fixed-date holidays), `plan.ts` (pure, add-only, reports differences), `apply.ts` (Admin API client) and `cli.ts`.
+    - `npm run trial:config -w @bbh/api -- [--dry-run]`.
+  - Tests:
+    - 7 unit tests (S21-1 – S21-4);
+    - 5 integration tests against the HTTP API on a free port with PostgreSQL (S21-5, S21-6).
+  - Gate: format, lint, typecheck, unit (333 api + 70 web), integration (192) and build all pass.
+  - S21-7, 14/12/2026:
+    - `--dry-run` on the trial listed 35 steps and 0 differences; the run applied the 35 steps; a second dry run listed 0 steps.
+    - Checked on the trial:
+      - the catalog lists Sân 01 – 03 at 05:00–23:00 and 80.000 / 120.000 / 120.000;
+      - `player1@example.com` signs in;
+      - 18:00–19:00 on Thursday 17/12 quotes 120.000 (PEAK) and on Saturday 19/12 120.000 (WEEKEND);
+      - the landing page shows "Từ 80.000 VND" and 05:00–23:00.
 
 - [ ] **19 — End-to-end suite**
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
