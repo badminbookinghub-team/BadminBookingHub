@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import { AppLayout } from '../components/AppLayout';
 import { CourtsScreen } from '../screens/admin/CourtsScreen';
 import { PricesScreen } from '../screens/admin/PricesScreen';
+import { UsersScreen } from '../screens/admin/UsersScreen';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { NotFoundScreen } from '../screens/common/NotFoundScreen';
@@ -22,6 +23,7 @@ const admin = ['ADMIN'] as const;
 const ADMIN_SCREENS = [
   ['admin/courts', <CourtsScreen key="courts" />],
   ['admin/prices', <PricesScreen key="prices" />],
+  ['admin/users', <UsersScreen key="users" />],
 ] as const;
 
 /** Route table (PA3 §6.1). Screens are added here as modules 15 – 17 build them. */
