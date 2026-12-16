@@ -39,6 +39,13 @@ export interface BookingSnapshot {
 /** What a Player can do online with a booking (SCR-06 rows 7, 9; DT-2; D-26). */
 export type OnlineCancelOption = 'ALLOWED' | 'CONTACT_VENUE' | 'NONE';
 
+/** Front-desk actions allowed now (SCR-08 rows 4 – 6, AC-07.10b, D-27). */
+export interface StaffActions {
+  readonly checkIn: boolean;
+  readonly noShow: boolean;
+  readonly cancel: boolean;
+}
+
 export interface CreateOnlineInput {
   readonly id: string;
   readonly courtId: string;
@@ -217,6 +224,19 @@ export class Booking {
       return 'CONTACT_VENUE';
     }
     return 'ALLOWED';
+  }
+
+  /** Which front-desk commands would succeed now, by the same rules as the commands (DT-3). */
+  staffActions(now: Date, policy: BookingPolicy): StaffActions {
+    const booked = this.status === 'BOOKED';
+    return {
+      checkIn:
+        booked &&
+        now >= policy.checkInOpensAt(this.range.start) &&
+        now <= policy.checkInClosesAt(this.range.start),
+      noShow: booked && now > policy.checkInClosesAt(this.range.start),
+      cancel: (booked || this.status === 'PENDING_PAYMENT') && !this.hasStarted(now),
+    };
   }
 
   /** Checked-in → Completed once the end time is reached (BR-27; called by the scheduler). */

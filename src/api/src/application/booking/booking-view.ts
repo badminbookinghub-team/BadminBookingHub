@@ -1,7 +1,8 @@
-import type { Booking, OnlineCancelOption } from '../../domain/booking.js';
+import type { Booking, OnlineCancelOption, StaffActions } from '../../domain/booking.js';
 import type { BookingPolicy } from '../../domain/booking-policy.js';
 import { formatLocalTime, localDateOf } from '../../domain/time.js';
-import type { BookingStatus } from '../../domain/types.js';
+import type { BookingChannel, BookingStatus } from '../../domain/types.js';
+import type { ScheduledBooking } from '../../ports/booking-repository.js';
 
 export interface BookingView {
   readonly id: string;
@@ -57,3 +58,39 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A booking id the database can look up; anything else is treated as not found (D-26). */
 export const isBookingId = (value: string): boolean => UUID.test(value);
+
+/** One row of the Staff daily schedule (SCR-08 row 3, spec 11 §1). Contains customer contact. */
+export interface ScheduleRowView {
+  readonly id: string;
+  readonly code: string;
+  readonly startTime: string;
+  readonly endTime: string;
+  readonly durationMinutes: number;
+  readonly channel: BookingChannel;
+  readonly customerName: string | null;
+  readonly customerPhone: string | null;
+  readonly status: BookingStatus;
+  readonly totalPriceVnd: number;
+  readonly actions: StaffActions;
+}
+
+export function scheduleRowView(
+  scheduled: ScheduledBooking,
+  now: Date,
+  policy: BookingPolicy,
+): ScheduleRowView {
+  const b = scheduled.booking;
+  return {
+    id: b.id,
+    code: bookingCode(b.id),
+    startTime: formatLocalTime(b.range.start),
+    endTime: formatLocalTime(b.range.end),
+    durationMinutes: b.range.durationMinutes(),
+    channel: b.channel,
+    customerName: scheduled.customerName,
+    customerPhone: scheduled.customerPhone,
+    status: b.getStatus(),
+    totalPriceVnd: b.price.vnd,
+    actions: b.staffActions(now, policy),
+  };
+}

@@ -3,6 +3,7 @@ import { MSG } from '../../domain/messages.js';
 import { LocalTime } from '../../domain/opening-hours.js';
 import { atLocal, isLocalDate } from '../../domain/time.js';
 import { TimeRange } from '../../domain/time-range.js';
+import { WalkInCustomer } from '../../domain/walk-in-customer.js';
 
 /** Raw booking request from the client: court, venue date and HH:MM times (D-13). */
 export interface BookingRequestInput {
@@ -40,4 +41,34 @@ export function parseBookingRequest(input: BookingRequestInput): BookingRequest 
     courtId: typeof input.courtId === 'string' ? input.courtId : '',
     range: new TimeRange(startAt, endAt),
   };
+}
+
+/** Raw walk-in customer from the client (SCR-09 rows 5 – 7). */
+export interface WalkInCustomerInput {
+  readonly fullName: unknown;
+  readonly phone: unknown;
+  readonly consent: unknown;
+}
+
+/** Validates the customer; violations are returned so they can join the rule report (D-27). */
+export function parseWalkInCustomer(
+  input: WalkInCustomerInput,
+  now: Date,
+): { customer: WalkInCustomer | null; violations: readonly RuleViolation[] } {
+  try {
+    return {
+      customer: WalkInCustomer.create(
+        {
+          fullName: typeof input.fullName === 'string' ? input.fullName : '',
+          phone: typeof input.phone === 'string' ? input.phone : '',
+          consent: input.consent === true,
+        },
+        now,
+      ),
+      violations: [],
+    };
+  } catch (error) {
+    if (!(error instanceof RuleViolationError)) throw error;
+    return { customer: null, violations: error.violations };
+  }
 }

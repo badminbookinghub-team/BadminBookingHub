@@ -172,13 +172,23 @@ This file holds project state outside the chat, so work survives context compact
   - Tests: 24 unit + 12 integration tests (S10-1 – S10-12), covering DT-2 R1/R3/R4 boundaries, M = 12 h, quota release, A4 statuses, no PII in the list, 404 for another Player's id, and two simultaneous cancels of one booking.
   - Gate: format, lint, typecheck, unit (285 api + 1 web), integration (155), coverage (99.1 % lines) and build all pass.
 
-- [ ] **11 — Front desk** (UC-12 – UC-16)
+- [x] **11 — Front desk** (UC-12 – UC-16) (branch `feat/F07-BE-front-desk`, spec `specs/11-front-desk.md`)
   - Covers: FR-26 – FR-30; BR-11, BR-12, BR-28 – BR-31, BR-33; WALK_IN rule set.
   - AC: AC-07.1 – AC-07.9, AC-07.10b, AC-07.11 – AC-07.14. TC: TC-F07-02, TC-F07-04, TC-F07-10, TC-F07-11. EP-18 – EP-23. DT-3.
+  - Done:
+    - domain: WALK_IN rule set (`walkInToday`, `startNotBeforeNow`), `Booking.staffActions` (DT-3 flags for SCR-08)
+    - `BookingQueryService.schedule` (active courts, every status, customer contact, `IN_USE` / `FREE` only for today)
+    - `BookingService.quoteWalkIn` / `createWalkIn` (court lock, customer + rule report, price check), `checkIn`, `markNoShow`, `cancelByStaff` (booking row `FOR UPDATE`)
+    - Staff/Admin-only `/front-desk/*` endpoints; decisions in D-27
+  - Tests: 27 unit + 19 integration tests (S11-1 – S11-12), covering the AC-07.2 check-in table, No-show at 18:25 / 18:26 with slots released and reused by a walk-in, no automatic No-show, AC-07.5 quota unchanged, AC-07.6a/b, AC-07.12/14 messages, Staff and Admin reasons, terminal statuses, and Player 403 with no data.
+  - Gate: format, lint, typecheck, unit (312 api + 1 web), integration (174), coverage (99.2 % lines) and build all pass.
 
-- [ ] **12 — StatusScheduler / maintenance**
+- [x] **12 — StatusScheduler / maintenance** (branch `feat/F07-BE-front-desk`, spec `specs/12-status-scheduler.md`)
   - Covers: FR-31 (auto-complete), BR-27, BR-30 (never auto no-show), G10.
   - AC: AC-07.10a, AC-07.4.
+  - Done: `BookingMaintenanceService.completeDue` (due Checked-in rows locked `FOR UPDATE`, `Booking.complete`); `StatusScheduler` in `adapters/scheduler/` (catch-up tick at start, `SCHEDULER_INTERVAL_MS`, no overlap, errors logged); started by `server.ts` only and stopped by `Runtime.close()`.
+  - Tests: 4 unit + 3 integration tests (S12-1 – S12-4): Completed at exactly 19:00 and not at 18:59, Booked never changed, walk-ins and several due rows in one tick, interval/overlap/error handling with fake timers. Smoke test: the built server ticked every second against the dev database without errors.
+  - Gate: format, lint, typecheck, unit (316 api + 1 web), integration (177), coverage (99.2 % lines) and build all pass.
 
 - [ ] **13 — Admin user accounts & account deletion** (UC-22, UC-24)
   - Covers: FR-24, FR-03 (immediate role change), FR-04; BR-34, BR-35, BR-37 – BR-39; D-12.
