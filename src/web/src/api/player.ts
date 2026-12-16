@@ -41,6 +41,9 @@ export interface PublicPolicy {
   readonly slotMinutes: number;
   readonly checkInOpensBeforeMinutes: number;
   readonly checkInClosesAfterMinutes: number;
+  /** Peak period of the booking settings, drawn as the peak band on SCR-04 (D-39). */
+  readonly peakStart: string;
+  readonly peakEnd: string;
 }
 
 export interface BookingRequest {
