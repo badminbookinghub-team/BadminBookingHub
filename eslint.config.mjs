@@ -41,6 +41,13 @@ export default tseslint.config(
     },
   },
   {
+    // k6 scripts (module 18) run in the k6 runtime, which provides these globals.
+    files: ['load/**/*.js'],
+    languageOptions: {
+      globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly', open: 'readonly' },
+    },
+  },
+  {
     files: ['src/api/**/*.ts'],
     languageOptions: { globals: globals.node },
   },

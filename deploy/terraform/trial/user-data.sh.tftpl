@@ -1,0 +1,50 @@
+#!/bin/bash
+# cloud-init user data of the trial instance (D-37), rendered by Terraform.
+# Writes /opt/bbh/.env, downloads deploy/ from the repository and runs ec2-bootstrap.sh
+# once the Elastic IP is attached. Progress: /var/log/bbh-bootstrap.log.
+set -euo pipefail
+exec > >(tee -a /var/log/bbh-bootstrap.log) 2>&1
+
+echo "== Waiting for the Elastic IP ${eip}"
+for _ in $(seq 1 60); do
+  token=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+  ip=$(curl -fsS -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+  [ "$ip" = "${eip}" ] && break
+  sleep 5
+done
+
+install -d -m 0755 /opt/bbh
+umask 077
+cat > /opt/bbh/.env <<'ENV'
+BBH_DOMAIN=${domain}
+DUCKDNS_TOKEN=${duckdns_token}
+CERTBOT_EMAIL=${certbot_email}
+APP_ORIGIN=https://${domain}
+POSTGRES_USER=bbh
+POSTGRES_PASSWORD=${postgres_password}
+POSTGRES_DB=bbh
+BBH_DATA_DIR=/var/lib/bbh/postgres
+BCRYPT_COST=12
+SCHEDULER_INTERVAL_MS=60000
+ADMIN_FULL_NAME='${admin_full_name}'
+ADMIN_PHONE=${admin_phone}
+ADMIN_EMAIL=${admin_email}
+ADMIN_PASSWORD=${admin_password}
+ENV
+chmod 600 /opt/bbh/.env
+umask 022
+
+echo "== Downloading deploy/ from ${repo}@${git_ref}"
+src=$(mktemp -d)
+curl -fsSL "https://codeload.github.com/${repo}/tar.gz/refs/heads/${git_ref}" |
+  tar -xz -C "$src" --strip-components=1 --wildcards '*/deploy/*'
+
+echo "== Pointing ${domain} at ${eip}"
+BBH_DIR=/opt/bbh bash "$src/deploy/duckdns-update.sh"
+for _ in $(seq 1 60); do
+  [ "$(getent ahostsv4 ${domain} | awk 'NR==1{print $1}')" = "${eip}" ] && break
+  sleep 5
+done
+
+bash "$src/deploy/ec2-bootstrap.sh"
+echo "== bbh bootstrap finished"
