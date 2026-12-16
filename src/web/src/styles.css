@@ -3769,7 +3769,8 @@ select:disabled {
 /* ------------------------------------------------------------------ SCR-01 / SCR-02 frame */
 /*
  * Penpot pages 03 and 04: no header on desktop; the photograph fills the left 620 px (brand at the
- * top, the caption 96 px above the bottom) and the 480 px form starts 140 px to its right, 120 px down.
+ * top, the caption 96 px above the bottom) and the 480 px form stands 140 px to its right, centred
+ * down the column (D-40); the padding is its smallest gutter on a short window.
  */
 .is-auth main {
   padding: 0;
@@ -3840,11 +3841,18 @@ select:disabled {
 
 .auth-main {
   position: relative;
-  padding: 7.5rem 8.75rem 6rem;
+  display: flex;
+  flex-direction: column;
+  padding: 6rem 8.75rem;
 }
 
 .auth-form {
   max-width: 30rem;
+}
+
+/* D-40: the form sits in the middle of the column. Auto margins never push it out of view. */
+.auth-main > .auth-form {
+  margin-block: auto;
 }
 
 .auth-form h1 {
@@ -4066,7 +4074,7 @@ select:disabled {
   }
 
   .auth-main {
-    padding: 7.5rem var(--space-12) var(--space-12);
+    padding: 6rem var(--space-12);
   }
 
   /* Staff / Admin: the sidebar collapses behind the menu button (§6.3 row 4). */

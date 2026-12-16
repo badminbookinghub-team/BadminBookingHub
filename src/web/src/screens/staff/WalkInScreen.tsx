@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { playerApi, type CatalogCourt, type PublicPolicy, type Quote } from '../../api/player';
 import { staffApi, type WalkInRequest } from '../../api/staff';
@@ -14,11 +14,65 @@ import { venueClock } from '../player/venueClock';
 
 type Field = 'fullName' | 'phone' | 'consent';
 
+/** :00/:30 starts from max(open, now rounded up) to close − 60 min (BR-01, BR-12, AC-07.14). */
+function startOptions(court: CatalogCourt | undefined, policy: PublicPolicy | null): string[] {
+  if (court === undefined || policy === null) return [];
+  const now = venueClock(policy)().minutes;
+  const first = Math.max(toMinutes(court.openTime), Math.ceil(now / 30) * 30);
+  const result: string[] = [];
+  for (let m = first; m + policy.minDurationMinutes <= toMinutes(court.closeTime); m += 30) {
+    result.push(fromMinutes(m));
+  }
+  return result;
+}
+
+/**
+ * D-41: SCR-04 sends a Staff or Admin selection here as `?court=&start=&minutes=`. A value the form
+ * can no longer offer — an unknown court, a start that has passed — is dropped, leaving that field
+ * to be picked by hand. The customer is always typed in here.
+ */
+function selectionOf(
+  query: URLSearchParams,
+  policy: PublicPolicy,
+  courts: readonly CatalogCourt[],
+): { courtId: string; start: string; minutes: string } | null {
+  const court = courts.find((c) => c.id === query.get('court'));
+  if (court === undefined) return null;
+  const start = query.get('start') ?? '';
+  if (!startOptions(court, policy).includes(start)) {
+    return { courtId: court.id, start: '', minutes: '' };
+  }
+  const minutes = query.get('minutes') ?? '';
+  if (!durationOptions(court, start, policy).includes(Number(minutes))) {
+    return { courtId: court.id, start, minutes: '' };
+  }
+  return { courtId: court.id, start, minutes };
+}
+
+function durationOptions(
+  court: CatalogCourt | undefined,
+  start: string,
+  policy: PublicPolicy | null,
+): number[] {
+  if (court === undefined || start === '' || policy === null) return [];
+  const result: number[] = [];
+  for (
+    let d = policy.minDurationMinutes;
+    toMinutes(start) + d <= toMinutes(court.closeTime);
+    d += policy.slotMinutes
+  ) {
+    result.push(d);
+  }
+  return result;
+}
+
 /** SCR-09 Walk-in Booking (UC-15): today only, start ≥ now, created Checked-in. */
 export function WalkInScreen() {
   const t = vi.walkIn;
   usePageTitle(t.title);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const query = useRef(params);
   const form = useRef<HTMLFormElement>(null);
   const [policy, setPolicy] = useState<PublicPolicy | null>(null);
   const [courts, setCourts] = useState<readonly CatalogCourt[]>([]);
@@ -39,6 +93,12 @@ export function WalkInScreen() {
       ([p, c]) => {
         setPolicy(p.policy);
         setCourts(c.courts);
+        // The query is the selection SCR-04 sent, read once as the screen opened with it.
+        const sent = selectionOf(query.current, p.policy, c.courts);
+        if (sent === null) return;
+        setCourtId(sent.courtId);
+        setStart(sent.start);
+        setMinutes(sent.minutes);
       },
       () => {
         setLoadError(true);
@@ -53,30 +113,8 @@ export function WalkInScreen() {
   const court = courts.find((c) => c.id === courtId);
   const today = policy?.today ?? '';
 
-  /** :00/:30 starts from max(open, now rounded up) to close − 60 min (BR-01, BR-12, AC-07.14). */
-  const starts = useMemo(() => {
-    if (court === undefined || policy === null) return [];
-    const now = venueClock(policy)().minutes;
-    const first = Math.max(toMinutes(court.openTime), Math.ceil(now / 30) * 30);
-    const result: string[] = [];
-    for (let m = first; m + policy.minDurationMinutes <= toMinutes(court.closeTime); m += 30) {
-      result.push(fromMinutes(m));
-    }
-    return result;
-  }, [court, policy]);
-
-  const durations = useMemo(() => {
-    if (court === undefined || start === '' || policy === null) return [];
-    const result: number[] = [];
-    for (
-      let d = policy.minDurationMinutes;
-      toMinutes(start) + d <= toMinutes(court.closeTime);
-      d += policy.slotMinutes
-    ) {
-      result.push(d);
-    }
-    return result;
-  }, [court, start, policy]);
+  const starts = useMemo(() => startOptions(court, policy), [court, policy]);
+  const durations = useMemo(() => durationOptions(court, start, policy), [court, start, policy]);
 
   const request = (): WalkInRequest => ({
     courtId,

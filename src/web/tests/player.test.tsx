@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi as vitest } from 'vitest';
 import { AppRoutes } from '../src/app/AppRoutes';
 import { vi } from '../src/i18n/vi';
-import { guest, mockFetch, renderAt, type FakeResponse } from './support';
+import { asUser, guest, mockFetch, renderAt, type FakeResponse } from './support';
 
 afterEach(() => {
   vitest.unstubAllGlobals();
@@ -540,5 +540,57 @@ describe('S15-8 SCR-07 My Account (UC-24, UC-03)', () => {
       await user.click(screen.getAllByRole('button', { name: vi.nav.logout })[0] as HTMLElement);
     });
     expect(await screen.findByRole('heading', { name: vi.login.title })).toBeInTheDocument();
+  });
+});
+
+/**
+ * D-41: SCR-03 and SCR-04 stay public for Staff and Admin, but they never book online. The
+ * selection goes to the front desk instead: the walk-in form for today, the schedule otherwise.
+ */
+describe('SCR-04 for Staff and Admin (D-41)', () => {
+  const courts = { status: 200, body: { courts: [court] } };
+
+  it("an Admin's selection of today opens the walk-in form, prefilled", async () => {
+    mockFetch({
+      'GET /auth/me': asUser('ADMIN'),
+      'GET /booking-policy': policy,
+      'GET /courts': courts,
+      'GET /availability': grid('2026-11-02'),
+    });
+    renderAt('/availability?date=2026-11-02', <AppRoutes />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Sân 01 18:00–18:30 Trống$/ }));
+    await user.click(slot('19:30', 'Trống'));
+    expect(screen.queryByText(vi.calendar.loginForPrice)).not.toBeInTheDocument();
+    expect(screen.getByText(vi.calendar.frontDeskNote)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: vi.calendar.frontDeskWalkIn }));
+    expect(await screen.findByRole('heading', { name: vi.walkIn.title })).toBeInTheDocument();
+    expect(screen.getByLabelText(vi.walkIn.court)).toHaveValue('c1');
+    expect(screen.getByLabelText(vi.walkIn.start)).toHaveValue('18:00');
+    expect(screen.getByLabelText(vi.walkIn.duration)).toHaveValue('120');
+  });
+
+  it("a Staff selection on another day opens that day's schedule", async () => {
+    const { calls } = mockFetch({
+      'GET /auth/me': asUser('STAFF'),
+      'GET /booking-policy': policy,
+      'GET /courts': courts,
+      'GET /availability': grid('2026-11-09'),
+    });
+    renderAt('/availability?date=2026-11-09', <AppRoutes />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Sân 01 18:00–18:30 Trống$/ }));
+    await user.click(slot('19:30', 'Trống'));
+    expect(screen.getByText(vi.calendar.frontDeskOtherDay)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: vi.calendar.frontDeskSchedule('09/11') }));
+    await waitFor(() => {
+      expect(
+        calls.some(
+          (c) => c.path.startsWith('/front-desk/schedule') && c.path.includes('2026-11-09'),
+        ),
+      ).toBe(true);
+    });
   });
 });

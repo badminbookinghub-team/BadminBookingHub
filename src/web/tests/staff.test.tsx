@@ -290,6 +290,34 @@ describe('SCR-09 Walk-in Booking (UC-15)', () => {
     expect(screen.getByText(vi.walkIn.today('02/11/2026'))).toBeInTheDocument();
   });
 
+  it('S16-9 arrives prefilled from SCR-04; a start that has passed is dropped (D-41)', async () => {
+    mockFetch({
+      'GET /auth/me': asUser('ADMIN'),
+      'GET /booking-policy': policy('2026-11-02T07:10:00.000Z'), // 14:10 venue
+      'GET /courts': courts,
+    });
+    const first = renderAt('/front-desk/walk-in?court=c1&start=18:00&minutes=120', <AppRoutes />);
+    await waitFor(() => {
+      expect(screen.getByLabelText(vi.walkIn.court)).toHaveValue('c1');
+    });
+    expect(screen.getByLabelText(vi.walkIn.start)).toHaveValue('18:00');
+    expect(screen.getByLabelText(vi.walkIn.duration)).toHaveValue('120');
+    first.unmount();
+
+    // 09:00 is behind 14:10, so only the court survives.
+    mockFetch({
+      'GET /auth/me': asUser('ADMIN'),
+      'GET /booking-policy': policy('2026-11-02T07:10:00.000Z'),
+      'GET /courts': courts,
+    });
+    renderAt('/front-desk/walk-in?court=c1&start=09:00&minutes=120', <AppRoutes />);
+    await waitFor(() => {
+      expect(screen.getByLabelText(vi.walkIn.court)).toHaveValue('c1');
+    });
+    expect(screen.getByLabelText(vi.walkIn.start)).toHaveValue('');
+    expect(screen.getByLabelText(vi.walkIn.duration)).toHaveValue('');
+  });
+
   it('S16-8 consent error, price change, success back to SCR-08 (AC-07.5, AC-07.6a, A5)', async () => {
     let previews = 0;
     let creates = 0;

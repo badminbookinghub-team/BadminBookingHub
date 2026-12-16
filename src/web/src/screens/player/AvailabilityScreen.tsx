@@ -144,6 +144,13 @@ export function AvailabilityScreen() {
           slots: selection.to - selection.from + 1,
         };
   const ready = chosen !== null && chosen.slots >= 2 && date !== null;
+  /**
+   * D-41: SCR-03 and SCR-04 stay public, so Staff and Admin may read them, but they never book
+   * online (UC-06 is the Player's). Their selection goes to the front desk: the walk-in form for
+   * today (UC-15, today only), otherwise the schedule of that day.
+   */
+  const frontDesk = user?.role === 'STAFF' || user?.role === 'ADMIN';
+  const isToday = date !== null && policy !== null && date === policy.today;
   const selectionKey = ready
     ? `${chosen.courtId}|${date}|${chosen.startTime}|${chosen.endTime}`
     : '';
@@ -231,6 +238,19 @@ export function AvailabilityScreen() {
 
   const onContinue = () => {
     if (!ready) return;
+    if (frontDesk) {
+      if (!isToday) {
+        void navigate(`/front-desk?date=${date}`);
+        return;
+      }
+      const walkIn = new URLSearchParams({
+        court: chosen.courtId,
+        start: chosen.startTime,
+        minutes: String(chosen.slots * 30),
+      });
+      void navigate(`/front-desk/walk-in?${walkIn.toString()}`);
+      return;
+    }
     if (user?.role !== 'PLAYER') {
       void navigate('/login');
       return;
@@ -567,7 +587,10 @@ export function AvailabilityScreen() {
               <div className="sel-price">
                 {hint !== null && <p className="field-error">{hint}</p>}
                 {chosen.slots === 1 && <p className="sel-note">{t.oneSlotHint}</p>}
-                {ready && user?.role !== 'PLAYER' && <p className="sel-note">{t.loginForPrice}</p>}
+                {ready && user === null && <p className="sel-note">{t.loginForPrice}</p>}
+                {ready && frontDesk && (
+                  <p className="sel-note">{isToday ? t.frontDeskNote : t.frontDeskOtherDay}</p>
+                )}
                 {quote.kind === 'loading' && (
                   <p className="sel-note" role="status">
                     {vi.loading}
@@ -592,7 +615,11 @@ export function AvailabilityScreen() {
             disabled={!ready || (user?.role === 'PLAYER' && quote.kind !== 'ok')}
             onClick={onContinue}
           >
-            {t.continue}
+            {frontDesk
+              ? isToday
+                ? t.frontDeskWalkIn
+                : t.frontDeskSchedule(date === null ? '' : dayMonth(date))
+              : t.continue}
             <Icon name="arrowRight" size={20} />
           </button>
         </aside>

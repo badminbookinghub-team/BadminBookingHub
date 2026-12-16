@@ -118,6 +118,11 @@ export const vi = {
     estimate: 'Tạm tính',
     loginForPrice: 'Đăng nhập để xem giá và đặt sân', // D-30 (proposed)
     continue: 'Tiếp tục',
+    // D-41: Staff and Admin do not book online; the selection is carried to the front desk instead.
+    frontDeskNote: 'Giá được tính ở màn hình tạo booking tại quầy',
+    frontDeskOtherDay: 'Quầy chỉ tạo được booking cho hôm nay',
+    frontDeskWalkIn: 'Tạo booking tại quầy',
+    frontDeskSchedule: (date: string) => `Mở lịch ngày ${date}`,
     empty: 'Hiện chưa có sân nào hoạt động', // SCR-04 row 11
     loadError: 'Không thể tải lịch trống lúc này', // SCR-04 row 11
     nothingSelected: 'Chọn ô bắt đầu và ô kết thúc trên cùng một sân.',
