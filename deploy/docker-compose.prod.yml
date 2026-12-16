@@ -1,0 +1,77 @@
+# Production stack on EC2 (spec 18 §3, PA3 §3.5). NGINX and Certbot run on the host (D-33).
+# Started by deploy/remote-deploy.sh from /opt/bbh with:
+#   docker compose --env-file /opt/bbh/.env -f /opt/bbh/docker-compose.prod.yml ...
+# ECR_REGISTRY and IMAGE_TAG (the commit SHA) are set by remote-deploy.sh.
+name: bbh
+
+x-api-env: &api-env
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  PORT: '3000'
+  TZ: Asia/Ho_Chi_Minh
+  DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:?}
+  APP_ORIGIN: ${APP_ORIGIN:?}
+  SESSION_COOKIE_SECURE: 'true'
+  BCRYPT_COST: ${BCRYPT_COST:-12}
+  DEPOSIT_ENABLED: 'false'
+  SCHEDULER_INTERVAL_MS: ${SCHEDULER_INTERVAL_MS:-60000}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      TZ: Asia/Ho_Chi_Minh
+    # PA3 §3.5: the data lives on the encrypted EBS volume. No port is published (G6).
+    volumes:
+      - ${BBH_DATA_DIR:-/var/lib/bbh/postgres}:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: ${ECR_REGISTRY:?}/bbh-api:${IMAGE_TAG:?}
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    # Host NGINX is the only client (PA3 §3.5: 127.0.0.1:3000).
+    ports:
+      - '127.0.0.1:3000:3000'
+
+  web:
+    image: ${ECR_REGISTRY:?}/bbh-web:${IMAGE_TAG:?}
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8080:8080'
+
+  # PA3 step 5: one-off schema migration with the new api image.
+  migrate:
+    image: ${ECR_REGISTRY:?}/bbh-api:${IMAGE_TAG:?}
+    profiles: [tools]
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ['node', 'dist/adapters/pg/migrate-cli.js']
+
+  # First Admin of a new installation (module 13, D-28). ADMIN_* are passed with `run -e`.
+  create-admin:
+    image: ${ECR_REGISTRY:?}/bbh-api:${IMAGE_TAG:?}
+    profiles: [tools]
+    environment:
+      <<: *api-env
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-}
+      ADMIN_PHONE: ${ADMIN_PHONE:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ['node', 'dist/adapters/pg/create-admin-cli.js']
