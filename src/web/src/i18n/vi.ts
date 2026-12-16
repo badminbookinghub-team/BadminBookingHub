@@ -228,6 +228,24 @@ export const vi = {
     today: 'Hôm nay',
     invalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 wording
   },
+  admin: {
+    back: 'Quay lại',
+    save: 'Lưu',
+    confirm: 'Xác nhận',
+    actions: 'Thao tác',
+    numberRequired: 'Vui lòng nhập một số', // D-21
+    policies: {
+      title: 'Chính sách đặt sân',
+      advance: 'Khoảng đặt trước (ngày)',
+      quota: 'Hạn mức đặt sân (giờ)',
+      deadline: 'Thời hạn hủy trực tuyến (giờ)',
+      confirmTitle: 'Xác nhận chính sách mới',
+      current: 'Hiện tại',
+      next: 'Mới',
+      effect: 'Giá trị mới chỉ áp dụng cho các yêu cầu sau khi lưu.',
+      saved: 'Đã cập nhật chính sách đặt sân',
+    },
+  },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
     home: 'Về trang chính',

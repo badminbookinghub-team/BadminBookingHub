@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router';
 import { AppLayout } from '../components/AppLayout';
+import { PoliciesScreen } from '../screens/admin/PoliciesScreen';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { NotFoundScreen } from '../screens/common/NotFoundScreen';
@@ -15,6 +16,9 @@ import { GuestOnly, HomeRedirect, RequireRole } from './guards';
 const player = ['PLAYER'] as const;
 /** The Admin can do every front-desk operation (PA2 §4, PA3 §6.1). */
 const frontDesk = ['STAFF', 'ADMIN'] as const;
+const admin = ['ADMIN'] as const;
+
+const ADMIN_SCREENS = [['admin/policies', <PoliciesScreen key="policies" />]] as const;
 
 /** Route table (PA3 §6.1). Screens are added here as modules 15 – 17 build them. */
 export function AppRoutes() {
@@ -80,6 +84,13 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
+        {ADMIN_SCREENS.map(([path, screen]) => (
+          <Route
+            key={path}
+            path={path}
+            element={<RequireRole roles={admin}>{screen}</RequireRole>}
+          />
+        ))}
         <Route path="*" element={<NotFoundScreen />} />
       </Route>
     </Routes>
