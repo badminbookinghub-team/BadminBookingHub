@@ -9,6 +9,13 @@ updates:
       time: '09:00'
       timezone: Asia/Ho_Chi_Minh
     open-pull-requests-limit: 3
+    ignore:
+      # typescript-eslint pins its peer to `>=4.8.4 <6.1.0`, so a group bump that
+      # carries TypeScript 7 in makes `npm ci` fail with ERESOLVE before a single
+      # test runs (see #257).  Minor and patch releases still come through; drop
+      # this entry once typescript-eslint publishes support for 7.x.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
       dev-dependencies:
         dependency-type: development
