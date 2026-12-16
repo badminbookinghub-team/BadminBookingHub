@@ -8,9 +8,13 @@ import { AvailabilityScreen } from '../screens/player/AvailabilityScreen';
 import { CatalogScreen } from '../screens/player/CatalogScreen';
 import { ConfirmScreen } from '../screens/player/ConfirmScreen';
 import { MyBookingsScreen } from '../screens/player/MyBookingsScreen';
+import { ScheduleScreen } from '../screens/staff/ScheduleScreen';
+import { WalkInScreen } from '../screens/staff/WalkInScreen';
 import { GuestOnly, HomeRedirect, RequireRole } from './guards';
 
 const player = ['PLAYER'] as const;
+/** The Admin can do every front-desk operation (PA2 §4, PA3 §6.1). */
+const frontDesk = ['STAFF', 'ADMIN'] as const;
 
 /** Route table (PA3 §6.1). Screens are added here as modules 15 – 17 build them. */
 export function AppRoutes() {
@@ -57,6 +61,22 @@ export function AppRoutes() {
           element={
             <RequireRole roles={player}>
               <AccountScreen />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="front-desk"
+          element={
+            <RequireRole roles={frontDesk}>
+              <ScheduleScreen />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="front-desk/walk-in"
+          element={
+            <RequireRole roles={frontDesk}>
+              <WalkInScreen />
             </RequireRole>
           }
         />

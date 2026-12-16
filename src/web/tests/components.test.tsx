@@ -111,6 +111,24 @@ describe('usePolling (ADR-005)', () => {
     return null;
   }
 
+  it('restarts at once when the load function changes (e.g. another date)', async () => {
+    vitest.useFakeTimers();
+    const first = vitest.fn(() => Promise.resolve());
+    const second = vitest.fn(() => Promise.resolve());
+    const { rerender } = render(<Poller load={first} />);
+    expect(first).toHaveBeenCalledTimes(1);
+    rerender(<Poller load={second} />);
+    await act(async () => {
+      await vitest.advanceTimersByTimeAsync(0);
+    });
+    expect(second).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vitest.advanceTimersByTimeAsync(2000);
+    });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(2);
+  });
+
   it('calls at once and every 2 s, never overlapping, and stops on unmount', async () => {
     vitest.useFakeTimers();
     let release: () => void = () => undefined;

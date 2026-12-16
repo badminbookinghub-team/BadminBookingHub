@@ -168,6 +168,66 @@ export const vi = {
     sent: 'Đã gửi yêu cầu xóa tài khoản. Quản trị viên sẽ xử lý yêu cầu.', // D-30 (proposed)
     error: 'Không thể gửi yêu cầu lúc này, vui lòng thử lại sau',
   },
+  schedule: {
+    title: 'Lịch trong ngày',
+    date: 'Ngày',
+    courtStatus: 'Tình trạng sân hiện tại',
+    inUse: 'Đang sử dụng', // AC-07.1
+    free: 'Trống', // AC-07.1 (D-31)
+    court: 'Sân',
+    time: 'Giờ',
+    customer: 'Khách hàng',
+    phone: 'Số điện thoại',
+    status: 'Trạng thái',
+    actions: 'Thao tác',
+    walkInTag: 'Tại quầy', // D-31 (proposed)
+    checkIn: 'Check-in',
+    noShow: 'Đánh dấu vắng mặt',
+    cancel: 'Hủy đặt sân',
+    checkedIn: 'Check-in thành công', // AC-07.2
+    markedNoShow: 'Đã đánh dấu vắng mặt', // D-31 (proposed)
+    cancelled: 'Đã hủy đặt sân', // D-31 (proposed)
+    walkInCreated: 'Đã tạo booking tại quầy', // D-31 (proposed)
+    newWalkIn: 'Tạo booking tại quầy',
+    empty: 'Không có lịch đặt nào trong ngày này', // D-31 (proposed)
+    loadError: 'Không thể tải lịch trong ngày lúc này', // D-31 (proposed)
+    retry: 'Thử lại',
+    cancelTitle: 'Hủy đặt sân thay khách',
+    reason: 'Lý do hủy',
+    reasonCustomer: 'Khách hàng yêu cầu', // AC-07.8
+    reasonVenue: 'Sân đóng cửa / Sự cố sân', // AC-07.11
+    reasonRequired: 'Vui lòng chọn lý do hủy', // D-27
+    confirmCancel: 'Xác nhận hủy',
+    price: 'Giá',
+  },
+  walkIn: {
+    title: 'Tạo booking tại quầy',
+    date: 'Ngày đặt sân',
+    today: (date: string) => `Hôm nay, ${date}`,
+    court: 'Sân',
+    start: 'Giờ bắt đầu',
+    duration: 'Thời lượng',
+    choose: 'Chọn…',
+    fullName: 'Họ và tên khách hàng',
+    phone: 'Số điện thoại khách hàng',
+    consent:
+      'Khách hàng đã đồng ý cho BadminBookingHub dùng họ tên và số điện thoại để quản lý đặt sân, theo Chính sách dữ liệu cá nhân.', // D-31 (proposed)
+    priceTitle: 'Thông tin giá',
+    total: 'Tổng cộng',
+    noDeposit: 'Booking tại quầy không cần đặt cọc.',
+    preview: 'Xem giá',
+    previewing: 'Đang tính giá…',
+    submit: 'Tạo booking tại quầy',
+    submitting: 'Đang tạo…',
+    back: 'Quay lại',
+    noStart: 'Không còn giờ bắt đầu nào trong hôm nay cho sân này',
+  },
+  date: {
+    previous: 'Ngày trước',
+    next: 'Ngày sau',
+    today: 'Hôm nay',
+    invalid: 'Ngày phải hợp lệ theo định dạng DD/MM/YYYY', // D-23 wording
+  },
   forbidden: {
     title: 'Bạn không có quyền truy cập trang này', // SCR-02 row 9 (proposed)
     home: 'Về trang chính',
