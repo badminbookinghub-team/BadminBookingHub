@@ -194,7 +194,8 @@ describe('S15-2 SCR-03 Court Catalog (UC-04)', () => {
       '/availability?court=c1',
     );
     expect(screen.getByText(/1 sân đang hoạt động/)).toBeInTheDocument();
-    expect(document.title).toBe('Danh sách sân – BadminBookingHub');
+    // usePageTitle đặt title trong useEffect, React chạy sau khi commit DOM
+    await waitFor(() => expect(document.title).toBe('Danh sách sân – BadminBookingHub'));
   });
 
   it('empty and error states', async () => {
