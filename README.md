@@ -78,7 +78,7 @@ layer, and shows the full class overview.
 
 | Layer | Choice |
 |---|---|
-| Runtime | Node.js 20 LTS |
+| Runtime | Node.js 22 LTS in CI and the Docker images (`engines`: ≥ 20) |
 | API | Express 5, TypeScript 6 (strict), `pg`, bcryptjs |
 | Web | React 19, Vite, React Router, TypeScript 6 (strict) |
 | Database | PostgreSQL 16 with `btree_gist` |
