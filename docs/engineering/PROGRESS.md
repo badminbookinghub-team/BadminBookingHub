@@ -398,6 +398,10 @@ This file holds project state outside the chat, so work survives context compact
   - Playwright on Chromium, Firefox and WebKit; viewports 320, 390, 1440 and 1920; axe-core.
   - All 20 PA4 test cases as E2E flows; NFR-03 observer test (30 changes, ≤ 5 s).
   - Requirements: NFR-03, NFR-07, NFR-08, NFR-09, NFR-10.
+  - Done so far (#211, PA5 §3.5): `e2e/uc.spec.ts` automates UC-02 (login; lock after 10 failures) and
+    UC-06 (booking; slot taken by another Player) on the three browsers: 12 of 12 pass, 22/12/2026.
+    Each test starts its own server and database with the clock set to 02/11/2026 10:00.
+    Run it with `npm run test:e2e`; it is not part of CI yet.
 
 ---
 

@@ -135,6 +135,7 @@ Never commit a file holding these values. See [SECURITY.md](SECURITY.md).
 | `npm run format` / `format:check` | Prettier |
 | `npm test` | Unit tests: 333 for the API, 82 for the web |
 | `npm run test:integration` | 192 tests against a real PostgreSQL |
+| `npm run test:e2e` | 4 Playwright system tests on Chromium, Firefox and WebKit; needs `npm run db:up` and, once, `npx playwright install` |
 | `npm run build` | Production build of both workspaces |
 | `npm run db:up` / `db:down` | Start or stop the development and test databases |
 | `npm --workspace @bbh/api run test:coverage` | Coverage, gated at 70 % on `src/application/**` |
@@ -152,6 +153,7 @@ npm run db:up && npm run test:integration
 | API unit | 333 across 19 files | Every business rule, with no I/O — the domain and application rings in isolation |
 | Web unit | 82 across 8 files | Screens render, forms validate, and errors surface |
 | Integration | 192 across 15 files | The schema's CHECKs and the exclusion constraint, the repositories, and every endpoint end to end |
+| System (Playwright, `e2e/`) | 4 on 3 browsers | UC-02 and UC-06, one main and one exception flow each, through the real web client, API and database |
 | Load (k6, `load/`) | 3 scenarios | NFR-01 availability search, NFR-02 booking throughput, NFR-12 booking under concurrency |
 
 Each test is derived from a numbered acceptance criterion in
