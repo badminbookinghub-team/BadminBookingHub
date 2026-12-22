@@ -1,10 +1,10 @@
 # NHẬT KÝ SỬ DỤNG AI (AI USAGE LOG) - PA5
 
 - **Thành viên thực hiện:** Trần Duy Khang (Designer)
-- **Nhiệm vụ liên quan:** báo cáo PA5 §3 Testing, §4 Deployment, §6 Project Presentation; test tự động UC-02 và UC-06 (#211)
+- **Nhiệm vụ liên quan:** báo cáo PA5 §3 Testing, §4 Deployment, §6 Project Presentation; test tự động UC-02 và UC-06 (#211); code của các PR #237, #245, #248, #251
 - **Dự án:** BadminBookingHub (PA5 - 08 - Nhập môn Công nghệ Phần mềm)
 - **Công cụ AI:** Claude Code (Anthropic)
-- **Thời gian:** 17/12/2026 đến 22/12/2026
+- **Thời gian:** các PR code mở ngày 16/12/2026; báo cáo từ 17/12 đến 22/12/2026
 - **Ghi chú:** các file kết quả `PA5/…` và `Review/…` nằm trên máy cá nhân, không có trong repo.
 
 ---
@@ -17,6 +17,7 @@
 | 2 |  |  | Wrote and ran Playwright scripts for the 24 test cases, the NFR checks and UC-02/UC-06 (#211, PR #271). | 22 of 24 test cases passed. I decided to accept the four defects found (N1–N4) for this release. The PM reviewed PR #271 and CI passed before the merge. |
 | 3 |  |  | Built the 18 slides of §6 with speaker notes from the report. | I approved the outline and the design plan first, then asked for changes after viewing the slides. A wrong sentence on slide 4 was corrected against the GitHub data. |
 | 4 |  |  | Checked the whole PA5 document for errors and contradictions, then updated §3.1 and §3.5. | Each point was compared with the repository, PA2 and PA4. Points in §2 and §5 were listed for their owner and not changed. |
+| 5 |  |  | Helped write the code and tests of my four pull requests: court catalogue (#237), calendar and booking screens (#245), court and price admin screens (#248), landing page (#251). | Lint, type check and tests passed in CI. Another member reviewed and approved each PR. |
 
 ---
 
@@ -53,3 +54,12 @@
 - **Kết quả đạt được:** cập nhật §3.1 và §3.5 sau khi PR #271 được merge; lập bảng các điểm cần sửa ở §2 và §5 kèm bằng chứng.
 - **Kiểm tra và chỉnh sửa:** từng điểm được đối chiếu với repo, PA2 và PA4. Phần của người khác chỉ đề xuất, không tự sửa.
 - **File kết quả:** Google Doc "T08 - PA5" §3; `Review/PA5-review-toan-bo-22-12.md`.
+
+---
+
+## VIỆC 5 (PR mở ngày 16/12/2026): Hỗ trợ viết code
+
+- **Mục đích:** làm các phần code được giao theo micro-spec của nhóm.
+- **Kết quả đạt được:** Claude Code hỗ trợ viết code và test cho danh mục sân ở API (#237), màn hình lịch trống và đặt sân (#245), màn hình Admin quản lý sân và giá (#248), trang landing (#251).
+- **Kiểm tra và chỉnh sửa:** lint, kiểm tra kiểu và test đều đạt trên CI. Phúc duyệt #237, #248 và #251, Tú duyệt #245.
+- **File kết quả:** các PR #237, #245, #248, #251.
