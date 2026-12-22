@@ -12,12 +12,13 @@
     "node": ">=20"
   },
   "scripts": {
-    "typecheck": "npm run typecheck --workspaces",
+    "typecheck": "npm run typecheck --workspaces && tsc -p e2e",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test --workspaces",
     "test:integration": "npm run test:integration --workspaces --if-present",
+    "test:e2e": "npm run build --workspace @bbh/web && playwright test --config e2e",
     "build": "npm run build --workspaces",
     "db:up": "docker compose -f docker-compose.dev.yml up -d",
     "db:down": "docker compose -f docker-compose.dev.yml down"
