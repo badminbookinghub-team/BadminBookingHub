@@ -103,14 +103,23 @@ export DATABASE_URL="postgres://bbh:bbh@127.0.0.1:5432/bbh"
 export APP_ORIGIN="http://127.0.0.1:5173"
 
 npm --workspace @bbh/api run db:migrate     # one idempotent migration
-npm --workspace @bbh/api run db:seed        # courts, prices and the policy defaults
-npm --workspace @bbh/api run admin:create   # the first administrator
+npm --workspace @bbh/api run db:seed        # sample courts, prices and test accounts, including an Admin
 
 npm --workspace @bbh/api run dev            # API  → http://127.0.0.1:3000
 npm --workspace @bbh/web run dev            # Web  → http://127.0.0.1:5173
 ```
 
-The Vite dev server proxies `/api` to the API, so open only `http://127.0.0.1:5173`.
+The two `dev` commands keep running, so start each one in its own terminal, with the variables above
+set in the API's terminal. The Vite dev server proxies `/api` to the API, so open only
+`http://127.0.0.1:5173`.
+
+**On Windows,** run these commands in a Bash shell such as Git Bash, set
+`APP_ORIGIN="http://localhost:5173"` and open `http://localhost:5173`. The web client does not answer
+on `127.0.0.1` there, and signing in fails when `APP_ORIGIN` differs from the address in the browser.
+
+**Without the test data,** skip `db:seed`, set `ADMIN_FULL_NAME`, `ADMIN_PHONE`, `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`, and run `npm --workspace @bbh/api run admin:create` to create the first Admin. The
+command is refused once an Admin exists, so do not run it after `db:seed`.
 
 ### Configuration
 
